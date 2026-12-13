@@ -1,0 +1,873 @@
+import {
+  esc,
+  icon,
+  out,
+  btn,
+  heading,
+  section,
+  more,
+  personLink,
+  vaultLink,
+  avatar,
+  card,
+  rows,
+  empty,
+  short,
+  shortDate,
+  logo,
+  safeHTTP,
+} from "./ui.js";
+const $ = (s) => document.querySelector(s),
+  base = "#/",
+  protocol = () => import("./protocol.js");
+const people = await fetch("./people.json").then((r) => {
+  if (!r.ok) throw Error("Directory unavailable");
+  return r.json();
+});
+let records = [],
+  next = null,
+  boardState = "loading",
+  balances = null,
+  balError = false,
+  wallet = null,
+  token = 0,
+  refreshJob,
+  detail = null;
+const list = [
+  ["home", "Overview"],
+  ["launches", "Launch board"],
+  ["create", "Create a coin"],
+  ["contributors", "Contributors", "people"],
+  ["vaults", "Reward vaults"],
+  ["docs", "Guide", "docs"],
+];
+const walletText = () =>
+  wallet?.publicKey ? short(wallet.publicKey.toString()) : "Connect wallet";
+const walletBtn = () =>
+  '<button class="btn lineb wallet">' +
+  icon("wallet") +
+  esc(walletText()) +
+  "</button>";
+function frame(route) {
+  const active =
+    { contributor: "contributors", vault: "vaults", coin: "launches" }[route] ||
+    route;
+  const nav = ([k, label, i], mobile = false) =>
+    "<a " +
+    (active === k ? 'aria-current="page" class="on"' : "") +
+    ' href="#/' +
+    (k === "home" ? "" : k) +
+    '">' +
+    icon(i || k) +
+    (mobile
+      ? {
+          home: "Home",
+          launches: "Board",
+          create: "Create",
+          contributors: "People",
+          vaults: "Vaults",
+          docs: "Guide",
+        }[k]
+      : label) +
+    "</a>";
+  $("#sidebar").innerHTML =
+    '<a class="logo" href="#/">' +
+    logo +
+    '</a><div class="navgroup">Launchpad</div><nav>' +
+    list
+      .slice(0, 3)
+      .map((x) => nav(x))
+      .join("") +
+    '</nav><div class="navgroup">Directory</div><nav>' +
+    list
+      .slice(3)
+      .map((x) => nav(x))
+      .join("") +
+    '</nav><div class="foot">' +
+    walletBtn() +
+    '<a class="xl" href="#/docs">' +
+    icon("btc") +
+    "WBTC on Solana</a></div>";
+  $("#mobile").innerHTML =
+    '<a class="logo" href="#/"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
+    walletBtn();
+  $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
+}
+export function toast(t) {
+  $("#toast").textContent = t;
+  $("#toast").classList.add("on");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $("#toast").classList.remove("on"), 4000);
+}
+function providers() {
+  return [
+    [
+      "Phantom",
+      window.phantom?.solana || (window.solana?.isPhantom && window.solana),
+      "https://phantom.com/download",
+    ],
+    ["Solflare", window.solflare, "https://solflare.com/download"],
+  ];
+}
+function walletDialog() {
+  const d = $("#walletDialog");
+  $("#walletBody").innerHTML = wallet?.publicKey
+    ? '<h2>Connected wallet</h2><p class="walletid">' +
+      esc(wallet.publicKey.toString()) +
+      '</p><button class="btn lineb" data-disconnect>Disconnect</button>'
+    : "<h2>Connect a wallet</h2><p>Use a Solana wallet to review and sign your launch.</p>" +
+      providers()
+        .map(([n, p, href], i) =>
+          p
+            ? '<button class="btn lineb" data-provider="' +
+              i +
+              '">' +
+              n +
+              "</button>"
+            : '<a class="btn lineb" target="_blank" rel="noopener noreferrer" href="' +
+              href +
+              '">Get ' +
+              n +
+              " ↗</a>",
+        )
+        .join("");
+  if (!d.open) d.showModal();
+}
+let listenerCleanup = () => {};
+async function connect(i) {
+  const [, w] = providers()[i];
+  await w.connect();
+  listenerCleanup();
+  wallet = w;
+  const changed = () => {
+    if (!w.publicKey) wallet = null;
+    frame(current()[0]);
+    window.dispatchEvent(new Event("satpack-wallet"));
+  };
+  w.on?.("accountChanged", changed);
+  w.on?.("disconnect", changed);
+  listenerCleanup = () => {
+    w.removeListener?.("accountChanged", changed);
+    w.removeListener?.("disconnect", changed);
+  };
+  $("#walletDialog").close();
+  changed();
+}
+function current() {
+  let path = location.hash.replace(/^#\/?/, "").split("?")[0];
+  return (path || "home").split("/");
+}
+function launchRows(data) {
+  return data
+    .map((r) => {
+      const p = people.find((p) => p.id === r.id);
+      return (
+        '<a class="record" href="#/coin/' +
+        r.signature +
+        '"><div class="boardname"><b>' +
+        esc(r.name) +
+        '</b> <span class="monoSmall">$' +
+        esc(r.symbol) +
+        "</span><br><small>" +
+        esc(p?.name) +
+        '</small></div><span class="chip">WBTC pair ↗</span></a>'
+      );
+    })
+    .join("");
+}
+function blankBoard() {
+  return boardState === "error"
+    ? empty(
+        "The launch board is temporarily unavailable.",
+        "The mainnet RPC did not return launch records.",
+        '<button class="btn lineb" data-refresh>Retry</button>',
+      )
+    : boardState === "loading"
+      ? empty(
+          "Checking the launch board…",
+          "Reading confirmed mainnet records.",
+        )
+      : empty(
+          "The first pack starts here.",
+          "Confirmed SatPack launches appear here with their contributor and reward vault.",
+          btn("#/create", "Create a coin"),
+        );
+}
+const steps =
+  '<div class="steps">' +
+  [
+    [
+      "create",
+      "Create a coin",
+      "Add the name, ticker and artwork. Choose its Bitcoin Core contributor.",
+    ],
+    [
+      "flow",
+      "Trade against WBTC",
+      "The coin launches on the pump.fun bonding curve with WBTC as its quote asset.",
+    ],
+    [
+      "vaults",
+      "Fund a contributor",
+      "100% of the creator share is assigned to the selected contributor’s GitHub reward vault.",
+    ],
+  ]
+    .map(
+      ([i, t, b]) =>
+        '<article class="stepcard"><span class="tileicon">' +
+        icon(i) +
+        "</span><h3>" +
+        t +
+        "</h3><p>" +
+        b +
+        "</p></article>",
+    )
+    .join("") +
+  "</div>";
+const metric = (val, cap) =>
+  '<div class="metric"><b>' + val + "</b><small>" + cap + "</small></div>";
+function home() {
+  const fan = [people[0], people[1], people[4]]
+    .map(
+      (p, i) =>
+        '<a class="portraitcard pc' +
+        i +
+        '" href="' +
+        personLink(p) +
+        '">' +
+        avatar(p, "portrait") +
+        '<div class="cap"><strong>' +
+        esc(p.name) +
+        "</strong><small>@" +
+        esc(p.login) +
+        "</small></div></a>",
+    )
+    .join("");
+  return (
+    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Meme coins for<br><span class="hl">Bitcoin’s future.</span></h1><p>Launch a WBTC-paired coin on pump.fun. Send its creator rewards to someone building Bitcoin Core.</p><div class="actions">' +
+    btn("#/create", "Create a coin", true) +
+    btn("#/contributors", "Meet the contributors") +
+    '</div></div><div class="fan">' +
+    fan +
+    '</div></section><div class="metrics">' +
+    metric(people.length, "Listed contributors") +
+    metric("WBTC", "Trading pair quote") +
+    metric("100%", "Creator share to contributor") +
+    "</div>" +
+    section(
+      "Launch board",
+      "Coins created on SatPack and their onchain reward routes.",
+      "<div data-board>" +
+        (records.length ? launchRows(records.slice(0, 4)) : blankBoard()) +
+        "</div>",
+      more("#/launches", "View board"),
+    ) +
+    section(
+      "Meet the contributors",
+      "Explore public Bitcoin Core work and the vault linked to each contributor.",
+      '<div class="cards">' + people.slice(0, 6).map(card).join("") + "</div>",
+      more("#/contributors", "View all"),
+    ) +
+    section("How it works", "", steps, more("#/docs", "Read the guide")) +
+    section(
+      "Why Bitcoin research?",
+      "SatPack directs creator rewards to people working on Bitcoin Core. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
+      '<div class="links">' +
+        out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals") +
+        "</div>",
+    )
+  );
+}
+const inputSearch = (ph, sorts) =>
+  '<div class="toolbar"><input type="search" aria-label="' +
+  ph +
+  '" placeholder="' +
+  ph +
+  '" id="search"><select id="sort" aria-label="Sort">' +
+  sorts
+    .map(([v, s]) => '<option value="' + v + '">' + s + "</option>")
+    .join("") +
+  "</select></div>";
+function directory(v) {
+  return (
+    heading(
+      v ? "Reward ledger" : "Contributor directory",
+      v ? "Reward vaults." : "Meet the contributors.",
+      v
+        ? "Every listed GitHub account maps to one public reward vault. Projects selecting the same person share that destination."
+        : "Browse the people behind public Bitcoin Core contributions. Open a profile to read their work and choose who your launch supports.",
+    ) +
+    inputSearch("Search name or GitHub handle", [
+      ["featured", "Directory order"],
+      ["name", "Name A–Z"],
+    ]) +
+    '<div id="results"></div>'
+  );
+}
+function renderDirectory(v) {
+  const q = ($("#search")?.value || "").trim().toLowerCase(),
+    a = people.filter((p) =>
+      (p.name + " " + p.login).toLowerCase().includes(q),
+    );
+  if ($("#sort")?.value === "name")
+    a.sort((a, b) => a.name.localeCompare(b.name));
+  $("#results").innerHTML = a.length
+    ? v
+      ? a
+          .map(
+            (p) =>
+              '<a class="vaultrow" href="' +
+              vaultLink(p) +
+              '"><div>' +
+              avatar(p) +
+              "<div><b>" +
+              esc(p.name) +
+              '</b><br><small class="monoSmall">@' +
+              esc(p.login) +
+              '</small></div></div><span class="monoSmall">' +
+              balanceText(p) +
+              " ↗</span></a>",
+          )
+          .join("")
+      : '<div class="cards">' + a.map(card).join("") + "</div>"
+    : empty("No matches.", "Try another name or GitHub handle.");
+}
+function balanceText(p) {
+  return balances
+    ? balances[p.id] + " WBTC"
+    : balError
+      ? "Balance unavailable"
+      : "Reading balance…";
+}
+function boardPage() {
+  return (
+    heading(
+      "Launch board",
+      "Explore launches.",
+      "Inspect a coin’s mint, WBTC market, contributor and permanent creator-fee allocation.",
+    ) +
+    inputSearch("Search coin, ticker, mint or contributor", [
+      ["new", "Newest first"],
+      ["old", "Oldest first"],
+      ["name", "Name A–Z"],
+    ]) +
+    '<div id="results"></div>'
+  );
+}
+function showBoard() {
+  const q = ($("#search")?.value || "").trim().toLowerCase();
+  const sorted = records
+    .filter((r) => {
+      const p = people.find((p) => p.id === r.id);
+      return [r.name, r.symbol, r.mint, p.name, p.login]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    })
+    .sort((a, b) =>
+      $("#sort")?.value === "name"
+        ? a.name.localeCompare(b.name)
+        : $("#sort")?.value === "old"
+          ? a.at - b.at
+          : b.at - a.at,
+    );
+  $("#results").innerHTML =
+    (sorted.length
+      ? launchRows(sorted)
+      : records.length
+        ? empty("No matching launches.", "Try a different search.")
+        : blankBoard()) +
+    (next
+      ? '<button class="btn lineb" data-older>Load older launches</button>'
+      : "");
+}
+async function profile(p, isVault) {
+  const api = await protocol();
+  const address = api.vault(p.id).toBase58(),
+    ata = api.quoteAccount(p.id).toBase58();
+  const links =
+    out("https://github.com/" + p.login, "GitHub") +
+    (p.x ? " " + out("https://x.com/" + p.x, "X · @" + p.x) : "");
+  const projects = records.filter((r) => r.id === p.id);
+  const fresh =
+    '<span data-balance="' + p.id + '">' + balanceText(p) + "</span>";
+  const profileHero =
+    '<header class="intro">' +
+    avatar(p) +
+    "<h1>" +
+    esc(p.name) +
+    (isVault ? "’s vault." : ".") +
+    '</h1><div class="links"><span class="monoSmall">@' +
+    esc(p.login) +
+    "</span>" +
+    links +
+    '</div><div class="actions">' +
+    btn(
+      "#/create?contributor=" + p.login,
+      "Launch for " + p.name.split(" ")[0],
+      true,
+    ) +
+    (isVault
+      ? btn(personLink(p), "Contributor profile")
+      : btn(vaultLink(p), "View reward vault")) +
+    "</div></header>";
+  const work =
+    '<article class="panel"><span class="eyebrow">Bitcoin Core repository</span><h2>Public contribution</h2><a class="commit" target="_blank" rel="noopener noreferrer" href="' +
+    esc(p.commit) +
+    '">' +
+    esc(p.title) +
+    ' ↗<small class="monoSmall">bitcoin/bitcoin · ' +
+    shortDate(p.date) +
+    "</small></a></article>";
+  const vaultPanel =
+    '<div class="panel"><h2>WBTC reward vault</h2>' +
+    rows([
+      ["Settlement", "Solana mainnet"],
+      ["Available in vault", fresh],
+      ["Identity", "GitHub #" + p.id],
+      ["Creator allocation", "100% per paired coin"],
+    ]) +
+    '<p class="note">This balance is the WBTC currently held by the Pump social vault. Fees still on a curve or in a pool appear after distribution. The address can also receive rewards from other Pump projects.</p></div>';
+  const pubkeys =
+    '<div class="panel"><h2>Onchain addresses</h2>' +
+    [
+      ["Social reward vault", address],
+      ["WBTC token account", ata],
+      ["WBTC quote mint", api.WBTC.toBase58()],
+    ]
+      .map(
+        ([l, k]) =>
+          "<h3>" +
+          l +
+          '</h3><p class="code address">' +
+          esc(k) +
+          "</p>" +
+          out("https://solscan.io/account/" + k, "Inspect account"),
+      )
+      .join("") +
+    "</div>";
+  const claim =
+    '<div class="panel"><h2>Claim creator rewards</h2><p>Sign in to pump.fun, open Rewards, and link the GitHub account <b>@' +
+    esc(p.login) +
+    '</b> under Manage accounts. Review the eligible balance and receiving wallet in Pump before confirming.</p><div class="actions">' +
+    out("https://pump.fun/rewards", "Open Pump Rewards") +
+    "</div></div>";
+  return (
+    profileHero +
+    '<div class="workspace"><div>' +
+    (isVault ? pubkeys : work) +
+    '<div class="panel"><h2>Paired launches</h2><div data-person-board="' +
+    p.id +
+    '">' +
+    (projects.length ? launchRows(projects) : personEmpty()) +
+    "</div></div></div><div>" +
+    vaultPanel +
+    (isVault
+      ? claim
+      : '<div class="panel"><h2>About this listing</h2><p>This profile documents public work. A listing does not imply endorsement or a commitment to a particular research project.</p></div>') +
+    "</div></div>"
+  );
+}
+const personEmpty = () =>
+  boardState === "ready"
+    ? '<p class="note">No confirmed SatPack launches in the loaded records.</p>'
+    : boardState === "error"
+      ? '<p class="note">Launch records are temporarily unavailable.</p>'
+      : '<p class="note">Checking public launch records…</p>';
+const faq = (q, a, open = false) =>
+  "<details " +
+  (open ? "open" : "") +
+  "><summary>" +
+  q +
+  "</summary><p>" +
+  a +
+  "</p></details>";
+function guide() {
+  return (
+    heading(
+      "SatPack guide",
+      "How SatPack works.",
+      "From a coin’s first block to the contributor’s reward vault.",
+    ) +
+    section("The launch path", "", steps) +
+    '<div class="workspace docs"><div class="panel"><h2>Launching and trading</h2>' +
+    faq(
+      "What do I need to launch?",
+      "A Solana wallet, SOL for account rent and network fees, artwork and a contributor. An optional first buy uses Wormhole WBTC on Solana. Review the mint, recipient and budget before signing.",
+      true,
+    ) +
+    faq(
+      "Where does my coin launch?",
+      "The site constructs pump.fun mainnet instructions. Creation starts on a WBTC bonding curve. A graduated coin can migrate to a PumpSwap market. Open a confirmed launch to inspect its receipt or trade on pump.fun.",
+    ) +
+    faq(
+      "Which fees go to the contributor?",
+      "The selected GitHub vault receives 100% of the creator portion. Pump protocol fees and any liquidity-provider fees have separate destinations. The creator-fee rate is set by the protocol. The split is fixed during the launch transaction.",
+    ) +
+    faq(
+      "What is the optional first buy?",
+      "A WBTC-denominated purchase by the launcher, in the same transaction after the fee split is set. A value of zero creates the coin without a purchase. The entered amount is the maximum WBTC input.",
+    ) +
+    faq(
+      "Why might my wallet show a setup transaction?",
+      "Solana limits transaction size. When needed, your wallet first creates a reusable address lookup table and pays its rent. The next transaction creates the coin and sets the reward split together. Wallet rejection or a failed simulation leaves that launch unsubmitted.",
+    ) +
+    '</div><div class="panel"><h2>Contributors and vaults</h2>' +
+    faq(
+      "How do I claim WBTC?",
+      "Open your vault, follow the link to Pump Rewards, sign in and link your GitHub account. Pump verifies the identity and authorizes the payout. X links on SatPack help visitors find public profiles.",
+      true,
+    ) +
+    faq(
+      "Is the vault a Bitcoin address?",
+      "Settlement uses Wormhole-wrapped WBTC on Solana. Every GitHub user ID maps to a single Pump social-fee program address, with a token account for this WBTC mint.",
+    ) +
+    faq(
+      "How does this support quantum research?",
+      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory cites public Bitcoin Core work for each person.",
+    ) +
+    faq(
+      "How are board entries verified?",
+      "SatPack checks the confirmed creation receipt, the WBTC bonding curve and a locked allocation of all creator rewards to the listed GitHub vault. Failed or unrelated launches do not qualify.",
+    ) +
+    "</div></div>" +
+    section(
+      "Source material",
+      "",
+      '<div class="links">' +
+        out("https://bitcoincore.org/en/about/", "Bitcoin Core") +
+        out(
+          "https://github.com/pump-fun/pump-public-docs",
+          "Pump program documentation",
+        ) +
+        out(
+          "https://github.com/bitcoin/bips",
+          "Bitcoin Improvement Proposals",
+        ) +
+        out(
+          "https://solscan.io/token/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "WBTC quote mint",
+        ) +
+        "</div>",
+    )
+  );
+}
+async function coin(sig) {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(sig))
+    return empty("Unknown launch.", "Open a confirmed launch from the board.");
+  const a =
+    records.find((r) => r.signature === sig) ||
+    (await (await protocol()).loadRecord(sig, people));
+  if (!a)
+    return empty(
+      "Launch could not be verified.",
+      "Inspect the signature or return to the launch board.",
+    );
+  detail = a;
+  const p = people.find((p) => p.id === a.id);
+  return (
+    heading(
+      "Confirmed SatPack launch",
+      esc(a.name) + ".",
+      "$" + esc(a.symbol) + " · " + esc(p.name),
+    ) +
+    '<div id="coinMedia"></div><div class="workspace"><div class="panel"><h2>Launch record</h2>' +
+    rows([
+      ["Quote", "WBTC"],
+      ["Market", a.complete ? "Curve completed" : "Bonding curve"],
+      ["Creator rewards", "100% to " + esc(p.name)],
+      ["Created", shortDate(a.at * 1000)],
+    ]) +
+    '<h3>Mint address</h3><div class="code">' +
+    esc(a.mint) +
+    '</div><h3>Launcher</h3><div class="code">' +
+    esc(a.creator) +
+    '</div><div class="actions">' +
+    out("https://pump.fun/coin/" + a.mint, "Trade on pump.fun") +
+    out("https://solscan.io/tx/" + sig, "Transaction receipt") +
+    (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
+    '</div></div><div class="panel"><h2>Reward destination</h2>' +
+    card(p) +
+    '<div class="actions">' +
+    btn(vaultLink(p), "Inspect vault") +
+    '</div><h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute>Distribute to vault</button><div id="distStatus" role="status"></div></div></div>'
+  );
+}
+
+function assetURL(s) {
+  return typeof s === "string" && s.startsWith("ipfs://")
+    ? safeHTTP("https://ipfs.io/ipfs/" + s.slice(7))
+    : safeHTTP(s);
+}
+async function coinExtras(r, generation) {
+  const url = assetURL(r.uri);
+  const tasks = [
+    url
+      ? fetch(url, {
+          signal: AbortSignal.timeout(7000),
+          referrerPolicy: "no-referrer",
+        }).then((v) => v.json())
+      : Promise.resolve(null),
+    fetch("https://api.dexscreener.com/token-pairs/v1/solana/" + r.mint, {
+      signal: AbortSignal.timeout(7000),
+    }).then((v) => v.json()),
+  ];
+  const [metaRes, marketRes] = await Promise.allSettled(tasks);
+  if (token !== generation || !$("#coinMedia")) return;
+  const meta = metaRes.value || {};
+  const pair = Array.isArray(marketRes.value)
+    ? marketRes.value
+        .filter(
+          (p) =>
+            p.baseToken?.address === r.mint &&
+            p.quoteToken?.address ===
+              "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        )
+        .sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0]
+    : null;
+  const fmt = (n) =>
+    Number.isFinite(Number(n)) && n != null
+      ? "$" + Number(n).toLocaleString("en", { maximumSignificantDigits: 5 })
+      : "Unavailable";
+  const image = assetURL(meta.image);
+  $("#coinMedia").innerHTML =
+    '<div class="panel" style="margin-top:18px"><div class="ident">' +
+    (image
+      ? '<img class="avatar" referrerpolicy="no-referrer" src="' +
+        esc(image) +
+        '" alt="Token artwork">'
+      : "") +
+    "<div><b>" +
+    esc(r.name) +
+    "</b><p>" +
+    esc(
+      typeof meta.description === "string"
+        ? meta.description.slice(0, 1000)
+        : "",
+    ) +
+    "</p></div></div>" +
+    (pair
+      ? rows([
+          ["Price", fmt(pair.priceUsd)],
+          ["Pool liquidity", fmt(pair.liquidity?.usd)],
+          ["24h volume", fmt(pair.volume?.h24)],
+        ]) +
+        '<small class="note">Market data from Dexscreener · WBTC pair</small>'
+      : "") +
+    "</div>";
+}
+const statusStrip = (label) =>
+  '<div class="topline"><div><a href="#/">SatPack</a> &nbsp;/&nbsp; ' +
+  esc(label) +
+  '</div><span class="network">Solana mainnet</span></div>';
+let createModule;
+async function render() {
+  const generation = ++token;
+  const [route, id] = current();
+  frame(route);
+  const p = people.find(
+    (p) => p.login.toLowerCase() === String(id).toLowerCase(),
+  );
+  const label =
+    {
+      home: "Overview",
+      launches: "Launch board",
+      contributors: "Contributors",
+      vaults: "Reward vaults",
+      create: "Create a coin",
+      contributor: p?.name || "Contributor",
+      vault: "Contributor vault",
+      coin: "Launch details",
+      docs: "Guide",
+    }[route] || "Page";
+  document.title = label + " · SatPack";
+  let html;
+  try {
+    switch (route) {
+      case "home":
+        html = home();
+        break;
+      case "launches":
+        html = boardPage();
+        break;
+      case "create":
+        createModule = await import("./create.js");
+        html = createModule.page(people);
+        break;
+      case "contributors":
+      case "vaults":
+        html = directory(route === "vaults");
+        break;
+      case "vault":
+      case "contributor":
+        html = p
+          ? await profile(p, route === "vault")
+          : empty(
+              "Contributor not found.",
+              "Open a profile from the directory.",
+            );
+        break;
+      case "docs":
+        html = guide();
+        break;
+      case "coin":
+        html = await coin(id);
+        break;
+      default:
+        html = empty(
+          "Page not found.",
+          "Choose a page from the navigation.",
+          btn("#/", "Overview"),
+        );
+    }
+  } catch (e) {
+    html = empty(
+      "Unable to open this page.",
+      esc(e.message),
+      '<button class="btn lineb" data-reload>Retry</button>',
+    );
+  }
+  if (generation !== token) return;
+  $("#content").innerHTML =
+    statusStrip(label) +
+    html +
+    '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
+  if (route === "coin" && detail?.signature === id)
+    coinExtras(detail, generation).catch(() => {});
+  if (route === "create")
+    createModule.mount({
+      people,
+      getWallet: () => wallet,
+      connect: walletDialog,
+      toast,
+    });
+  if (route === "launches" || route === "contributors" || route === "vaults") {
+    const fn = () =>
+      route === "launches" ? showBoard() : renderDirectory(route === "vaults");
+    $("#search").oninput = fn;
+    $("#sort").onchange = fn;
+    fn();
+  }
+}
+function patch() {
+  const [r] = current();
+  if (r === "home" && $("[data-board]"))
+    $("[data-board]").innerHTML = records.length
+      ? launchRows(records.slice(0, 4))
+      : blankBoard();
+  if (r === "launches" && $("#results")) showBoard();
+  if (r === "vaults" && $("#results")) renderDirectory(true);
+  const b = $("[data-balance]");
+  if (b)
+    b.textContent = balanceText(people.find((p) => p.id === b.dataset.balance));
+  const related = $("[data-person-board]");
+  if (related) {
+    const arr = records.filter((r) => r.id === related.dataset.personBoard);
+    related.innerHTML = arr.length ? launchRows(arr) : personEmpty();
+  }
+}
+async function refresh() {
+  if (refreshJob) return refreshJob;
+  refreshJob = (async () => {
+    const api = await protocol();
+    await Promise.allSettled([
+      api
+        .board(people)
+        .then((s) => {
+          records = [
+            ...new Map(
+              [...s.records, ...records].map((r) => [r.mint, r]),
+            ).values(),
+          ];
+          if (records.length <= 30) next = s.next;
+          boardState = "ready";
+        })
+        .catch(() => (boardState = "error"))
+        .finally(patch),
+      api
+        .balances(people)
+        .then((s) => {
+          balances = Object.fromEntries(
+            Object.entries(s).map(([id, x]) => [id, api.formatWBTC(x)]),
+          );
+          balError = false;
+        })
+        .catch(() => {
+          balances = null;
+          balError = true;
+        })
+        .finally(patch),
+    ]);
+  })().finally(() => (refreshJob = null));
+  return refreshJob;
+}
+document.addEventListener("click", async (e) => {
+  try {
+    const el = e.target.closest("a,button");
+    if (!el) return;
+    if (el.matches(".wallet")) walletDialog();
+    if (el.hasAttribute("data-provider")) await connect(+el.dataset.provider);
+    if (el.hasAttribute("data-disconnect")) {
+      await wallet?.disconnect();
+      wallet = null;
+      listenerCleanup();
+      $("#walletDialog").close();
+      frame(current()[0]);
+      window.dispatchEvent(new Event("satpack-wallet"));
+    }
+    if (el.hasAttribute("data-distribute")) {
+      if (!wallet?.publicKey) {
+        walletDialog();
+        return;
+      }
+      el.disabled = true;
+      const box = $("#distStatus");
+      try {
+        box.textContent =
+          "Simulating distribution. Your wallet will request approval.";
+        const sig = await (
+          await protocol()
+        ).distribute(current()[1], people, wallet, (sig) => {
+          box.innerHTML = out(
+            "https://solscan.io/tx/" + sig,
+            "Distribution receipt",
+          );
+        });
+        box.innerHTML =
+          "Confirmed. " + out("https://solscan.io/tx/" + sig, "Open receipt");
+        refresh();
+      } catch (err) {
+        box.append(" " + err.message);
+      } finally {
+        el.disabled = false;
+      }
+    }
+    if (el.hasAttribute("data-refresh")) await refresh();
+    if (el.hasAttribute("data-reload")) await render();
+    if (el.hasAttribute("data-older") && next) {
+      el.disabled = true;
+      const r = await (await protocol()).board(people, next);
+      records = [
+        ...new Map([...records, ...r.records].map((a) => [a.mint, a])).values(),
+      ];
+      next = r.next;
+      patch();
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+});
+window.addEventListener("hashchange", () => {
+  window.scrollTo(0, 0);
+  render();
+});
+window.addEventListener("satpack-launched", () => refresh());
+await render();
+refresh().catch(() => {
+  boardState = "error";
+  balError = true;
+  patch();
+});
+setInterval(() => {
+  if (document.visibilityState === "visible") refresh().catch(() => {});
+}, 60000);

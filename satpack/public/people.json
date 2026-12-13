@@ -1,0 +1,102 @@
+[
+  {
+    "login": "achow101",
+    "id": "3782274",
+    "name": "Ava Chow",
+    "x": null,
+    "image": "portraits/achow101.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/8880d6f58d2684f1f7ac8f425dee8a17dfd75e7d",
+    "title": "Merge bitcoin/bitcoin#37032: wallet: don't document or accept `solving_data` in `sendall`",
+    "date": "2026-12-11T23:41:34Z"
+  },
+  {
+    "login": "Sjors",
+    "id": "10217",
+    "name": "Sjors Provoost",
+    "x": null,
+    "image": "portraits/Sjors.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/1575462b22b8584a49103eee7ad5a7ccf3289c4b",
+    "title": "guix: backport oscrypto PBKDF2 timing fix",
+    "date": "2026-12-01T15:55:31Z"
+  },
+  {
+    "login": "darosior",
+    "id": "22457751",
+    "name": "Antoine Poinsot",
+    "x": "darosior",
+    "image": "portraits/darosior.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/ad51e87ecfd8f4b27e703b5c6116e6d75dcb9787",
+    "title": "fuzz: push a message to an actually connected node in connman target",
+    "date": "2026-11-04T19:50:57Z"
+  },
+  {
+    "login": "fanquake",
+    "id": "863730",
+    "name": "fanquake",
+    "x": null,
+    "image": "portraits/fanquake.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/65800c81b1aa85d1e5f4b0a9d515891d38cc1d15",
+    "title": "Merge bitcoin/bitcoin#36753: rpc: Report -rpcwhitelist denials as JSON-RPC errors",
+    "date": "2026-12-12T08:38:11Z"
+  },
+  {
+    "login": "danielabrozzoni",
+    "id": "25042473",
+    "name": "Daniela Brozzoni",
+    "x": "danielabrozzoni",
+    "image": "portraits/danielabrozzoni.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/b0735336eed9d79d1b1148eff16533cb2d862c01",
+    "title": "p2p: Don't participate in addr relay with feeler connections",
+    "date": "2026-07-06T14:02:30Z"
+  },
+  {
+    "login": "dergoegge",
+    "id": "8077169",
+    "name": "Niklas Gögge",
+    "x": "dergoegge",
+    "image": "portraits/dergoegge.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/5820537e1b4b8379fa64aaced33e9266e78eebd4",
+    "title": "Remove my key from SECURITY.md",
+    "date": "2026-09-25T11:26:52Z"
+  },
+  {
+    "login": "furszy",
+    "id": "5377650",
+    "name": "Matias Furszyfer",
+    "x": null,
+    "image": "portraits/furszy.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/399a5a3805884e7ac5a2cbdf616be8c9041bc2bd",
+    "title": "test: migrate a wallet with a leftover journal at its location",
+    "date": "2026-11-24T20:59:42Z"
+  },
+  {
+    "login": "hebasto",
+    "id": "32963518",
+    "name": "Hennadii Stepanov",
+    "x": "hhebasto",
+    "image": "portraits/hebasto.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/7cdfbb552462decba38f8f97c6a01cd4d1e5757d",
+    "title": "Merge bitcoin/bitcoin#37188: ci: runs-on: macos-26",
+    "date": "2026-12-10T18:27:10Z"
+  },
+  {
+    "login": "josibake",
+    "id": "7444140",
+    "name": "josie",
+    "x": "josibake",
+    "image": "portraits/josibake.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/e3ee0ebd89e9955da94c8d806cfa1793baba9860",
+    "title": "tests: add BIP352 test vectors as unit tests",
+    "date": "2026-09-23T10:24:19Z"
+  },
+  {
+    "login": "jonatack",
+    "id": "2415484",
+    "name": "Jon Atack",
+    "x": null,
+    "image": "portraits/jonatack.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/800ad9c3c0c4cbd09653e7889bf981d7ed557759",
+    "title": "doc: release note I2P ElGamal sunset",
+    "date": "2026-08-12T19:02:49Z"
+  }
+]
