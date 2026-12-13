@@ -244,7 +244,7 @@ function home() {
     )
     .join("");
   return (
-    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Meme coins for<br><span class="hl">Bitcoin’s future.</span></h1><p>Launch a WBTC-paired coin on pump.fun. Send its creator rewards to someone building Bitcoin Core.</p><div class="actions">' +
+    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Pair your pump.fun launch with a Bitcoin Core contributor. Their vault receives 100% of creator rewards in WBTC. Our aim is to fund research toward a quantum-resistant Bitcoin.</p><div class="actions">' +
     btn("#/create", "Create a coin", true) +
     btn("#/contributors", "Meet the contributors") +
     '</div></div><div class="fan">' +

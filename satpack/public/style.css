@@ -110,6 +110,13 @@ summary:focus-visible {
   margin: 16px 0 19px;
   font-weight: 790;
 }
+.hero > div:first-child {
+  container-type: inline-size;
+}
+.hero h1 {
+  font-size: clamp(32px, 9.35cqi, 73px);
+  text-wrap: balance;
+}
 .hero p,
 .intro > p {
   font-size: 17px;
@@ -751,7 +758,7 @@ button:disabled {
   }
   .hero h1 {
     margin: 13px 0;
-    font-size: 46px;
+    font-size: clamp(32px, 9.35cqi, 46px);
   }
   .hero p,
   .intro > p {
