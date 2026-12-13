@@ -1,12 +1,9 @@
-import {
-  groups,
-  roleText,
-  workPanel,
-  identityPanel,
-} from "./directory.js";
+import { groups, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
   icon,
+  socialLink,
+  personSocials,
   out,
   btn,
   heading,
@@ -39,6 +36,7 @@ let records = [],
   token = 0,
   refreshJob,
   detail = null;
+const officialX = "";
 const list = [
   ["home", "Overview"],
   ["launches", "Launch board"],
@@ -50,7 +48,7 @@ const list = [
 const walletText = () =>
   wallet?.publicKey ? short(wallet.publicKey.toString()) : "Connect wallet";
 const walletBtn = () =>
-  '<button class="btn lineb wallet">' +
+  '<button class="btn duckb wallet">' +
   icon("wallet") +
   esc(walletText()) +
   "</button>";
@@ -76,6 +74,11 @@ function frame(route) {
         }[k]
       : label) +
     "</a>";
+  const xButton = socialLink(
+    "x",
+    officialX,
+    officialX ? "SatPack on X" : "SatPack on X · coming soon",
+  );
   $("#sidebar").innerHTML =
     '<a class="logo" href="#/">' +
     logo +
@@ -91,12 +94,17 @@ function frame(route) {
       .join("") +
     '</nav><div class="foot">' +
     walletBtn() +
+    '<div class="side-meta">' +
+    xButton +
     '<a class="xl" href="#/docs">' +
     icon("btc") +
-    "WBTC on Solana</a></div>";
+    "WBTC on Solana</a></div></div>";
   $("#mobile").innerHTML =
     '<a class="logo" href="#/"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
-    walletBtn();
+    '<div class="mobile-actions">' +
+    xButton +
+    walletBtn() +
+    "</div>";
   $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
 }
 export function toast(t) {
@@ -134,7 +142,7 @@ function walletDialog() {
               href +
               '">Get ' +
               n +
-              " ↗</a>",
+              "</a>",
         )
         .join("");
   if (!d.open) d.showModal();
@@ -176,7 +184,7 @@ function launchRows(data) {
         esc(r.symbol) +
         "</span><br><small>" +
         esc(p?.name) +
-        '</small></div><span class="chip">WBTC pair ↗</span></a>'
+        '</small></div><span class="chip">WBTC pair</span></a>'
       );
     })
     .join("");
@@ -208,7 +216,7 @@ const steps =
       "Add the name, ticker and artwork. Choose a Bitcoin Core contributor or a Bitcoin quantum researcher.",
     ],
     [
-      "flow",
+      "market",
       "Trade against WBTC",
       "The coin launches on the pump.fun bonding curve with WBTC as its quote asset.",
     ],
@@ -368,7 +376,7 @@ function renderDirectory(v) {
               esc(p.login) +
               '</small></div></div><span class="monoSmall">' +
               balanceText(p) +
-              " ↗</span></a>",
+              "</span></a>",
           )
           .join("")
       : '<div class="cards">' +
@@ -430,9 +438,7 @@ async function profile(p, isVault) {
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),
     ata = api.quoteAccount(p.id).toBase58();
-  const links =
-    out("https://github.com/" + p.login, "GitHub") +
-    (p.x ? " " + out("https://x.com/" + p.x, "X · @" + p.x) : "");
+  const links = personSocials(p);
   const projects = records.filter((r) => r.id === p.id);
   const fresh =
     '<span data-balance="' + p.id + '">' + balanceText(p) + "</span>";

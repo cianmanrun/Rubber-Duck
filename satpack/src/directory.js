@@ -1,4 +1,4 @@
-import { esc, out, rows } from "./ui.js";
+import { esc, out, rows, socialLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -99,13 +99,29 @@ export function identityPanel(p) {
     rows([
       [
         "GitHub identity",
-        out(
-          "https://api.github.com/user/" + p.id,
-          "@" + p.login + " · #" + p.id,
-        ),
+        '<span class="identity-account">' +
+          socialLink(
+            "github",
+            "https://api.github.com/user/" + p.id,
+            "GitHub identity record for " + p.name,
+          ) +
+          "<span>@" +
+          esc(p.login) +
+          " · #" +
+          esc(p.id) +
+          "</span></span>",
       ],
       ["Listed under", p.groups.map((k) => groups[k]).join("<br>")],
-      ["Profile image", out(p.portraitSource.url, p.portraitSource.label)],
+      [
+        "Profile image",
+        p.x && p.portraitSource.url === "https://x.com/" + p.x
+          ? socialLink(
+              "x",
+              p.portraitSource.url,
+              p.name + "’s X profile image (@" + p.x + ")",
+            )
+          : out(p.portraitSource.url, p.portraitSource.label),
+      ],
       ...(p.xSource
         ? [["X account source", out(p.xSource, "View source")]]
         : []),

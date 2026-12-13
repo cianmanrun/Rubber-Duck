@@ -48,6 +48,74 @@ summary:focus-visible {
 .side .xl {
   font-size: 13px;
 }
+.btn.wallet {
+  background: #f7931a;
+  color: #21170b;
+}
+.btn.wallet:hover {
+  background: #ff9d27;
+}
+.side-meta,
+.mobile-actions,
+.person-socials {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.social-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
+.social-link img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+a.social-link:hover,
+a.social-link:focus-visible {
+  background: var(--duck-tint);
+}
+.social-link[aria-disabled="true"] {
+  opacity: 0.45;
+}
+.person-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.person-name:focus-visible::after {
+  outline: 2px solid var(--orange);
+}
+.person .person-socials {
+  position: relative;
+  width: fit-content;
+  margin: 4px 0 -3px -4px;
+  gap: 2px;
+}
+.person .social-link {
+  width: 26px;
+  height: 26px;
+}
+.person .social-link img {
+  width: 15px;
+  height: 15px;
+}
+.identity-account {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.intro .links {
+  align-items: center;
+}
 .side nav a .ic {
   width: 20px;
   height: 20px;
@@ -288,6 +356,7 @@ dialog h2 {
   background: white;
 }
 .person {
+  position: relative;
   padding: 17px;
   display: flex;
   align-items: center;
@@ -302,7 +371,6 @@ dialog h2 {
   background: #fffbf5;
   border-color: #e8bb89;
 }
-.person img,
 .avatar {
   width: 47px;
   height: 47px;
@@ -325,10 +393,6 @@ dialog h2 {
 }
 .person small {
   overflow-wrap: anywhere;
-}
-.arrow {
-  margin-left: auto;
-  color: #80796b;
 }
 .empty {
   padding: 26px;
@@ -533,8 +597,23 @@ dialog h2 {
   padding: 15px 0;
 }
 .docs summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  list-style: none;
   font-weight: 650;
   cursor: pointer;
+}
+.docs summary::-webkit-details-marker {
+  display: none;
+}
+.docs summary::after {
+  content: "+";
+  color: var(--mute);
+}
+.docs details[open] summary::after {
+  content: "−";
 }
 .docs details p {
   margin: 8px 0;

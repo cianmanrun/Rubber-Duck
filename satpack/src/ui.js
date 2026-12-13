@@ -15,28 +15,24 @@ const paths = {
   vaults:
     "M3 5h18v15H3z M6 9h1 M6 15h1 M17 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M20 9h1 M20 16h1",
   docs: "M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4z M12 6v13",
-  arrow: "M4 12h15 M13 6l6 6-6 6",
-  ext: "M7 17 19 5 M9 5h10v10",
   wallet: "M3 7h16v13H3z M3 7l14-4v4 M15 12h6v4h-6z",
   box: "m3 7 9-5 9 5-9 5z M3 7v10l9 5 9-5V7 M12 12v10",
-  flow: "M4 6h11a4 4 0 0 1 0 8H9 M12 11l-3 3 3 3 M4 20h14",
+  market: "M5 19V9m7 10V4m7 15v-7",
   shield: "m12 2 8 4v5c0 6-5 10-8 11-3-1-8-5-8-11V6z M8 12l3 3 5-6",
   search: "M14 14l7 7 M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0",
-  github:
-    "M7 20v-4c-4-1-5-4-4-7l1-2V4l4 2a13 13 0 0 1 8 0l4-2v3l1 2c1 3 0 6-4 7v4",
   copy: "M8 8h12v13H8z M4 16V3h12",
   btc: "M8 5v15 M6 6h8a3 3 0 0 1 0 6H8 M13 12h2a3 3 0 0 1 0 6H6 M10 3v3 M13 3v3 M10 18v3 M13 18v3",
 };
 export const icon = (k) =>
   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-  (paths[k] || paths.arrow) +
+  paths[k] +
   '"/></svg>';
 export const out = (url, label) =>
   '<a class="textlink" target="_blank" rel="noopener noreferrer" href="' +
   esc(url) +
   '">' +
   esc(label) +
-  " ↗</a>";
+  "</a>";
 export const btn = (url, label, primary = false) =>
   '<a class="btn ' +
   (primary ? "duckb" : "lineb") +
@@ -44,8 +40,43 @@ export const btn = (url, label, primary = false) =>
   esc(url) +
   '">' +
   esc(label) +
-  icon("arrow") +
   "</a>";
+export function socialLink(brand, href, label) {
+  const mark =
+    '<img src="./brands/' + brand + '.svg" width="18" height="18" alt="">';
+  const name = ' aria-label="' + esc(label) + '" title="' + esc(label) + '"';
+  if (!href)
+    return (
+      '<span class="social-link" role="link" aria-disabled="true"' +
+      name +
+      ">" +
+      mark +
+      "</span>"
+    );
+  return (
+    '<a class="social-link" href="' +
+    esc(href) +
+    '" target="_blank" rel="noopener noreferrer"' +
+    name +
+    ">" +
+    mark +
+    "</a>"
+  );
+}
+export function personSocials(p) {
+  return (
+    '<span class="person-socials">' +
+    socialLink(
+      "github",
+      "https://github.com/" + p.login,
+      p.name + " on GitHub (@" + p.login + ")",
+    ) +
+    (p.x
+      ? socialLink("x", "https://x.com/" + p.x, p.name + " on X (@" + p.x + ")")
+      : "") +
+    "</span>"
+  );
+}
 export const heading = (eye, title, description = "") =>
   '<header class="intro"><span class="kicker">' +
   eye +
@@ -65,7 +96,7 @@ export const section = (name, desc, content, link = "") =>
   content +
   "</section>";
 export const more = (url, t) =>
-  '<a class="more" href="' + url + '">' + t + icon("arrow") + "</a>";
+  '<a class="more" href="' + url + '">' + esc(t) + "</a>";
 const directoryQuery = (p, group) =>
   p.groups.includes(group) ? "?group=" + group : "";
 export const personLink = (p, group) =>
@@ -79,13 +110,13 @@ export const avatar = (p, cls = "avatar") =>
   esc(p.image) +
   '" alt="" width="48" height="48">';
 export const card = (p, group) =>
-  '<a class="person" href="' +
-  personLink(p, group) +
-  '">' +
+  '<article class="person">' +
   avatar(p) +
-  "<div><b>" +
+  '<div><a class="person-name" href="' +
+  personLink(p, group) +
+  '"><b>' +
   esc(p.name) +
-  "</b><small>@" +
+  "</b></a><small>@" +
   esc(p.login) +
   "</small>" +
   (p.maintainerSource
@@ -94,7 +125,8 @@ export const card = (p, group) =>
   (p.research
     ? '<span class="directory-role">' + esc(p.research.role) + "</span>"
     : "") +
-  '</div><span class="arrow">↗</span></a>';
+  personSocials(p) +
+  "</div></article>";
 export const rows = (items) =>
   '<dl class="rows">' +
   items

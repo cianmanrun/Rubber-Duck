@@ -1,5 +1,5 @@
 import { groups, groupOptions, personOptions, roleText } from "./directory.js";
-import { esc, heading, icon, rows, out, safeHTTP } from "./ui.js";
+import { esc, heading, rows, out, safeHTTP } from "./ui.js";
 const $ = (s) => document.querySelector(s),
   key = "satpack.create.v1",
   pendingKey = "satpack.receipt.v1";
@@ -171,9 +171,7 @@ export function page(people) {
       "Telegram",
       input("telegram", d.telegram, 'type="url" placeholder="https://t.me/…"'),
     ) +
-    '</div></section></div><aside class="panel sticky"><span class="eyebrow">Launch summary</span><h2 id="summaryName">Your coin</h2><div id="summary"></div><button type="submit" class="btn duckb wide" id="review">Review launch ' +
-    icon("arrow") +
-    '</button><div id="reviewBox"></div><div id="studioStatus" class="notice statusrole" role="status"></div><div id="receipt"></div></aside></div></form>'
+    '</div></section></div><aside class="panel sticky"><span class="eyebrow">Launch summary</span><h2 id="summaryName">Your coin</h2><div id="summary"></div><button type="submit" class="btn duckb wide" id="review">Review launch</button><div id="reviewBox"></div><div id="studioStatus" class="notice statusrole" role="status"></div><div id="receipt"></div></aside></div></form>'
   );
 }
 function values() {
@@ -315,7 +313,7 @@ export function mount({ people, getWallet, connect, toast }) {
             esc(p.login) +
             '">' +
             vaultAPI.vault(p.id).toBase58() +
-            " ↗</a>"
+            "</a>"
           : "")
       : "";
     $("#uploadPart").hidden = d.mode !== "upload";
