@@ -3,21 +3,59 @@
     "login": "achow101",
     "id": "3782274",
     "name": "Ava Chow",
-    "x": null,
+    "x": "achow101",
     "image": "portraits/achow101.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/8880d6f58d2684f1f7ac8f425dee8a17dfd75e7d",
     "title": "Merge bitcoin/bitcoin#37032: wallet: don't document or accept `solving_data` in `sendall`",
-    "date": "2026-12-11T23:41:34Z"
+    "date": "2026-12-11T23:41:34Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://www.stephanlivera.com/99",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "wallet, rpc, gui: Allow users to manually rebroadcast a wallet transaction",
+        "url": "https://github.com/bitcoin/bitcoin/pull/36481"
+      },
+      {
+        "label": "Bitcoin Improvement Proposal · author",
+        "title": "BIP 370 · PSBT Version 2",
+        "url": "https://github.com/bitcoin/bips/blob/master/bip-0370.mediawiki"
+      }
+    ],
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/33b511251acb",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/achow101",
+      "asset": "https://pbs.twimg.com/profile_images/798002701644730368/o2IyhPkA_400x400.jpg"
+    }
   },
   {
     "login": "Sjors",
     "id": "10217",
     "name": "Sjors Provoost",
-    "x": null,
+    "x": "sjorstr",
     "image": "portraits/Sjors.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/1575462b22b8584a49103eee7ad5a7ccf3289c4b",
     "title": "guix: backport oscrypto PBKDF2 timing fix",
-    "date": "2026-12-01T15:55:31Z"
+    "date": "2026-12-01T15:55:31Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://nostr.sprovoost.nl/@sjorsx",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "net: only monitor select exceptions while connecting",
+        "url": "https://github.com/bitcoin/bitcoin/pull/36716"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/sjorstr",
+      "asset": "https://pbs.twimg.com/profile_images/2124524980771655680/4n_iLsbd_400x400.jpg"
+    }
   },
   {
     "login": "darosior",
@@ -27,17 +65,55 @@
     "image": "portraits/darosior.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/ad51e87ecfd8f4b27e703b5c6116e6d75dcb9787",
     "title": "fuzz: push a message to an actually connected node in connman target",
-    "date": "2026-11-04T19:50:57Z"
+    "date": "2026-11-04T19:50:57Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/darosior",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "net: enforce timeout interval for paused send peers",
+        "url": "https://github.com/bitcoin/bitcoin/pull/36667"
+      },
+      {
+        "label": "Bitcoin Improvement Proposal · co-author",
+        "title": "BIP 379 · Miniscript",
+        "url": "https://github.com/bitcoin/bips/blob/master/bip-0379.md"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/darosior",
+      "asset": "https://pbs.twimg.com/profile_images/2098501862467235840/aIEM8eF3_400x400.jpg"
+    }
   },
   {
     "login": "fanquake",
     "id": "863730",
-    "name": "fanquake",
-    "x": null,
+    "name": "Michael Ford",
+    "x": "fanquake",
     "image": "portraits/fanquake.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/65800c81b1aa85d1e5f4b0a9d515891d38cc1d15",
     "title": "Merge bitcoin/bitcoin#36753: rpc: Report -rpcwhitelist denials as JSON-RPC errors",
-    "date": "2026-12-12T08:38:11Z"
+    "date": "2026-12-12T08:38:11Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://brink.dev/programs",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "[32.x] v32.2rc1",
+        "url": "https://github.com/bitcoin/bitcoin/pull/37187"
+      }
+    ],
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/8081927c3329",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/fanquake",
+      "asset": "https://pbs.twimg.com/profile_images/1259393217272766465/eL9Rbb0m_400x400.jpg"
+    }
   },
   {
     "login": "danielabrozzoni",
@@ -47,7 +123,23 @@
     "image": "portraits/danielabrozzoni.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/b0735336eed9d79d1b1148eff16533cb2d862c01",
     "title": "p2p: Don't participate in addr relay with feeler connections",
-    "date": "2026-07-06T14:02:30Z"
+    "date": "2026-07-06T14:02:30Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/danielabrozzoni",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "mining: avoid checkBlock crash when chain has no tip",
+        "url": "https://github.com/bitcoin/bitcoin/pull/36908"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/danielabrozzoni",
+      "asset": "https://pbs.twimg.com/profile_images/1638248991983902721/QwroEtqE_400x400.jpg"
+    }
   },
   {
     "login": "dergoegge",
@@ -57,7 +149,23 @@
     "image": "portraits/dergoegge.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/5820537e1b4b8379fa64aaced33e9266e78eebd4",
     "title": "Remove my key from SECURITY.md",
-    "date": "2026-09-25T11:26:52Z"
+    "date": "2026-09-25T11:26:52Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/dergoegge",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "allocators: Apply manual ASan poisoning to `PoolResource`",
+        "url": "https://github.com/bitcoin/bitcoin/pull/32581"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/dergoegge",
+      "asset": "https://pbs.twimg.com/profile_images/1974713599198187520/Ib-WyYWe_400x400.jpg"
+    }
   },
   {
     "login": "furszy",
@@ -67,7 +175,23 @@
     "image": "portraits/furszy.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/399a5a3805884e7ac5a2cbdf616be8c9041bc2bd",
     "title": "test: migrate a wallet with a leftover journal at its location",
-    "date": "2026-11-24T20:59:42Z"
+    "date": "2026-11-24T20:59:42Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": null,
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "wallet: make migration more robust against failures",
+        "url": "https://github.com/bitcoin/bitcoin/pull/34193"
+      }
+    ],
+    "portraitSource": {
+      "label": "Chaincode Labs portrait",
+      "url": "https://chaincode.com/team",
+      "asset": "https://chaincode.com/assets/images/mfurszy.jpeg"
+    }
   },
   {
     "login": "hebasto",
@@ -77,7 +201,24 @@
     "image": "portraits/hebasto.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/7cdfbb552462decba38f8f97c6a01cd4d1e5757d",
     "title": "Merge bitcoin/bitcoin#37188: ci: runs-on: macos-26",
-    "date": "2026-12-10T18:27:10Z"
+    "date": "2026-12-10T18:27:10Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/hebasto",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "cmake: Always disable `install_name_tool` search in macOS cross-builds",
+        "url": "https://github.com/bitcoin/bitcoin/pull/37008"
+      }
+    ],
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/55d85834ccd7",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/hhebasto",
+      "asset": "https://pbs.twimg.com/profile_images/1225726139341078528/Erad9FVB_400x400.jpg"
+    }
   },
   {
     "login": "josibake",
@@ -87,16 +228,198 @@
     "image": "portraits/josibake.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/e3ee0ebd89e9955da94c8d806cfa1793baba9860",
     "title": "tests: add BIP352 test vectors as unit tests",
-    "date": "2026-09-23T10:24:19Z"
+    "date": "2026-09-23T10:24:19Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/josibake",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "crypto, refactor: add new KeyPair class",
+        "url": "https://github.com/bitcoin/bitcoin/pull/30051"
+      },
+      {
+        "label": "Bitcoin Improvement Proposal · co-author",
+        "title": "BIP 352 · Silent Payments",
+        "url": "https://github.com/bitcoin/bips/blob/master/bip-0352.mediawiki"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/josibake",
+      "asset": "https://pbs.twimg.com/profile_images/2131273870216925184/Lvjoxv9s_400x400.jpg"
+    }
   },
   {
     "login": "jonatack",
     "id": "2415484",
     "name": "Jon Atack",
-    "x": null,
+    "x": "jonatack",
     "image": "portraits/jonatack.webp",
     "commit": "https://github.com/bitcoin/bitcoin/commit/800ad9c3c0c4cbd09653e7889bf981d7ed557759",
     "title": "doc: release note I2P ElGamal sunset",
-    "date": "2026-08-12T19:02:49Z"
+    "date": "2026-08-12T19:02:49Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://stephanlivera.com/episode/124/",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "cli: return local services in -netinfo",
+        "url": "https://github.com/bitcoin/bitcoin/pull/31886"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/jonatack",
+      "asset": "https://pbs.twimg.com/profile_images/1786843401259761664/LbtwcnAV_400x400.jpg"
+    }
+  },
+  {
+    "login": "ryanofsky",
+    "id": "7133040",
+    "name": "Ryan Ofsky",
+    "image": "portraits/ryanofsky.webp",
+    "groups": [
+      "core"
+    ],
+    "x": null,
+    "xSource": null,
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "Update libmultiprocess subtree to fix IPC server crashes and disconnect races",
+        "url": "https://github.com/bitcoin/bitcoin/pull/37168"
+      }
+    ],
+    "commit": "https://github.com/bitcoin/bitcoin/commit/e9d6e51b9648ffd67da0449d0760f7f405b92662",
+    "title": "Merge bitcoin/bitcoin#37100: fuzz: skip oversized scripts and transactions in ipc target",
+    "date": "2026-12-09T23:18:06Z",
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/59ebee3fb418",
+    "portraitSource": {
+      "label": "Chaincode Labs profile image",
+      "url": "https://chaincode.com/team",
+      "asset": "https://chaincode.com/assets/images/Russ.jpeg"
+    }
+  },
+  {
+    "login": "sedited",
+    "id": "8421793",
+    "name": "sedited",
+    "image": "portraits/sedited.webp",
+    "groups": [
+      "core"
+    ],
+    "x": "sedited_",
+    "xSource": "https://thecharlatan.ch/",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "kernel: Allow null arguments for serialized data",
+        "url": "https://github.com/bitcoin/bitcoin/pull/33853"
+      }
+    ],
+    "commit": "https://github.com/bitcoin/bitcoin/commit/41a41bedcee76685b6d3921693c6e14415dcc042",
+    "title": "Add more FindAndDelete script tests",
+    "date": "2026-12-08T11:55:27Z",
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/d1b227f3ad19",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/sedited_",
+      "asset": "https://pbs.twimg.com/profile_images/603665483322290176/ED_BNocU_400x400.jpg"
+    }
+  },
+  {
+    "login": "cryptoquick",
+    "id": "285690",
+    "name": "Hunter Beast",
+    "image": "portraits/cryptoquick.webp",
+    "groups": [
+      "quantum"
+    ],
+    "x": "cryptoquick",
+    "xSource": "https://github.com/cryptoquick",
+    "work": [
+      {
+        "label": "Bitcoin BIPs · proposal pull request",
+        "title": "Propose Pay-to-Merkle-Root",
+        "url": "https://github.com/bitcoin/bips/pull/1670"
+      }
+    ],
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Introduced the Pay-to-Merkle-Root proposal in the Bitcoin BIPs repository.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/cryptoquick",
+      "asset": "https://pbs.twimg.com/profile_images/1907408794952376320/Q058mm2B_400x400.jpg"
+    }
+  },
+  {
+    "login": "EthanHeilman",
+    "id": "274814",
+    "name": "Ethan Heilman",
+    "image": "portraits/EthanHeilman.webp",
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "x": "Ethan_Heilman",
+    "xSource": "https://ethanheilman.com/",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "tests: improves tapscript unit tests",
+        "url": "https://github.com/bitcoin/bitcoin/pull/31640"
+      }
+    ],
+    "commit": "https://github.com/bitcoin/bitcoin/commit/e3d7533ac954516d87a09b230c2898f5c9b1e213",
+    "title": "test: improves tapscript unit tests",
+    "date": "2025-04-21T15:38:15Z",
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Co-authored the proposal for Bitcoin outputs that limit long-term public key exposure.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/Ethan_Heilman",
+      "asset": "https://pbs.twimg.com/profile_images/2456704623/0gcv1qbepzafmpo3wyk7_400x400.png"
+    }
+  },
+  {
+    "login": "Isabelfoxenduke",
+    "id": "110147802",
+    "name": "Isabel Foxen Duke",
+    "image": "portraits/Isabelfoxenduke.webp",
+    "groups": [
+      "quantum"
+    ],
+    "x": "isabelfoxenduke",
+    "xSource": "https://github.com/Isabelfoxenduke",
+    "work": [
+      {
+        "label": "TABConf · workshop proposal",
+        "title": "Using BIP 360 addresses on Signet",
+        "url": "https://github.com/TABConf/7.tabconf.com/issues/79"
+      }
+    ],
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Co-authored BIP 360 and led an editorial rewrite explaining its design and quantum threat model.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/isabelfoxenduke",
+      "asset": "https://pbs.twimg.com/profile_images/1876045389972807681/dgw-lS0F_400x400.jpg"
+    }
   }
 ]

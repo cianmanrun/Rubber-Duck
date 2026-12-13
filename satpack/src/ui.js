@@ -66,24 +66,35 @@ export const section = (name, desc, content, link = "") =>
   "</section>";
 export const more = (url, t) =>
   '<a class="more" href="' + url + '">' + t + icon("arrow") + "</a>";
-export const personLink = (p) => "#/contributor/" + p.login;
-export const vaultLink = (p) => "#/vault/" + p.login;
+const directoryQuery = (p, group) =>
+  p.groups.includes(group) ? "?group=" + group : "";
+export const personLink = (p, group) =>
+  "#/contributor/" + p.login + directoryQuery(p, group);
+export const vaultLink = (p, group) =>
+  "#/vault/" + p.login + directoryQuery(p, group);
 export const avatar = (p, cls = "avatar") =>
   '<img class="' +
   cls +
   '" src="./' +
   esc(p.image) +
   '" alt="" width="48" height="48">';
-export const card = (p) =>
+export const card = (p, group) =>
   '<a class="person" href="' +
-  personLink(p) +
+  personLink(p, group) +
   '">' +
   avatar(p) +
   "<div><b>" +
   esc(p.name) +
   "</b><small>@" +
   esc(p.login) +
-  '</small></div><span class="arrow">↗</span></a>';
+  "</small>" +
+  (p.maintainerSource
+    ? '<span class="directory-role">Core maintainer</span>'
+    : "") +
+  (p.research
+    ? '<span class="directory-role">' + esc(p.research.role) + "</span>"
+    : "") +
+  '</div><span class="arrow">↗</span></a>';
 export const rows = (items) =>
   '<dl class="rows">' +
   items

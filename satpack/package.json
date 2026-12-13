@@ -7,7 +7,10 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
     "@dha-team/arbundles": "1.2.0",
+    "@orca-so/common-sdk": "0.7.1",
+    "@orca-so/whirlpools-sdk": "0.22.0",
     "@pump-fun/pump-sdk": "4.3.1",
     "@solana/spl-token": "0.4.14",
     "@solana/web3.js": "1.98.4",

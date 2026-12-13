@@ -1,4 +1,11 @@
 import {
+  groups,
+  roleText,
+  workPanel,
+  identityPanel,
+  checkConfirmation,
+} from "./directory.js";
+import {
   esc,
   icon,
   out,
@@ -20,7 +27,7 @@ import {
 const $ = (s) => document.querySelector(s),
   base = "#/",
   protocol = () => import("./protocol.js");
-const people = await fetch("./people.json").then((r) => {
+const people = await fetch("./people.json", { cache: "no-cache" }).then((r) => {
   if (!r.ok) throw Error("Directory unavailable");
   return r.json();
 });
@@ -199,7 +206,7 @@ const steps =
     [
       "create",
       "Create a coin",
-      "Add the name, ticker and artwork. Choose its Bitcoin Core contributor.",
+      "Add the name, ticker and artwork. Choose a Bitcoin Core contributor or a Bitcoin quantum researcher.",
     ],
     [
       "flow",
@@ -244,7 +251,7 @@ function home() {
     )
     .join("");
   return (
-    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Pair your pump.fun launch with a Bitcoin Core contributor. Their vault receives 100% of creator rewards in WBTC. Our aim is to fund research toward a quantum-resistant Bitcoin.</p><div class="actions">' +
+    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Pair your pump.fun launch with a Bitcoin Core contributor or a Bitcoin quantum researcher. Their vault receives 100% of creator rewards in WBTC. Our aim is to fund research toward a quantum-resistant Bitcoin.</p><div class="actions">' +
     btn("#/create", "Create a coin", true) +
     btn("#/contributors", "Meet the contributors") +
     '</div></div><div class="fan">' +
@@ -264,14 +271,21 @@ function home() {
     ) +
     section(
       "Meet the contributors",
-      "Explore public Bitcoin Core work and the vault linked to each contributor.",
-      '<div class="cards">' + people.slice(0, 6).map(card).join("") + "</div>",
+      "Explore public code, quantum research and the vault linked to each person.",
+      '<div class="cards">' +
+        [
+          ...people.filter((p) => p.maintainerSource).slice(0, 3),
+          ...people.filter((p) => p.research).slice(0, 3),
+        ]
+          .map(card)
+          .join("") +
+        "</div>",
       more("#/contributors", "View all"),
     ) +
     section("How it works", "", steps, more("#/docs", "Read the guide")) +
     section(
       "Why Bitcoin research?",
-      "SatPack directs creator rewards to people working on Bitcoin Core. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
+      "SatPack directs creator rewards to Bitcoin Core contributors and Bitcoin quantum researchers. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
       '<div class="links">' +
         out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals") +
         "</div>",
@@ -288,15 +302,39 @@ const inputSearch = (ph, sorts) =>
     .map(([v, s]) => '<option value="' + v + '">' + s + "</option>")
     .join("") +
   "</select></div>";
+let directoryGroup = "all";
 function directory(v) {
+  const wanted = new URLSearchParams(location.hash.split("?")[1]).get("group");
+  directoryGroup = Object.hasOwn(groups, wanted) ? wanted : "all";
   return (
     heading(
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
         ? "Every listed GitHub account maps to one public reward vault. Projects selecting the same person share that destination."
-        : "Browse the people behind public Bitcoin Core contributions. Open a profile to read their work and choose who your launch supports.",
+        : "Explore Bitcoin Core development and Bitcoin quantum research. Each profile links the work and identity behind its reward vault.",
     ) +
+    '<div class="people-filters" aria-label="Support direction">' +
+    Object.entries({ all: "Everyone", ...groups })
+      .map(([key, label]) => {
+        const count =
+          key === "all"
+            ? people.length
+            : people.filter((p) => p.groups.includes(key)).length;
+        return (
+          '<button type="button" data-people-group="' +
+          key +
+          '" aria-pressed="' +
+          (key === directoryGroup) +
+          '">' +
+          esc(label) +
+          " <small>" +
+          count +
+          "</small></button>"
+        );
+      })
+      .join("") +
+    "</div>" +
     inputSearch("Search name or GitHub handle", [
       ["featured", "Directory order"],
       ["name", "Name A–Z"],
@@ -306,8 +344,13 @@ function directory(v) {
 }
 function renderDirectory(v) {
   const q = ($("#search")?.value || "").trim().toLowerCase(),
-    a = people.filter((p) =>
-      (p.name + " " + p.login).toLowerCase().includes(q),
+    a = people.filter(
+      (p) =>
+        (directoryGroup === "all" || p.groups.includes(directoryGroup)) &&
+        [p.name, p.login, roleText(p), ...p.groups.map((k) => groups[k])]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
     );
   if ($("#sort")?.value === "name")
     a.sort((a, b) => a.name.localeCompare(b.name));
@@ -317,7 +360,7 @@ function renderDirectory(v) {
           .map(
             (p) =>
               '<a class="vaultrow" href="' +
-              vaultLink(p) +
+              vaultLink(p, directoryGroup) +
               '"><div>' +
               avatar(p) +
               "<div><b>" +
@@ -329,7 +372,9 @@ function renderDirectory(v) {
               " ↗</span></a>",
           )
           .join("")
-      : '<div class="cards">' + a.map(card).join("") + "</div>"
+      : '<div class="cards">' +
+        a.map((p) => card(p, directoryGroup)).join("") +
+        "</div>"
     : empty("No matches.", "Try another name or GitHub handle.");
 }
 function balanceText(p) {
@@ -382,6 +427,7 @@ function showBoard() {
       : "");
 }
 async function profile(p, isVault) {
+  const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),
     ata = api.quoteAccount(p.id).toBase58();
@@ -401,24 +447,22 @@ async function profile(p, isVault) {
     esc(p.login) +
     "</span>" +
     links +
-    '</div><div class="actions">' +
+    '</div><p class="labels">' +
+    esc(roleText(p)) +
+    "</p>" +
+    '<div class="actions">' +
     btn(
-      "#/create?contributor=" + p.login,
+      "#/create?contributor=" +
+        p.login +
+        (p.groups.includes(group) ? "&group=" + group : ""),
       "Launch for " + p.name.split(" ")[0],
       true,
     ) +
     (isVault
-      ? btn(personLink(p), "Contributor profile")
-      : btn(vaultLink(p), "View reward vault")) +
+      ? btn(personLink(p, group), "Contributor profile")
+      : btn(vaultLink(p, group), "View reward vault")) +
     "</div></header>";
-  const work =
-    '<article class="panel"><span class="eyebrow">Bitcoin Core repository</span><h2>Public contribution</h2><a class="commit" target="_blank" rel="noopener noreferrer" href="' +
-    esc(p.commit) +
-    '">' +
-    esc(p.title) +
-    ' ↗<small class="monoSmall">bitcoin/bitcoin · ' +
-    shortDate(p.date) +
-    "</small></a></article>";
+  const work = workPanel(p);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
@@ -462,9 +506,7 @@ async function profile(p, isVault) {
     (projects.length ? launchRows(projects) : personEmpty()) +
     "</div></div></div><div>" +
     vaultPanel +
-    (isVault
-      ? claim
-      : '<div class="panel"><h2>About this listing</h2><p>This profile documents public work. A listing does not imply endorsement or a commitment to a particular research project.</p></div>') +
+    (isVault ? claim : identityPanel(p)) +
     "</div></div>"
   );
 }
@@ -493,7 +535,7 @@ function guide() {
     '<div class="workspace docs"><div class="panel"><h2>Launching and trading</h2>' +
     faq(
       "What do I need to launch?",
-      "A Solana wallet, SOL for account rent and network fees, artwork and a contributor. An optional first buy uses Wormhole WBTC on Solana. Review the mint, recipient and budget before signing.",
+      "A Solana wallet, SOL for account rent and network fees, artwork and a contributor. Enter an optional first buy in SOL. The launch transaction converts that SOL to Wormhole WBTC. Review the mint, recipient and budget before signing.",
       true,
     ) +
     faq(
@@ -506,11 +548,11 @@ function guide() {
     ) +
     faq(
       "What is the optional first buy?",
-      "A WBTC-denominated purchase by the launcher, in the same transaction after the fee split is set. A value of zero creates the coin without a purchase. The entered amount is the maximum WBTC input.",
+      "Enter the SOL you want to spend. An Orca swap converts it to WBTC inside the launch transaction. The minimum WBTC output funds your first buy after the fee split locks. Extra WBTC stays in your wallet. The trade reverts if the 0.5% slippage limit is breached. Enter zero to skip the swap and first buy.",
     ) +
     faq(
       "Why might my wallet show a setup transaction?",
-      "Solana limits transaction size. When needed, your wallet first creates a reusable address lookup table and pays its rent. The next transaction creates the coin and sets the reward split together. Wallet rejection or a failed simulation leaves that launch unsubmitted.",
+      "Your wallet may first create a reusable address lookup table and the token accounts needed for a SOL first buy. You review their fees and rent before signing. The launch transaction creates the coin, locks the split and executes your optional first buy together. Wallet rejection or a failed simulation leaves that launch unsubmitted.",
     ) +
     '</div><div class="panel"><h2>Contributors and vaults</h2>' +
     faq(
@@ -524,7 +566,7 @@ function guide() {
     ) +
     faq(
       "How does this support quantum research?",
-      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory cites public Bitcoin Core work for each person.",
+      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID. A separate profile confirmation records whether the contributor has personally acknowledged their SatPack page.",
     ) +
     faq(
       "How are board entries verified?",
@@ -732,6 +774,13 @@ async function render() {
     statusStrip(label) +
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
+  if (route === "contributor" && p) {
+    const el = $("[data-confirmation]");
+    if (el)
+      checkConfirmation(p).then((result) => {
+        if (el.isConnected) el.innerHTML = result;
+      });
+  }
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")
@@ -744,6 +793,19 @@ async function render() {
   if (route === "launches" || route === "contributors" || route === "vaults") {
     const fn = () =>
       route === "launches" ? showBoard() : renderDirectory(route === "vaults");
+    for (const el of document.querySelectorAll("[data-people-group]"))
+      el.onclick = () => {
+        directoryGroup = el.dataset.peopleGroup;
+        for (const b of document.querySelectorAll("[data-people-group]"))
+          b.setAttribute("aria-pressed", String(b === el));
+        const h = new URL(location.href);
+        h.hash =
+          "/" +
+          route +
+          (directoryGroup === "all" ? "" : "?group=" + directoryGroup);
+        history.replaceState(null, "", h);
+        fn();
+      };
     $("#search").oninput = fn;
     $("#sort").onchange = fn;
     fn();

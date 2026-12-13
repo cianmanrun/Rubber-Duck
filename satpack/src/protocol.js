@@ -12,6 +12,7 @@ import {
 } from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID,
+  ACCOUNT_SIZE,
   getAssociatedTokenAddressSync,
   unpackAccount,
   createAssociatedTokenAccountIdempotentInstruction,
@@ -116,7 +117,14 @@ function fits(tx) {
     return false;
   }
 }
-export async function launchInstructions(c, payer, mint, person, terms) {
+export async function launchInstructions(
+  c,
+  payer,
+  mint,
+  person,
+  terms,
+  conversion = null,
+) {
   const sdk = new OnlinePumpSdk(c);
   const q = await sdk.resolveQuoteMint(WBTC);
   if (!q.quoteTokenProgram.equals(TOKEN_PROGRAM_ID) || q.decimals !== 8)
@@ -162,8 +170,13 @@ export async function launchInstructions(c, payer, mint, person, terms) {
       bondingCurveComplete: false,
     }),
   );
-  const budget = units(terms.buy);
+  if (Number(terms.buySol) > 0 && !conversion)
+    throw Error(
+      "Review the SOL conversion quote before preparing this launch.",
+    );
+  const budget = new BN(conversion?.minimum || 0);
   if (!budget.isZero()) {
+    ix.push(...conversion.instructions);
     const [global, quoteControl, feeConfig] = await Promise.all([
       sdk.fetchGlobal(),
       sdk.fetchQuoteControl(),
@@ -217,7 +230,7 @@ export function candidates(ixs, payer, mint) {
         !k.pubkey.equals(mint)
       )
         keys.set(k.pubkey.toBase58(), k.pubkey);
-  return [...keys.values()].slice(0, 28);
+  return [...keys.values()];
 }
 export async function prepare(provider, person, terms) {
   const c = await read(async (c) => {
@@ -227,7 +240,20 @@ export async function prepare(provider, person, terms) {
   });
   const payer = new PublicKey(provider.publicKey.toString());
   const mint = Keypair.generate();
-  const ixs = await launchInstructions(c, payer, mint.publicKey, person, terms);
+  const conversion =
+    Number(terms.buySol) > 0
+      ? await (
+          await import("./first-buy.js")
+        ).priceFirstBuy(c, payer, WBTC, terms.buySol)
+      : null;
+  const ixs = await launchInstructions(
+    c,
+    payer,
+    mint.publicKey,
+    person,
+    terms,
+    conversion,
+  );
   const tableKey = "satpack.lut." + payer;
   let table = null;
   const saved = localStorage.getItem(tableKey);
@@ -237,45 +263,74 @@ export async function prepare(provider, person, terms) {
   }
   const block = await c.getLatestBlockhash();
   const base = mk(payer, ixs, block.blockhash, table ? [table] : []);
-  const context = { c, payer, mint, ixs, table, tableKey, setup: null };
+  const context = {
+    c,
+    payer,
+    mint,
+    ixs,
+    table,
+    tableKey,
+    conversion,
+    accountSetup: conversion?.accountSetup ?? [],
+    accountRent: 0,
+    setup: null,
+  };
   if (!fits(base)) {
     const [create, key] = AddressLookupTableProgram.createLookupTable({
       authority: payer,
       payer,
       recentSlot: await c.getSlot("finalized"),
     });
-    const keys = candidates(ixs, payer, mint.publicKey);
-    const extend = AddressLookupTableProgram.extendLookupTable({
-      payer,
-      authority: payer,
-      lookupTable: key,
-      addresses: keys,
-    });
-    const candidate = new AddressLookupTableAccount({
-      key,
-      state: {
+    const all = candidates(ixs, payer, mint.publicKey);
+    const candidate = (addresses) =>
+      new AddressLookupTableAccount({
+        key,
+        state: {
+          authority: payer,
+          deactivationSlot: 2n ** 64n - 1n,
+          lastExtendedSlot: 0,
+          lastExtendedSlotStartIndex: 0,
+          addresses,
+        },
+      });
+    let keys = all.slice(0, 28);
+    if (!fits(mk(payer, ixs, block.blockhash, [candidate(keys)]))) keys = all;
+    if (!fits(mk(payer, ixs, block.blockhash, [candidate(keys)])))
+      throw Error("This launch is too large. Use a shorter metadata URI.");
+    const batches = [];
+    for (let pos = 0; pos < keys.length; pos += 28) {
+      const extend = AddressLookupTableProgram.extendLookupTable({
+        payer,
         authority: payer,
-        deactivationSlot: 2n ** 64n - 1n,
-        lastExtendedSlot: 0,
-        lastExtendedSlotStartIndex: 0,
-        addresses: keys,
-      },
-    });
-    if (!fits(mk(payer, ixs, block.blockhash, [candidate])))
-      throw Error(
-        "This launch exceeds Solana’s packet limit. Use a shorter metadata URI or set the first buy to zero before continuing.",
-      );
-    const setupIxs = [create, extend];
-    if (!fits(mk(payer, setupIxs, block.blockhash)))
-      throw Error(
-        "Setup exceeds the packet limit. Shorten the launch details.",
-      );
+        lookupTable: key,
+        addresses: keys.slice(pos, pos + 28),
+      });
+      const batch = pos === 0 ? [create, extend] : [extend];
+      if (!fits(mk(payer, batch, block.blockhash)))
+        throw Error("Lookup-table setup exceeds the transaction size limit.");
+      batches.push(batch);
+    }
     context.setup = {
-      instructions: setupIxs,
+      batches,
       key,
       rent: await c.getMinimumBalanceForRentExemption(56 + keys.length * 32),
     };
   }
+  if (context.accountSetup.length) {
+    context.accountRent =
+      context.accountSetup.length *
+      (await c.getMinimumBalanceForRentExemption(ACCOUNT_SIZE));
+  }
+  const singleFee = (
+    await c.getFeeForMessage(mk(payer, [], block.blockhash).message)
+  ).value;
+  if (singleFee === null)
+    throw Error("The network fee estimate expired. Prepare a fresh quote.");
+  context.feeLamports =
+    singleFee *
+    (base.message.header.numRequiredSignatures +
+      (context.setup?.batches.length || 0) +
+      Number(context.accountSetup.length > 0));
   return context;
 }
 async function send(c, provider, payer, ixs, tables, signers, submitted) {
@@ -330,13 +385,23 @@ async function confirm(c, sig, expires) {
   }
   throw Error("Confirmation is pending. Check the receipt before retrying.");
 }
+function checkQuote(ctx) {
+  if (ctx.conversion && Date.now() - ctx.conversion.time > 180000)
+    throw Error(
+      "SOL quote expired. Select Review launch to get a fresh quote.",
+    );
+}
 export async function execute(ctx, provider, event) {
+  checkQuote(ctx);
   const { c, payer, mint, ixs } = ctx;
   if (ctx.setup) {
     event("wallet", "Approve lookup-table setup in your wallet.");
-    await send(c, provider, payer, ctx.setup.instructions, [], [], (sig) =>
-      event("setup", sig),
-    );
+    while (ctx.setup.batches.length) {
+      await send(c, provider, payer, ctx.setup.batches[0], [], [], (sig) =>
+        event("setup", sig),
+      );
+      ctx.setup.batches.shift();
+    }
     localStorage.setItem(ctx.tableKey, ctx.setup.key.toBase58());
     for (let i = 0; i < 24; i++) {
       const t = (await c.getAddressLookupTable(ctx.setup.key)).value;
@@ -349,6 +414,18 @@ export async function execute(ctx, provider, event) {
     if (!ctx.table)
       throw Error("Lookup table is warming up. Reopen the review shortly.");
     ctx.setup = null;
+  }
+  checkQuote(ctx);
+  if (ctx.accountSetup.length) {
+    event(
+      "wallet",
+      "Approve creation of the token accounts for your first buy.",
+    );
+    await send(c, provider, payer, ctx.accountSetup, [], [], (sig) =>
+      event("accounts", sig),
+    );
+    ctx.accountSetup = [];
+    checkQuote(ctx);
   }
   event(
     "wallet",

@@ -1,3 +1,4 @@
+import { groups, groupOptions, personOptions, roleText } from "./directory.js";
 import { esc, heading, icon, rows, out, safeHTTP } from "./ui.js";
 const $ = (s) => document.querySelector(s),
   key = "satpack.create.v1",
@@ -6,11 +7,12 @@ const fields = [
   "name",
   "symbol",
   "description",
+  "group",
   "person",
   "website",
   "x",
   "telegram",
-  "buy",
+  "buySol",
   "mode",
   "uri",
 ];
@@ -51,16 +53,24 @@ function input(id, value, attrs = "") {
   );
 }
 export function page(people) {
-  const chosen = new URLSearchParams(location.hash.split("?")[1] || "").get(
-    "contributor",
-  );
-  if (chosen && people.some((p) => p.login === chosen)) initial.person = chosen;
+  const params = new URLSearchParams(location.hash.split("?")[1] || "");
+  const chosen = params.get("contributor");
+  const selected =
+    people.find((p) => p.login === chosen) ||
+    people.find((p) => p.login === initial.person);
+  if (selected) {
+    initial.person = selected.login;
+    if (selected.groups.includes(params.get("group")))
+      initial.group = params.get("group");
+    else if (!selected.groups.includes(initial.group))
+      initial.group = selected.research ? "quantum" : selected.groups[0];
+  }
   const d = initial;
   return (
     heading(
       "Creation studio",
       "Create a coin.",
-      "Launch on pump.fun with a WBTC pair and a permanent creator-reward route to one Bitcoin Core contributor.",
+      "Launch on pump.fun with a WBTC pair and a permanent reward allocation for the contributor or researcher you choose.",
     ) +
     '<form id="studio"><div class="workspace"><div><section class="panel"><h2>Coin identity</h2><div class="fields">' +
     field(
@@ -100,7 +110,7 @@ export function page(people) {
     field(
       "art",
       "Token artwork",
-      '<div class="upload"><img id="preview" class="art" alt="Artwork preview"><input type="file" id="art" accept="image/png,image/jpeg,image/webp"></div>',
+      '<div class="upload"><img id="preview" class="art" alt="Artwork preview"><span class="filepick"><span class="filebtn">Choose file</span><span class="filename" id="artName">No file selected</span><input type="file" id="art" aria-label="Choose token artwork file" aria-describedby="artName" accept="image/png,image/jpeg,image/webp"></span></div>',
       "Square PNG, JPEG or WebP, up to 5 MB. SatPack prepares a web-sized image for permanent storage.",
     ) +
     '</div><div id="uriPart">' +
@@ -112,23 +122,19 @@ export function page(people) {
     ) +
     '</div></section><section class="panel"><h2>Reward recipient</h2><p>All creator rewards from this coin go to the GitHub vault of the contributor you choose.</p>' +
     field(
+      "group",
+      "Support direction",
+      '<select id="group" required>' +
+        groupOptions(d.group, "Choose a direction") +
+        "</select>",
+    ) +
+    field(
       "person",
-      "Bitcoin Core contributor",
-      '<select id="person" required><option value="">Choose a contributor</option>' +
-        people
-          .map(
-            (p) =>
-              '<option value="' +
-              esc(p.login) +
-              '" ' +
-              (d.person === p.login ? "selected" : "") +
-              ">" +
-              esc(p.name) +
-              " · @" +
-              esc(p.login) +
-              "</option>",
-          )
-          .join("") +
+      "Reward recipient",
+      '<select id="person" required ' +
+        (!groups[d.group] ? "disabled" : "") +
+        ">" +
+        personOptions(people, d.group, d.person) +
         "</select>",
     ) +
     '<div id="recipientInfo"></div></section><section class="panel"><h2>Market settings</h2>' +
@@ -139,14 +145,14 @@ export function page(people) {
       ["Creator reward destination", "100% to the selected vault"],
     ]) +
     field(
-      "buy",
-      "First buy · WBTC (optional)",
+      "buySol",
+      "First buy · SOL (optional)",
       input(
-        "buy",
-        d.buy || "0",
-        'inputmode="decimal" placeholder="0.00000000"',
+        "buySol",
+        d.buySol || "0",
+        'inputmode="decimal" placeholder="0.05"',
       ),
-      "Leave at zero to launch without buying. SOL pays network fees and account rent.",
+      "Enter SOL to convert to WBTC and buy your coin at launch. Leave at zero to skip. SOL also pays network fees and account rent.",
     ) +
     '</section><section class="panel" id="socialPanel"><h2>Project links</h2><p>Optional links included in the published coin metadata.</p>' +
     field(
@@ -239,11 +245,11 @@ function check(d, people) {
     throw Error("Coin name must be 1–32 UTF-8 bytes.");
   if (!/^[A-Z0-9]{1,10}$/.test(d.symbol) || !d.description)
     throw Error("Add a ticker and description.");
-  if (!people.some((p) => p.login === d.person))
+  if (!people.some((p) => p.login === d.person && p.groups.includes(d.group)))
     throw Error("Select a contributor.");
-  if (!/^\d{1,9}(\.\d{1,8})?$/.test(d.buy || "0"))
+  if (!/^\d{1,9}(\.\d{1,9})?$/.test(d.buySol || "0"))
     throw Error(
-      "First buy must be a nonnegative WBTC amount with up to eight decimals.",
+      "First buy must be a nonnegative SOL amount with up to nine decimals.",
     );
   if (d.mode === "upload" && !blob)
     throw Error("Choose your coin artwork first.");
@@ -288,9 +294,10 @@ export function mount({ people, getWallet, connect, toast }) {
     $("#summaryName").textContent = d.name || "Your coin";
     $("#summary").innerHTML = rows([
       ["Ticker", esc(d.symbol ? "$" + d.symbol : "—")],
-      ["Contributor", esc(p?.name || "Choose recipient")],
+      ["Direction", esc(groups[d.group] || "Choose direction")],
+      ["Recipient", esc(p?.name || "Choose recipient")],
       ["Quote asset", "WBTC"],
-      ["First buy", esc(d.buy || "0") + " WBTC"],
+      ["First buy", esc(d.buySol || "0") + " SOL"],
       ["Creator allocation", "100%"],
     ]);
     $("#recipientInfo").innerHTML = p
@@ -300,6 +307,8 @@ export function mount({ people, getWallet, connect, toast }) {
         esc(p.name) +
         '<br><small class="monoSmall">GitHub #' +
         esc(p.id) +
+        "</small><br><small>" +
+        esc(roleText(p)) +
         "</small></span></div>" +
         (vaultAPI
           ? '<h3>Contributor vault</h3><a class="textlink code" href="#/vault/' +
@@ -313,6 +322,8 @@ export function mount({ people, getWallet, connect, toast }) {
     $("#uriPart").hidden = d.mode !== "uri";
     $("#socialPanel").hidden = d.mode === "uri";
     $("#preview").src = artURL || "./mark.svg";
+    $("#artName").textContent =
+      $("#art").files?.[0]?.name || blob?.displayName || "No file selected";
   };
   const invalidate = () => {
     if (busy) return;
@@ -323,10 +334,18 @@ export function mount({ people, getWallet, connect, toast }) {
     msg("");
     update();
   };
+  $("#group").oninput = $("#group").onchange = () => {
+    const group = $("#group").value;
+    const list = $("#person");
+    const selected = list.value;
+    list.innerHTML = personOptions(people, group, selected);
+    list.disabled = !groups[group];
+  };
   form.oninput = invalidate;
   form.onchange = invalidate;
   $("#art").onchange = async (e) => {
     const selected = e.target.files[0];
+    $("#artName").textContent = selected?.name || "No file selected";
     blob = null;
     if (artURL) URL.revokeObjectURL(artURL);
     artURL = "";
@@ -338,6 +357,7 @@ export function mount({ people, getWallet, connect, toast }) {
       const b = await artwork(selected);
       if ($("#art")?.files[0] !== selected) return;
       blob = b;
+      blob.displayName = selected.name;
       artURL = URL.createObjectURL(blob);
       update();
     } catch (err) {
@@ -360,19 +380,21 @@ export function mount({ people, getWallet, connect, toast }) {
     busy = yes;
     for (const el of form.querySelectorAll("input,select,textarea,button"))
       el.disabled = yes;
+    if (!yes) $("#person").disabled = !groups[$("#group").value];
   }
   const broken = (err) => msg(err.message || String(err), true);
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
-    const d = values();
+    const d = values(),
+      reviewRevision = revision;
     try {
       check(d, people);
       const p = people.find((p) => p.login === d.person),
         api = await import("./protocol.js");
       const box = $("#reviewBox");
       if (d.mode === "uri") await verifyMetadata(d);
-      if (!form.isConnected) return;
+      if (!form.isConnected || reviewRevision !== revision) return;
       box.innerHTML =
         '<div class="notice"><b>Review permanent allocation</b><p>GitHub @' +
         esc(p.login) +
@@ -417,14 +439,39 @@ export function mount({ people, getWallet, connect, toast }) {
             " / WBTC · " +
             esc(p.name) +
             " · 100% creator share</p><p>First buy cap: " +
-            esc(d.buy || "0") +
-            " WBTC.</p>" +
+            esc(d.buySol || "0") +
+            " SOL.</p>" +
+            (ctx.conversion
+              ? rows([
+                  [
+                    "Estimated WBTC output",
+                    api.formatWBTC(ctx.conversion.expected),
+                  ],
+                  [
+                    "Minimum WBTC / first buy",
+                    api.formatWBTC(ctx.conversion.minimum),
+                  ],
+                  ["Swap slippage", "0.50%"],
+                ]) + "<p>Any WBTC above the minimum stays in your wallet.</p>"
+              : "") +
+            "<p>Estimated network fees: " +
+            (ctx.feeLamports / 1e9).toFixed(9) +
+            " SOL, plus account rent.</p>" +
             (ctx.setup
-              ? "<p>One setup transaction creates an address lookup table. Estimated table rent: " +
+              ? "<p>Lookup-table setup (" +
+                ctx.setup.batches.length +
+                " transaction(s)). Estimated table rent: " +
                 (ctx.setup.rent / 1e9).toFixed(6) +
                 " SOL.</p>"
               : "") +
-            '<p>Network fees and launch-account rent also apply. Your wallet shows the simulation before signing.</p></div><button type="button" class="btn duckb wide" id="signLaunch">Approve in wallet</button>';
+            (ctx.accountSetup.length
+              ? "<p>Your wallet needs a setup transaction for " +
+                ctx.accountSetup.length +
+                " token account(s). Estimated refundable account rent: " +
+                (ctx.accountRent / 1e9).toFixed(9) +
+                " SOL.</p>"
+              : "") +
+            '<p>Launch-account rent also applies. Your wallet shows the simulation before signing.</p></div><button type="button" class="btn duckb wide" id="signLaunch">Approve in wallet</button>';
           msg("");
           $("#signLaunch").onclick = async () => {
             if (busy) return;
@@ -441,7 +488,9 @@ export function mount({ people, getWallet, connect, toast }) {
                       message,
                       type === "launch"
                         ? "Launch submitted."
-                        : "Lookup-table setup.",
+                        : type === "accounts"
+                          ? "Token-account setup."
+                          : "Lookup-table setup.",
                     );
                     if (type === "launch") {
                       launchSig = message;

@@ -1,6 +1,6 @@
 # SatPack
 
-SatPack is a Solana launchpad for Wormhole WBTC-quoted pump.fun coins. Every launch assigns the entire creator reward share to one Bitcoin Core contributor’s Pump GitHub social-fee vault. The directory links public profiles and contributions.
+SatPack is a Solana launchpad for Wormhole WBTC-quoted pump.fun coins. Every launch assigns the entire creator reward share to one Bitcoin Core contributor’s or Bitcoin quantum researcher’s Pump GitHub social-fee vault. The directory links public profiles and contributions.
 
 ## Run the site
 
@@ -17,7 +17,7 @@ Open http://localhost:8080. Pages publishes the same directory when changes are 
 
 ## Protocol integration
 
-The launch transaction creates a Token-2022 mint, starts the WBTC bonding curve, installs fee sharing, locks all 10,000 basis points to the selected GitHub user ID, and optionally executes a budget-capped WBTC first buy. A zero-lamport index reference and memo identify launch receipts. The board independently verifies the mint, quote asset and locked fee split. Clients create a lookup table when needed and simulate transactions before requesting a wallet signature.
+The launch transaction creates a Token-2022 mint, starts the WBTC bonding curve, installs fee sharing, locks all 10,000 basis points to the selected GitHub user ID, and optionally converts SOL to WBTC through an Orca Whirlpool and spends the minimum WBTC output on a first buy, atomically. A zero-lamport index reference and memo identify launch receipts. The board independently verifies the mint, quote asset and locked fee split. Clients prepare lookup tables and any missing user token accounts separately when needed, display their rent and network fees, and simulate each transaction before requesting a wallet signature.
 
 Contributors claim through Pump Rewards with GitHub. X links are public profile references. The balance displayed is the social vault’s current WBTC balance across Pump, including other projects that use the same recipient. Permissionless distribution on a coin detail page settles pending creator fees to that coin’s recipient.
 
