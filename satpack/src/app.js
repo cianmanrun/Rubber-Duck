@@ -3,7 +3,6 @@ import {
   roleText,
   workPanel,
   identityPanel,
-  checkConfirmation,
 } from "./directory.js";
 import {
   esc,
@@ -566,7 +565,7 @@ function guide() {
     ) +
     faq(
       "How does this support quantum research?",
-      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID. A separate profile confirmation records whether the contributor has personally acknowledged their SatPack page.",
+      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID.",
     ) +
     faq(
       "How are board entries verified?",
@@ -774,13 +773,6 @@ async function render() {
     statusStrip(label) +
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
-  if (route === "contributor" && p) {
-    const el = $("[data-confirmation]");
-    if (el)
-      checkConfirmation(p).then((result) => {
-        if (el.isConnected) el.innerHTML = result;
-      });
-  }
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")

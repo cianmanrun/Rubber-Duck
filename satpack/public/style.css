@@ -917,19 +917,10 @@ button:disabled {
   font: 11px var(--mono);
   margin-bottom: 5px;
 }
-.evidence p,
-.profile-proof p {
+.evidence p {
   font-size: 13px;
   margin: 7px 0;
   color: var(--ink-2);
-}
-.profile-proof {
-  margin-top: 12px;
-}
-.profile-proof summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
 }
 .filepick {
   position: relative;
