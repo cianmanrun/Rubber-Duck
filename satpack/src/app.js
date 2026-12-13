@@ -1,11 +1,16 @@
+import {
+  previewLedger,
+  rewardAmount,
+  vaultDirectoryRow,
+} from "./preview-ledger.js";
 import previews from "./market-preview.json";
 import {
-  launchRow,
+  launchCard,
   liveMarket,
   marketCapFor,
   needsQuote,
   marketPanel,
-  hydrateLaunchRows,
+  hydrateLaunchCards,
   tokenMetadata,
 } from "./market.js";
 import { mountProjectBar } from "./project-bar.js";
@@ -176,22 +181,26 @@ function current() {
   let path = location.hash.replace(/^#\/?/, "").split("?")[0];
   return (path || "home").split("/");
 }
-function launchRows(data) {
-  return data
-    .map((r) =>
-      launchRow(
-        r,
-        people.find((p) => p.id === r.id),
-      ),
-    )
-    .join("");
+function launchCards(data) {
+  return (
+    '<div class="launch-collection"><div class="launch-grid">' +
+    data
+      .map((r) =>
+        launchCard(
+          r,
+          people.find((p) => p.id === r.id),
+        ),
+      )
+      .join("") +
+    "</div></div>"
+  );
 }
 const previewNote =
   '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
 function homeLaunches() {
   return records.length
-    ? launchRows(records.slice(0, 4))
-    : previewNote + launchRows(previews.slice(0, 4));
+    ? launchCards(records.slice(0, 4))
+    : previewNote + launchCards(previews.slice(0, 4));
 }
 function blankBoard() {
   return boardState === "error"
@@ -366,19 +375,8 @@ function renderDirectory(v) {
   $("#results").innerHTML = a.length
     ? v
       ? a
-          .map(
-            (p) =>
-              '<a class="vaultrow" href="' +
-              vaultLink(p, directoryGroup) +
-              '"><div>' +
-              avatar(p) +
-              "<div><b>" +
-              esc(p.name) +
-              '</b><br><small class="monoSmall">@' +
-              esc(p.login) +
-              '</small></div></div><span class="monoSmall">' +
-              balanceText(p) +
-              "</span></a>",
+          .map((p) =>
+            vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(p)),
           )
           .join("")
       : '<div class="cards">' +
@@ -451,7 +449,7 @@ function showBoard(refreshSort = true) {
   $("#results").innerHTML =
     (demo ? previewNote : "") +
     (sorted.length
-      ? launchRows(sorted)
+      ? launchCards(sorted)
       : source.length
         ? empty("No matching launches.", "Try a different search.")
         : blankBoard()) +
@@ -470,7 +468,7 @@ function showBoard(refreshSort = true) {
           showBoard(false);
       });
   }
-  hydrateLaunchRows();
+  hydrateLaunchCards();
 }
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
@@ -511,7 +509,7 @@ async function profile(p, isVault) {
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
       ["Settlement", "Solana mainnet"],
-      ["Available in vault", fresh],
+      ["Onchain balance", fresh],
       ["Identity", "GitHub #" + p.id],
       ["Creator allocation", "100% per paired coin"],
     ]) +
@@ -543,11 +541,11 @@ async function profile(p, isVault) {
   return (
     profileHero +
     '<div class="workspace"><div>' +
-    (isVault ? pubkeys : work) +
-    '<div class="panel"><h2>Paired launches</h2><div data-person-board="' +
+    (isVault ? previewLedger(p) + pubkeys : work) +
+    '<div class="panel"><h2>Confirmed launches</h2><div data-person-board="' +
     p.id +
     '">' +
-    (projects.length ? launchRows(projects) : personEmpty()) +
+    (projects.length ? launchCards(projects) : personEmpty()) +
     "</div></div></div><div>" +
     vaultPanel +
     (isVault ? claim : identityPanel(p)) +
@@ -676,7 +674,8 @@ function coinPage(a) {
       (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
       "</div>";
   const fees = demo
-    ? '<p class="note">The recipient shown illustrates the reward route. This example pays no fees.</p>'
+    ? rows([["Simulated vault credit", rewardAmount(a.previewRewardUnits)]]) +
+      '<p class="note">This credit appears in the recipient’s vault preview.</p>'
     : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute>Distribute to vault</button><div id="distStatus" role="status"></div>';
   return (
     heading(
@@ -794,7 +793,7 @@ async function render() {
   $("#content").innerHTML =
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
-  hydrateLaunchRows();
+  hydrateLaunchCards();
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")
@@ -831,7 +830,9 @@ function patch() {
     $("[data-board]").innerHTML = homeLaunches();
   if (r === "launches" && $("#results")) {
     const previewVisible = $('[data-board-view="preview"][aria-current]');
-    const explicitPreview = new URLSearchParams(location.hash.split("?")[1]).get("view") === "preview";
+    const explicitPreview =
+      new URLSearchParams(location.hash.split("?")[1]).get("view") ===
+      "preview";
     if (!previewVisible || (!explicitPreview && records.length)) showBoard();
   }
   if (r === "vaults" && $("#results")) renderDirectory(true);
@@ -841,9 +842,9 @@ function patch() {
   const related = $("[data-person-board]");
   if (related) {
     const arr = records.filter((r) => r.id === related.dataset.personBoard);
-    related.innerHTML = arr.length ? launchRows(arr) : personEmpty();
+    related.innerHTML = arr.length ? launchCards(arr) : personEmpty();
   }
-  hydrateLaunchRows();
+  hydrateLaunchCards();
 }
 async function refresh() {
   if (refreshJob) return refreshJob;

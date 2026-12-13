@@ -1,7 +1,7 @@
 import { esc, rows, safeHTTP } from "./ui.js";
 
 const metadataCache = new Map();
-const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
+export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
 function assetURL(s) {
   return typeof s === "string" && s.startsWith("ipfs://")
     ? safeHTTP("https://ipfs.io/ipfs/" + s.slice(7))
@@ -93,59 +93,62 @@ export function marketCapFor(r) {
     r.slug ? r.marketCapUsd : quotes.get(r.mint)?.pair?.marketCap,
   );
 }
-function quoteLine(cap, price, volume) {
+function quoteStats(cap, price, volume) {
   return (
-    '<b class="row-cap">Market cap ' +
+    '<div class="cap-stat"><dt>Market cap</dt><dd class="row-cap">' +
     (validCap(cap) === null ? "—" : usd(cap)) +
-    "</b><small>Price " +
+    "</dd></div><div><dt>Price</dt><dd>" +
     (price == null ? "—" : usd(price)) +
-    "</small><small>24h vol. " +
+    "</dd></div><div><dt>24h volume</dt><dd>" +
     (volume == null ? "—" : usd(volume)) +
-    "</small>"
+    "</dd></div>"
   );
 }
-export function launchRow(r, person) {
+export function launchCard(r, person) {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
   const art = demo ? artImage(previewArt(r)) : esc(r.symbol.slice(0, 2));
   return (
-    '<a class="record market-record" href="#/' +
+    '<a class="market-card" href="#/' +
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
-    '<span class="token-mark"' +
+    '<div class="token-heading"><span class="token-mark"' +
     (!demo && r.uri ? ' data-art-uri="' + esc(r.uri) + '"' : "") +
     ">" +
     art +
-    "</span>" +
-    '<div class="boardname"><b>' +
+    '</span><div class="boardname"><b>' +
     esc(r.name) +
-    '</b> <span class="monoSmall">$' +
+    "</b><small>$" +
     esc(r.symbol) +
-    "</span><small>" +
-    esc(person.name) +
-    "</small></div>" +
-    '<div class="row-quote"' +
+    "</small></div></div>" +
+    '<dl class="market-stats"' +
     (demo ? "" : ' data-quote-mint="' + esc(r.mint) + '"') +
     ">" +
-    quoteLine(
+    quoteStats(
       marketCapFor(r),
       demo ? r.priceUsd : pair?.priceUsd,
       demo ? r.volume24h : pair?.volume?.h24,
     ) +
-    "</div>" +
-    '<div class="market-stage"><span class="chip">WBTC pair</span><small>' +
+    "</dl>" +
+    '<div class="market-condition"><span class="chip">WBTC</span><small>' +
     (r.complete ? "Curve completed" : "Bonding curve") +
-    "</small></div></a>"
+    "</small></div>" +
+    '<div class="card-recipient"><img src="./' +
+    esc(person.image) +
+    '" width="20" height="20" alt="" loading="lazy">' +
+    "<span>" +
+    esc(person.name) +
+    "</span></div></a>"
   );
 }
 
-export function hydrateLaunchRows() {
+export function hydrateLaunchCards() {
   for (const el of document.querySelectorAll("[data-quote-mint]")) {
     const mint = el.dataset.quoteMint;
     el.removeAttribute("data-quote-mint");
     liveMarket(mint).then((pair) => {
       if (pair && el.isConnected)
-        el.innerHTML = quoteLine(
+        el.innerHTML = quoteStats(
           pair.marketCap,
           pair.priceUsd,
           pair.volume?.h24,

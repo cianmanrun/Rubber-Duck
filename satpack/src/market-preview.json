@@ -7,10 +7,11 @@
     "description": "A night moth that follows the glow of an unconfirmed block.",
     "at": 1797177600,
     "complete": false,
-    "priceUsd": 1.42e-05,
+    "priceUsd": 1.42e-5,
     "liquidityUsd": null,
     "volume24h": 7804,
-    "marketCapUsd": 7668
+    "marketCapUsd": 7668,
+    "previewRewardUnits": 9164
   },
   {
     "slug": "witness-whale",
@@ -20,10 +21,11 @@
     "description": "A little blue whale carrying witness data through cold water.",
     "at": 1797174000,
     "complete": true,
-    "priceUsd": 8.36e-05,
+    "priceUsd": 8.36e-5,
     "liquidityUsd": 38750,
     "volume24h": 27140,
-    "marketCapUsd": 66880
+    "marketCapUsd": 66880,
+    "previewRewardUnits": 34260
   },
   {
     "slug": "merkle-fern",
@@ -33,10 +35,11 @@
     "description": "A greenhouse fern with a leaf for every branch of a Merkle tree.",
     "at": 1797170400,
     "complete": false,
-    "priceUsd": 2.78e-05,
+    "priceUsd": 2.78e-5,
     "liquidityUsd": null,
     "volume24h": 4620,
-    "marketCapUsd": 17375
+    "marketCapUsd": 17375,
+    "previewRewardUnits": 4866
   },
   {
     "slug": "copper-kettle",
@@ -46,10 +49,11 @@
     "description": "An enamel kettle that whistles when the next block arrives.",
     "at": 1797166800,
     "complete": true,
-    "priceUsd": 6.19e-05,
+    "priceUsd": 6.19e-5,
     "liquidityUsd": 29400,
     "volume24h": 15680,
-    "marketCapUsd": 49520
+    "marketCapUsd": 49520,
+    "previewRewardUnits": 21850
   },
   {
     "slug": "utxo-owl",
@@ -59,10 +63,11 @@
     "description": "A small barn owl keeping watch over unspent outputs.",
     "at": 1797163200,
     "complete": false,
-    "priceUsd": 2.17e-05,
+    "priceUsd": 2.17e-5,
     "liquidityUsd": null,
     "volume24h": 5875,
-    "marketCapUsd": 14214
+    "marketCapUsd": 14214,
+    "previewRewardUnits": 6980
   },
   {
     "slug": "relay-rocket",
@@ -72,10 +77,11 @@
     "description": "A pocket-sized rocket ferrying messages between Bitcoin nodes.",
     "at": 1797159600,
     "complete": true,
-    "priceUsd": 9.72e-05,
+    "priceUsd": 9.72e-5,
     "liquidityUsd": 46200,
     "volume24h": 36250,
-    "marketCapUsd": 82620
+    "marketCapUsd": 82620,
+    "previewRewardUnits": 46320
   },
   {
     "slug": "byte-beetle",
@@ -85,10 +91,11 @@
     "description": "An iridescent beetle collecting loose bits under the forest floor.",
     "at": 1797156000,
     "complete": false,
-    "priceUsd": 1.16e-05,
+    "priceUsd": 1.16e-5,
     "liquidityUsd": null,
     "volume24h": 2340,
-    "marketCapUsd": 5220
+    "marketCapUsd": 5220,
+    "previewRewardUnits": 2925
   },
   {
     "slug": "blockcap",
@@ -98,10 +105,11 @@
     "description": "A spotted mushroom growing one block at a time.",
     "at": 1797152400,
     "complete": false,
-    "priceUsd": 3.24e-05,
+    "priceUsd": 3.24e-5,
     "liquidityUsd": null,
     "volume24h": 9180,
-    "marketCapUsd": 23328
+    "marketCapUsd": 23328,
+    "previewRewardUnits": 11380
   },
   {
     "slug": "nonce-noodle",
@@ -111,10 +119,11 @@
     "description": "A looping noodle searching for a nonce that fits.",
     "at": 1797148800,
     "complete": true,
-    "priceUsd": 7.31e-05,
+    "priceUsd": 7.31e-5,
     "liquidityUsd": 32950,
     "volume24h": 18125,
-    "marketCapUsd": 55556
+    "marketCapUsd": 55556,
+    "previewRewardUnits": 23030
   },
   {
     "slug": "hash-hound",
@@ -124,9 +133,10 @@
     "description": "A floppy-eared hound following the freshest hash on the trail.",
     "at": 1797145200,
     "complete": false,
-    "priceUsd": 1.75e-05,
+    "priceUsd": 1.75e-5,
     "liquidityUsd": null,
     "volume24h": 3190,
-    "marketCapUsd": 10500
+    "marketCapUsd": 10500,
+    "previewRewardUnits": 3880
   }
 ]

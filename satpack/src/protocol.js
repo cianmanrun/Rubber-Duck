@@ -94,14 +94,7 @@ export async function balances(people) {
     );
   });
 }
-export function formatWBTC(raw) {
-  const n = BigInt(raw);
-  return (
-    (n / 100000000n).toString() +
-    "." +
-    (n % 100000000n).toString().padStart(8, "0")
-  );
-}
+export { formatWBTC } from "./amounts.js";
 const mk = (payer, ixs, block, tables = []) =>
   new VersionedTransaction(
     new TransactionMessage({
