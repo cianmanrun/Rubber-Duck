@@ -1,4 +1,4 @@
-import { esc, rows, safeHTTP } from "./ui.js";
+import { esc, rows, safeHTTP, out } from "./ui.js";
 
 const metadataCache = new Map();
 export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
@@ -22,6 +22,13 @@ export function tokenMetadata(uri) {
         const data = await response.json();
         return {
           image: assetURL(data?.image),
+          links: [
+            ["Website", data?.website],
+            ["X", data?.twitter],
+            ["Telegram", data?.telegram],
+          ]
+            .map(([label, url]) => [label, safeHTTP(url)])
+            .filter(([, url]) => url),
           description:
             typeof data?.description === "string"
               ? data.description.slice(0, 1000)
@@ -93,6 +100,39 @@ export function marketCapFor(r) {
     r.slug ? r.marketCapUsd : quotes.get(r.mint)?.pair?.marketCap,
   );
 }
+export function byMarketCap(a, b, ascending = false) {
+  const x = marketCapFor(a),
+    y = marketCapFor(b);
+  if (x === null && y !== null) return 1;
+  if (y === null && x !== null) return -1;
+  if (x !== null && y !== null && x !== y) return ascending ? x - y : y - x;
+  return b.at - a.at || a.name.localeCompare(b.name);
+}
+const officialBadge = '<span class="official-badge">Official token</span>';
+export function officialCard(mint, record, person) {
+  if (record) return launchCard(record, person, true);
+  const start = '<a class="market-card official-card" href="#/official">';
+  const quote = mint ? quotes.get(mint)?.pair : null;
+  return (
+    start +
+    '<div class="token-heading"><span class="token-mark">' +
+    artImage("./mark.svg") +
+    '</span><div class="boardname"><b>SatPack</b>' +
+    officialBadge +
+    "</div></div>" +
+    (mint
+      ? '<dl class="market-stats" data-quote-mint="' +
+        esc(mint) +
+        '">' +
+        quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24) +
+        "</dl>"
+      : '<dl class="market-stats"><div class="cap-stat"><dt>Contract address</dt><dd class="row-cap">TBA</dd></div></dl>') +
+    '<div class="official-status">' +
+    (mint ? "View token market" : "Awaiting the official contract address.") +
+    "</div>" +
+    "</a>"
+  );
+}
 function quoteStats(cap, price, volume) {
   return (
     '<div class="cap-stat"><dt>Market cap</dt><dd class="row-cap">' +
@@ -104,12 +144,14 @@ function quoteStats(cap, price, volume) {
     "</dd></div>"
   );
 }
-export function launchCard(r, person) {
+export function launchCard(r, person, official = false) {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
   const art = demo ? artImage(previewArt(r)) : esc(r.symbol.slice(0, 2));
   return (
-    '<a class="market-card" href="#/' +
+    '<a class="market-card' +
+    (official ? " official-card" : "") +
+    '" href="#/' +
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
     '<div class="token-heading"><span class="token-mark"' +
@@ -120,7 +162,9 @@ export function launchCard(r, person) {
     esc(r.name) +
     "</b><small>$" +
     esc(r.symbol) +
-    "</small></div></div>" +
+    "</small>" +
+    (official ? officialBadge : "") +
+    "</div></div>" +
     '<dl class="market-stats"' +
     (demo ? "" : ' data-quote-mint="' + esc(r.mint) + '"') +
     ">" +
@@ -179,7 +223,7 @@ const usd = (n) =>
 
 export function marketPanel(r, meta, pair) {
   const demo = Boolean(r.slug);
-  const image = demo ? previewArt(r) : meta.image;
+
   const stats = pair
     ? rows([
         ["Market cap", usd(validCap(pair.marketCap))],
@@ -195,16 +239,18 @@ export function marketPanel(r, meta, pair) {
         ? "Simulated market data · WBTC pair"
         : "Market data from Dexscreener · WBTC pair") +
       "</small>"
-    : "";
+    : '<p class="note">Awaiting indexed WBTC market data.</p>';
   return (
-    '<div class="panel coin-market"><div class="ident">' +
-    (image ? '<span class="token-mark">' + artImage(image) + "</span>" : "") +
-    "<div><b>" +
-    esc(r.name) +
-    "</b><p>" +
-    esc(meta.description || "") +
-    "</p></div></div>" +
+    '<aside class="panel coin-market"><h2>Market overview</h2>' +
     stats +
-    "</div>"
+    (meta.description
+      ? '<p class="asset-description">' + esc(meta.description) + "</p>"
+      : "") +
+    (meta.links?.length
+      ? '<div class="links">' +
+        meta.links.map(([label, url]) => out(url, label)).join("") +
+        "</div>"
+      : "") +
+    "</aside>"
   );
 }

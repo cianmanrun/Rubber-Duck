@@ -13,24 +13,25 @@ function validMint(mint) {
   );
 }
 
+export let officialMint = null;
+
 export function mountProjectBar(bar, toast) {
-  let currentMint = null,
-    currentHandle = null,
+  let currentHandle = null,
     loading = false;
 
   function draw() {
     const label = '<span class="label">CA</span>';
-    const box = currentMint
+    const box = officialMint
       ? '<button type="button" class="contract-box" title="' +
-        esc(currentMint) +
+        esc(officialMint) +
         '" aria-label="Copy SatPack contract address: ' +
-        esc(currentMint) +
+        esc(officialMint) +
         '">' +
         label +
         '<span class="contract-full">' +
-        esc(currentMint) +
+        esc(officialMint) +
         '</span><span class="contract-compact">' +
-        esc(currentMint.slice(0, 4) + "…" + currentMint.slice(-4)) +
+        esc(officialMint.slice(0, 4) + "…" + officialMint.slice(-4)) +
         "</span>" +
         icon("copy") +
         "</button>"
@@ -49,8 +50,8 @@ export function mountProjectBar(bar, toast) {
   }
   draw();
   bar.addEventListener("click", async (event) => {
-    if (!event.target.closest("button.contract-box") || !currentMint) return;
-    const address = currentMint;
+    if (!event.target.closest("button.contract-box") || !officialMint) return;
+    const address = officialMint;
     try {
       await navigator.clipboard.writeText(address);
       toast("Contract address copied.");
@@ -77,10 +78,13 @@ export function mountProjectBar(bar, toast) {
         !(typeof xHandle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(xHandle))
       )
         return;
-      if (mint !== currentMint || xHandle !== currentHandle) {
-        currentMint = mint;
+      if (mint !== officialMint || xHandle !== currentHandle) {
+        const mintChanged = mint !== officialMint;
+        officialMint = mint;
         currentHandle = xHandle;
         draw();
+        if (mintChanged)
+          window.dispatchEvent(new Event("satpack-mint-changed"));
       }
     } catch {
       // Keep the last valid settings when the public config is unavailable.

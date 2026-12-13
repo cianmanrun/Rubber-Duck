@@ -1,5 +1,8 @@
+import "./home-carousel.js";
+import "./price-chart.js";
 import {
   previewLedger,
+  previewsFor,
   rewardAmount,
   vaultDirectoryRow,
 } from "./preview-ledger.js";
@@ -7,13 +10,15 @@ import previews from "./market-preview.json";
 import {
   launchCard,
   liveMarket,
-  marketCapFor,
+  byMarketCap,
+  officialCard,
+  previewArt,
   needsQuote,
   marketPanel,
   hydrateLaunchCards,
   tokenMetadata,
 } from "./market.js";
-import { mountProjectBar } from "./project-bar.js";
+import { mountProjectBar, officialMint } from "./project-bar.js";
 import { groups, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
@@ -75,6 +80,7 @@ function frame(route) {
       vault: "vaults",
       coin: "launches",
       preview: "launches",
+      official: "launches",
     }[route] || route;
   const nav = ([k, label, i], mobile = false) =>
     "<a " +
@@ -181,26 +187,51 @@ function current() {
   let path = location.hash.replace(/^#\/?/, "").split("?")[0];
   return (path || "home").split("/");
 }
-function launchCards(data) {
+const cardFor = (r) =>
+  launchCard(
+    r,
+    people.find((p) => p.id === r.id),
+  );
+function launchCards(data, pin = "") {
   return (
     '<div class="launch-collection"><div class="launch-grid">' +
-    data
-      .map((r) =>
-        launchCard(
-          r,
-          people.find((p) => p.id === r.id),
-        ),
-      )
-      .join("") +
+    pin +
+    data.map(cardFor).join("") +
     "</div></div>"
   );
 }
 const previewNote =
   '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
-function homeLaunches() {
-  return records.length
-    ? launchCards(records.slice(0, 4))
-    : previewNote + launchCards(previews.slice(0, 4));
+function pinnedCard() {
+  const record = officialMint
+    ? records.find((r) => r.mint === officialMint)
+    : null;
+  return officialCard(
+    officialMint,
+    record,
+    record && people.find((p) => p.id === record.id),
+  );
+}
+let homeRevision = 0;
+function updateHomeMarket(refreshSort = true) {
+  const carousel = $("home-market");
+  if (!carousel) return;
+  const rev = ++homeRevision;
+  const demo = !records.length;
+  const candidates = (demo ? previews : records).filter(
+    (r) => !officialMint || r.mint !== officialMint,
+  );
+  const selection = [...candidates].sort(byMarketCap).slice(0, 9);
+  carousel.setCards(pinnedCard(), selection.map(cardFor).join(""), demo);
+  if (!demo && refreshSort) {
+    const pending = candidates.filter((r) => needsQuote(r.mint));
+    if (pending.length)
+      Promise.all(pending.map((r) => liveMarket(r.mint))).then(() => {
+        if (rev === homeRevision && carousel.isConnected)
+          updateHomeMarket(false);
+      });
+  }
+  hydrateLaunchCards();
 }
 function blankBoard() {
   return boardState === "error"
@@ -284,7 +315,7 @@ function home() {
     section(
       "Launch board",
       "Browse WBTC markets and the contributors selected for creator rewards.",
-      "<div data-board>" + homeLaunches() + "</div>",
+      "<home-market data-board></home-market>",
       more("#/launches", "View board"),
     ) +
     section(
@@ -424,7 +455,9 @@ function showBoard(refreshSort = true) {
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  const source = demo ? previews : records;
+  const source = (demo ? previews : records).filter(
+    (r) => !officialMint || r.mint !== officialMint,
+  );
   const sorted = source
     .filter((r) => {
       const p = people.find((p) => p.id === r.id);
@@ -436,23 +469,20 @@ function showBoard(refreshSort = true) {
     .sort((a, b) => {
       if (order === "name") return a.name.localeCompare(b.name);
       if (order === "old") return a.at - b.at;
-      if (order === "cap-desc" || order === "cap-asc") {
-        const x = marketCapFor(a),
-          y = marketCapFor(b);
-        if (x === null && y !== null) return 1;
-        if (y === null && x !== null) return -1;
-        if (x !== null && y !== null && x !== y)
-          return order === "cap-asc" ? x - y : y - x;
-      }
+      if (order === "cap-desc" || order === "cap-asc")
+        return byMarketCap(a, b, order === "cap-asc");
       return b.at - a.at || a.name.localeCompare(b.name);
     });
   $("#results").innerHTML =
     (demo ? previewNote : "") +
-    (sorted.length
-      ? launchCards(sorted)
-      : source.length
+    launchCards(sorted, pinnedCard()) +
+    (!sorted.length
+      ? q
         ? empty("No matching launches.", "Try a different search.")
-        : blankBoard()) +
+        : !demo && !records.length
+          ? blankBoard()
+          : ""
+      : "") +
     (!demo && next
       ? '<button class="btn lineb" data-older>Load older launches</button>'
       : "");
@@ -504,6 +534,12 @@ async function profile(p, isVault) {
       ? btn(personLink(p, group), "Contributor profile")
       : btn(vaultLink(p, group), "View reward vault")) +
     "</div></header>";
+  const examples = previewsFor(p.id).sort(byMarketCap);
+  const simulatedLaunches = examples.length
+    ? '<section class="panel recipient-previews"><h2>Simulated launches</h2>' +
+      launchCards(examples) +
+      "</section>"
+    : "";
   const work = workPanel(p);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
@@ -541,6 +577,7 @@ async function profile(p, isVault) {
   return (
     profileHero +
     '<div class="workspace"><div>' +
+    simulatedLaunches +
     (isVault ? previewLedger(p) + pubkeys : work) +
     '<div class="panel"><h2>Confirmed launches</h2><div data-person-board="' +
     p.id +
@@ -650,6 +687,86 @@ async function coin(sig) {
   detail = a;
   return coinPage(a);
 }
+function tokenHeader(a, subtitle) {
+  const demo = Boolean(a.slug);
+  const image = demo ? previewArt(a) : a.official ? "./mark.svg" : "";
+  return (
+    '<header class="intro token-intro"><span class="kicker">' +
+    (demo
+      ? "Simulated launch · Market preview"
+      : a.official
+        ? "Official token"
+        : "Confirmed SatPack launch") +
+    '</span><div class="coin-title"><span class="token-mark"' +
+    (!image && a.uri ? ' data-art-uri="' + esc(a.uri) + '"' : "") +
+    ">" +
+    (image
+      ? '<img src="' + esc(image) + '" alt="">'
+      : esc((a.symbol || a.name).slice(0, 2))) +
+    "</span><div><h1>" +
+    esc(a.name) +
+    ".</h1><p>" +
+    esc(subtitle) +
+    "</p></div></div></header>"
+  );
+}
+function tradeStrip(a, canTrade) {
+  return (
+    '<div class="trade-strip"><div class="coin-ca"><b>CA</b>' +
+    (a.mint
+      ? "<code>" +
+        esc(a.mint) +
+        '</code><button type="button" class="textlink" data-copy-mint="' +
+        esc(a.mint) +
+        '" aria-label="Copy mint address">Copy</button>'
+      : "<span>" +
+        (a.slug ? "Preview only · No mainnet mint" : "TBA") +
+        "</span>") +
+    "</div>" +
+    (canTrade
+      ? '<a class="btn duckb" href="https://pump.fun/coin/' +
+        esc(a.mint) +
+        '" target="_blank" rel="noopener noreferrer">Trade on pump.fun</a>'
+      : '<button type="button" class="btn lineb" disabled title="Available for a confirmed pump.fun mint">Trade on pump.fun</button>') +
+    "</div>"
+  );
+}
+function chartAndMarket(a, media) {
+  return (
+    '<div class="detail-market"><price-chart class="panel" ' +
+    (a.slug ? 'data-preview="' + esc(a.slug) : 'data-mint="' + esc(a.mint)) +
+    '"></price-chart>' +
+    media +
+    "</div>"
+  );
+}
+async function officialPage() {
+  if (!officialMint)
+    return (
+      tokenHeader(
+        { name: "SatPack", official: true },
+        "Awaiting the official Solana mint",
+      ) +
+      tradeStrip({ official: true }, false) +
+      '<section class="panel"><h2>Price chart</h2><p class="chart-empty">Price history will appear when the official token has a confirmed market.</p></section>'
+    );
+  const record = records.find((r) => r.mint === officialMint);
+  if (record) return coinPage(record);
+  const a = { name: "SatPack", official: true, mint: officialMint };
+  return (
+    tokenHeader(a, "Official Solana token") +
+    "<div data-official-trade>" +
+    tradeStrip(a, false) +
+    "</div>" +
+    chartAndMarket(
+      a,
+      '<div id="coinMedia">' + marketPanel(a, {}, null) + "</div>",
+    ) +
+    '<div class="actions">' +
+    out("https://solscan.io/token/" + a.mint, "View token on Solscan") +
+    "</div>"
+  );
+}
 function coinPage(a) {
   const demo = Boolean(a.slug);
   const p = people.find((p) => p.id === a.id);
@@ -660,30 +777,30 @@ function coinPage(a) {
         liquidity: { usd: a.liquidityUsd },
         volume: { h24: a.volume24h },
       })
-    : '<div id="coinMedia"></div>';
+    : '<div id="coinMedia">' + marketPanel(a, {}, null) + "</div>";
   const recordControls = demo
     ? '<p class="note">This example has no mint or onchain transactions.</p>' +
       btn("#/launches?view=preview", "All preview projects")
-    : '<h3>Mint address</h3><div class="code">' +
-      esc(a.mint) +
-      '</div><h3>Launcher</h3><div class="code">' +
+    : '<h3>Launcher</h3><div class="code">' +
       esc(a.creator) +
       '</div><div class="actions">' +
-      out("https://pump.fun/coin/" + a.mint, "Trade on pump.fun") +
+      out("https://solscan.io/token/" + a.mint, "View mint on Solscan") +
       out("https://solscan.io/tx/" + a.signature, "Transaction receipt") +
       (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
       "</div>";
   const fees = demo
     ? rows([["Simulated vault credit", rewardAmount(a.previewRewardUnits)]]) +
       '<p class="note">This credit appears in the recipient’s vault preview.</p>'
-    : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute>Distribute to vault</button><div id="distStatus" role="status"></div>';
+    : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute="' +
+      esc(a.signature) +
+      '">Distribute to vault</button><div id="distStatus" role="status"></div>';
   return (
-    heading(
-      demo ? "Simulated launch · Market preview" : "Confirmed SatPack launch",
-      esc(a.name) + ".",
-      "$" + esc(a.symbol) + " · " + esc(p.name),
+    tokenHeader(
+      a.mint && a.mint === officialMint ? { ...a, official: true } : a,
+      "$" + a.symbol + " · WBTC · " + p.name,
     ) +
-    media +
+    tradeStrip(a, !demo) +
+    chartAndMarket(a, media) +
     '<div class="workspace"><div class="panel"><h2>Launch record</h2>' +
     rows([
       ["Quote", "WBTC"],
@@ -729,6 +846,7 @@ async function render() {
       vault: "Contributor vault",
       coin: "Launch details",
       preview: "Market preview",
+      official: "Official token",
       docs: "Guide",
     }[route] || "Page";
   document.title = label + " · SatPack";
@@ -760,6 +878,9 @@ async function render() {
         break;
       case "docs":
         html = guide();
+        break;
+      case "official":
+        html = await officialPage();
         break;
       case "preview": {
         const example = previews.find((r) => r.slug === id);
@@ -794,6 +915,20 @@ async function render() {
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
   hydrateLaunchCards();
+  if (route === "home") updateHomeMarket();
+  if (route === "official" && officialMint) {
+    const mint = officialMint;
+    const record = records.find((r) => r.mint === mint);
+    coinExtras(record || { name: "SatPack", mint }, generation).catch(() => {});
+    if (!record)
+      protocol()
+        .then((api) => api.isPumpMint(mint))
+        .then((listed) => {
+          if (listed && generation === token && $("[data-official-trade]"))
+            $("[data-official-trade]").innerHTML = tradeStrip({ mint }, true);
+        })
+        .catch(() => {});
+  }
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")
@@ -826,8 +961,7 @@ async function render() {
 }
 function patch() {
   const [r] = current();
-  if (r === "home" && records.length && $("[data-board]"))
-    $("[data-board]").innerHTML = homeLaunches();
+  if (r === "home") updateHomeMarket();
   if (r === "launches" && $("#results")) {
     const previewVisible = $('[data-board-view="preview"][aria-current]');
     const explicitPreview =
@@ -836,6 +970,12 @@ function patch() {
     if (!previewVisible || (!explicitPreview && records.length)) showBoard();
   }
   if (r === "vaults" && $("#results")) renderDirectory(true);
+  if (
+    r === "official" &&
+    $("[data-official-trade]") &&
+    records.some((item) => item.mint === officialMint)
+  )
+    render();
   const b = $("[data-balance]");
   if (b)
     b.textContent = balanceText(people.find((p) => p.id === b.dataset.balance));
@@ -885,6 +1025,16 @@ document.addEventListener("click", async (e) => {
   try {
     const el = e.target.closest("a,button");
     if (!el) return;
+    if (el.hasAttribute("data-copy-mint")) {
+      const mint = el.dataset.copyMint;
+      try {
+        await navigator.clipboard.writeText(mint);
+        toast("Mint address copied.");
+      } catch {
+        window.prompt("Copy this mint address:", mint);
+      }
+      return;
+    }
     if (el.matches(".wallet")) walletDialog();
     if (el.hasAttribute("data-provider")) await connect(+el.dataset.provider);
     if (el.hasAttribute("data-disconnect")) {
@@ -907,7 +1057,7 @@ document.addEventListener("click", async (e) => {
           "Simulating distribution. Your wallet will request approval.";
         const sig = await (
           await protocol()
-        ).distribute(current()[1], people, wallet, (sig) => {
+        ).distribute(el.dataset.distribute, people, wallet, (sig) => {
           box.innerHTML = out(
             "https://solscan.io/tx/" + sig,
             "Distribution receipt",
@@ -940,6 +1090,12 @@ document.addEventListener("click", async (e) => {
 window.addEventListener("hashchange", () => {
   window.scrollTo(0, 0);
   render();
+});
+window.addEventListener("satpack-mint-changed", () => {
+  const [route] = current();
+  if (route === "home") updateHomeMarket();
+  if (route === "official") render();
+  if (route === "launches" && $("#results")) showBoard();
 });
 window.addEventListener("satpack-launched", () => refresh());
 await render();

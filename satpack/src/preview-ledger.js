@@ -4,12 +4,12 @@ import { previewArt } from "./market.js";
 import { avatar, esc } from "./ui.js";
 
 export const rewardAmount = (units) => formatWBTC(units) + " WBTC";
-const creditsFor = (id) => previews.filter((coin) => coin.id === id);
+export const previewsFor = (id) => previews.filter((coin) => coin.id === id);
 const total = (credits) =>
   credits.reduce((sum, coin) => sum + BigInt(coin.previewRewardUnits), 0n);
 
 export function vaultDirectoryRow(person, href, balance) {
-  const credits = creditsFor(person.id);
+  const credits = previewsFor(person.id);
   return (
     '<a class="vaultrow" href="' +
     href +
@@ -30,7 +30,7 @@ export function vaultDirectoryRow(person, href, balance) {
 }
 
 export function previewLedger(person) {
-  const credits = creditsFor(person.id);
+  const credits = previewsFor(person.id);
   if (!credits.length) return "";
   return (
     '<section class="panel preview-ledger"><h2>Simulated vault rewards</h2><div class="ledger-total"><span>Preview total</span><b>' +

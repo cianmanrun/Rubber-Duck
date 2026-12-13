@@ -582,3 +582,13 @@ export async function distribute(signature, people, provider, event) {
     event,
   );
 }
+
+export async function isPumpMint(mint) {
+  const account = await read((c) =>
+    c.getAccountInfo(bondingCurvePda(new PublicKey(mint))),
+  );
+  return Boolean(
+    account?.owner.equals(PUMP_PROGRAM_ID) &&
+      PUMP_SDK.decodeBondingCurveNullable(account),
+  );
+}
