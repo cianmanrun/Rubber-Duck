@@ -1,8 +1,8 @@
+import { mountProjectBar } from "./project-bar.js";
 import { groups, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
   icon,
-  socialLink,
   personSocials,
   out,
   btn,
@@ -23,6 +23,7 @@ import {
 const $ = (s) => document.querySelector(s),
   base = "#/",
   protocol = () => import("./protocol.js");
+mountProjectBar($("#project-bar"), toast);
 const people = await fetch("./people.json", { cache: "no-cache" }).then((r) => {
   if (!r.ok) throw Error("Directory unavailable");
   return r.json();
@@ -36,7 +37,7 @@ let records = [],
   token = 0,
   refreshJob,
   detail = null;
-const officialX = "";
+
 const list = [
   ["home", "Overview"],
   ["launches", "Launch board"],
@@ -74,11 +75,6 @@ function frame(route) {
         }[k]
       : label) +
     "</a>";
-  const xButton = socialLink(
-    "x",
-    officialX,
-    officialX ? "SatPack on X" : "SatPack on X · coming soon",
-  );
   $("#sidebar").innerHTML =
     '<a class="logo" href="#/">' +
     logo +
@@ -94,17 +90,12 @@ function frame(route) {
       .join("") +
     '</nav><div class="foot">' +
     walletBtn() +
-    '<div class="side-meta">' +
-    xButton +
     '<a class="xl" href="#/docs">' +
     icon("btc") +
-    "WBTC on Solana</a></div></div>";
+    "WBTC on Solana</a></div>";
   $("#mobile").innerHTML =
-    '<a class="logo" href="#/"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
-    '<div class="mobile-actions">' +
-    xButton +
-    walletBtn() +
-    "</div>";
+    '<a class="logo" href="#/" aria-label="SatPack home"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
+    walletBtn();
   $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
 }
 export function toast(t) {
@@ -703,10 +694,6 @@ async function coinExtras(r, generation) {
       : "") +
     "</div>";
 }
-const statusStrip = (label) =>
-  '<div class="topline"><div><a href="#/">SatPack</a> &nbsp;/&nbsp; ' +
-  esc(label) +
-  '</div><span class="network">Solana mainnet</span></div>';
 let createModule;
 async function render() {
   const generation = ++token;
@@ -776,7 +763,6 @@ async function render() {
   }
   if (generation !== token) return;
   $("#content").innerHTML =
-    statusStrip(label) +
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
   if (route === "coin" && detail?.signature === id)

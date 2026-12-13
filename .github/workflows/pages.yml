@@ -2,6 +2,8 @@ name: Publish SatPack to Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - satpack/public/project.json
   workflow_dispatch:
 permissions:
   contents: read

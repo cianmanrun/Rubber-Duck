@@ -29,7 +29,7 @@ summary:focus-visible {
   outline: 3px solid #b85b10;
   outline-offset: 3px;
 }
-.page:focus {
+#content:focus {
   outline: none;
 }
 .mark {
@@ -55,8 +55,6 @@ summary:focus-visible {
 .btn.wallet:hover {
   background: #ff9d27;
 }
-.side-meta,
-.mobile-actions,
 .person-socials {
   display: flex;
   align-items: center;
@@ -135,32 +133,60 @@ a.social-link:focus-visible {
   padding: 0 clamp(24px, 4vw, 62px) 38px;
 }
 .topline {
-  min-height: 75px;
+  min-height: 64px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 8px;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--mute);
-  gap: 12px;
 }
-.topline a:hover,
-.textlink:hover {
-  text-decoration: underline;
+#project-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
-.network {
+.contract-box,
+#project-bar .social-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font: 500 11px var(--mono);
-  color: var(--ink-2);
+  justify-content: center;
+  height: 34px;
+  background: white;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
 }
-.network:before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #e68b26;
+#project-bar .social-link[aria-disabled="true"] {
+  opacity: 1;
+}
+#project-bar .social-link[aria-disabled="true"] img {
+  opacity: 0.45;
+}
+.contract-box {
+  padding: 0 10px;
+  gap: 8px;
+  font: 12px var(--mono);
+  min-width: 0;
+  color: var(--ink);
+}
+.contract-box .label {
+  color: var(--mute);
+  padding-right: 8px;
+  border-right: 1px solid var(--line-2);
+}
+.contract-box .ic {
+  width: 14px;
+  height: 14px;
+}
+.contract-compact {
+  display: none;
+}
+button.contract-box:hover,
+#project-bar a.social-link:hover {
+  background: var(--duck-tint);
+}
+.textlink:hover {
+  text-decoration: underline;
 }
 .hero {
   display: grid;
@@ -759,10 +785,16 @@ button:disabled {
   }
   #mobile {
     display: flex;
-    padding: 13px 20px;
+    flex: 1;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--line);
+    gap: 6px;
+  }
+  .contract-full {
+    display: none;
+  }
+  .contract-compact {
+    display: inline;
   }
   #mobile .logo {
     display: flex;
@@ -814,7 +846,7 @@ button:disabled {
     min-height: 350px;
   }
   .topline {
-    min-height: 46px;
+    min-height: 58px;
   }
   #toast {
     bottom: 78px;
@@ -1032,4 +1064,31 @@ button:disabled {
 .filepick:focus-within {
   outline: 2px solid var(--duck);
   outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+  .topline {
+    gap: 6px;
+  }
+  #project-bar .contract-box {
+    padding: 0 7px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  #mobile .btn {
+    padding: 0 10px;
+  }
+  .contract-box .ic {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  .topline:has(button.contract-box) #mobile .logo b {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  #mobile .logo b {
+    display: none;
+  }
 }
