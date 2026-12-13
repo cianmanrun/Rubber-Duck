@@ -1,3 +1,13 @@
+import previews from "./market-preview.json";
+import {
+  launchRow,
+  liveMarket,
+  marketCapFor,
+  needsQuote,
+  marketPanel,
+  hydrateLaunchRows,
+  tokenMetadata,
+} from "./market.js";
 import { mountProjectBar } from "./project-bar.js";
 import { groups, roleText, workPanel, identityPanel } from "./directory.js";
 import {
@@ -55,8 +65,12 @@ const walletBtn = () =>
   "</button>";
 function frame(route) {
   const active =
-    { contributor: "contributors", vault: "vaults", coin: "launches" }[route] ||
-    route;
+    {
+      contributor: "contributors",
+      vault: "vaults",
+      coin: "launches",
+      preview: "launches",
+    }[route] || route;
   const nav = ([k, label, i], mobile = false) =>
     "<a " +
     (active === k ? 'aria-current="page" class="on"' : "") +
@@ -164,21 +178,20 @@ function current() {
 }
 function launchRows(data) {
   return data
-    .map((r) => {
-      const p = people.find((p) => p.id === r.id);
-      return (
-        '<a class="record" href="#/coin/' +
-        r.signature +
-        '"><div class="boardname"><b>' +
-        esc(r.name) +
-        '</b> <span class="monoSmall">$' +
-        esc(r.symbol) +
-        "</span><br><small>" +
-        esc(p?.name) +
-        '</small></div><span class="chip">WBTC pair</span></a>'
-      );
-    })
+    .map((r) =>
+      launchRow(
+        r,
+        people.find((p) => p.id === r.id),
+      ),
+    )
     .join("");
+}
+const previewNote =
+  '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
+function homeLaunches() {
+  return records.length
+    ? launchRows(records.slice(0, 4))
+    : previewNote + launchRows(previews.slice(0, 4));
 }
 function blankBoard() {
   return boardState === "error"
@@ -261,10 +274,8 @@ function home() {
     "</div>" +
     section(
       "Launch board",
-      "Coins created on SatPack and their onchain reward routes.",
-      "<div data-board>" +
-        (records.length ? launchRows(records.slice(0, 4)) : blankBoard()) +
-        "</div>",
+      "Browse WBTC markets and the contributors selected for creator rewards.",
+      "<div data-board>" + homeLaunches() + "</div>",
       more("#/launches", "View board"),
     ) +
     section(
@@ -389,7 +400,13 @@ function boardPage() {
       "Explore launches.",
       "Inspect a coin’s mint, WBTC market, contributor and permanent creator-fee allocation.",
     ) +
+    '<nav class="market-views" aria-label="Launch records"><a href="#/launches?view=live" data-board-view="live">Onchain launches</a>' +
+    '<a href="#/launches?view=preview" data-board-view="preview">Market preview <small>' +
+    previews.length +
+    "</small></a></nav>" +
     inputSearch("Search coin, ticker, mint or contributor", [
+      ["cap-desc", "Market cap: high to low"],
+      ["cap-asc", "Market cap: low to high"],
       ["new", "Newest first"],
       ["old", "Oldest first"],
       ["name", "Name A–Z"],
@@ -397,9 +414,20 @@ function boardPage() {
     '<div id="results"></div>'
   );
 }
-function showBoard() {
+let boardRevision = 0;
+function showBoard(refreshSort = true) {
+  const revision = ++boardRevision;
+  const order = $("#sort").value;
   const q = ($("#search")?.value || "").trim().toLowerCase();
-  const sorted = records
+  const view = new URLSearchParams(location.hash.split("?")[1]).get("view");
+  const demo = view === "preview" || (view !== "live" && !records.length);
+  for (const link of document.querySelectorAll("[data-board-view]")) {
+    if (link.dataset.boardView === (demo ? "preview" : "live"))
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  const source = demo ? previews : records;
+  const sorted = source
     .filter((r) => {
       const p = people.find((p) => p.id === r.id);
       return [r.name, r.symbol, r.mint, p.name, p.login]
@@ -407,22 +435,42 @@ function showBoard() {
         .toLowerCase()
         .includes(q);
     })
-    .sort((a, b) =>
-      $("#sort")?.value === "name"
-        ? a.name.localeCompare(b.name)
-        : $("#sort")?.value === "old"
-          ? a.at - b.at
-          : b.at - a.at,
-    );
+    .sort((a, b) => {
+      if (order === "name") return a.name.localeCompare(b.name);
+      if (order === "old") return a.at - b.at;
+      if (order === "cap-desc" || order === "cap-asc") {
+        const x = marketCapFor(a),
+          y = marketCapFor(b);
+        if (x === null && y !== null) return 1;
+        if (y === null && x !== null) return -1;
+        if (x !== null && y !== null && x !== y)
+          return order === "cap-asc" ? x - y : y - x;
+      }
+      return b.at - a.at || a.name.localeCompare(b.name);
+    });
   $("#results").innerHTML =
+    (demo ? previewNote : "") +
     (sorted.length
       ? launchRows(sorted)
-      : records.length
+      : source.length
         ? empty("No matching launches.", "Try a different search.")
         : blankBoard()) +
-    (next
+    (!demo && next
       ? '<button class="btn lineb" data-older>Load older launches</button>'
       : "");
+  if (!demo && refreshSort && order.startsWith("cap-")) {
+    const pending = sorted.filter((r) => needsQuote(r.mint));
+    if (pending.length)
+      Promise.all(pending.map((r) => liveMarket(r.mint))).then(() => {
+        if (
+          revision === boardRevision &&
+          current()[0] === "launches" &&
+          $("#results")
+        )
+          showBoard(false);
+      });
+  }
+  hydrateLaunchRows();
 }
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
@@ -602,97 +650,66 @@ async function coin(sig) {
       "Inspect the signature or return to the launch board.",
     );
   detail = a;
+  return coinPage(a);
+}
+function coinPage(a) {
+  const demo = Boolean(a.slug);
   const p = people.find((p) => p.id === a.id);
+  const media = demo
+    ? marketPanel(a, a, {
+        marketCap: a.marketCapUsd,
+        priceUsd: a.priceUsd,
+        liquidity: { usd: a.liquidityUsd },
+        volume: { h24: a.volume24h },
+      })
+    : '<div id="coinMedia"></div>';
+  const recordControls = demo
+    ? '<p class="note">This example has no mint or onchain transactions.</p>' +
+      btn("#/launches?view=preview", "All preview projects")
+    : '<h3>Mint address</h3><div class="code">' +
+      esc(a.mint) +
+      '</div><h3>Launcher</h3><div class="code">' +
+      esc(a.creator) +
+      '</div><div class="actions">' +
+      out("https://pump.fun/coin/" + a.mint, "Trade on pump.fun") +
+      out("https://solscan.io/tx/" + a.signature, "Transaction receipt") +
+      (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
+      "</div>";
+  const fees = demo
+    ? '<p class="note">The recipient shown illustrates the reward route. This example pays no fees.</p>'
+    : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute>Distribute to vault</button><div id="distStatus" role="status"></div>';
   return (
     heading(
-      "Confirmed SatPack launch",
+      demo ? "Simulated launch · Market preview" : "Confirmed SatPack launch",
       esc(a.name) + ".",
       "$" + esc(a.symbol) + " · " + esc(p.name),
     ) +
-    '<div id="coinMedia"></div><div class="workspace"><div class="panel"><h2>Launch record</h2>' +
+    media +
+    '<div class="workspace"><div class="panel"><h2>Launch record</h2>' +
     rows([
       ["Quote", "WBTC"],
       ["Market", a.complete ? "Curve completed" : "Bonding curve"],
       ["Creator rewards", "100% to " + esc(p.name)],
-      ["Created", shortDate(a.at * 1000)],
+      [demo ? "Example launch date" : "Created", shortDate(a.at * 1000)],
     ]) +
-    '<h3>Mint address</h3><div class="code">' +
-    esc(a.mint) +
-    '</div><h3>Launcher</h3><div class="code">' +
-    esc(a.creator) +
-    '</div><div class="actions">' +
-    out("https://pump.fun/coin/" + a.mint, "Trade on pump.fun") +
-    out("https://solscan.io/tx/" + sig, "Transaction receipt") +
-    (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
-    '</div></div><div class="panel"><h2>Reward destination</h2>' +
+    recordControls +
+    '</div><div class="panel"><h2>Reward destination</h2>' +
     card(p) +
     '<div class="actions">' +
     btn(vaultLink(p), "Inspect vault") +
-    '</div><h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute>Distribute to vault</button><div id="distStatus" role="status"></div></div></div>'
+    "</div>" +
+    fees +
+    "</div></div>"
   );
 }
 
-function assetURL(s) {
-  return typeof s === "string" && s.startsWith("ipfs://")
-    ? safeHTTP("https://ipfs.io/ipfs/" + s.slice(7))
-    : safeHTTP(s);
-}
 async function coinExtras(r, generation) {
-  const url = assetURL(r.uri);
-  const tasks = [
-    url
-      ? fetch(url, {
-          signal: AbortSignal.timeout(7000),
-          referrerPolicy: "no-referrer",
-        }).then((v) => v.json())
-      : Promise.resolve(null),
-    fetch("https://api.dexscreener.com/token-pairs/v1/solana/" + r.mint, {
-      signal: AbortSignal.timeout(7000),
-    }).then((v) => v.json()),
-  ];
-  const [metaRes, marketRes] = await Promise.allSettled(tasks);
+  const [meta, pair] = await Promise.all([
+    tokenMetadata(r.uri),
+    liveMarket(r.mint),
+  ]);
   if (token !== generation || !$("#coinMedia")) return;
-  const meta = metaRes.value || {};
-  const pair = Array.isArray(marketRes.value)
-    ? marketRes.value
-        .filter(
-          (p) =>
-            p.baseToken?.address === r.mint &&
-            p.quoteToken?.address ===
-              "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
-        )
-        .sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0]
-    : null;
-  const fmt = (n) =>
-    Number.isFinite(Number(n)) && n != null
-      ? "$" + Number(n).toLocaleString("en", { maximumSignificantDigits: 5 })
-      : "Unavailable";
-  const image = assetURL(meta.image);
-  $("#coinMedia").innerHTML =
-    '<div class="panel" style="margin-top:18px"><div class="ident">' +
-    (image
-      ? '<img class="avatar" referrerpolicy="no-referrer" src="' +
-        esc(image) +
-        '" alt="Token artwork">'
-      : "") +
-    "<div><b>" +
-    esc(r.name) +
-    "</b><p>" +
-    esc(
-      typeof meta.description === "string"
-        ? meta.description.slice(0, 1000)
-        : "",
-    ) +
-    "</p></div></div>" +
-    (pair
-      ? rows([
-          ["Price", fmt(pair.priceUsd)],
-          ["Pool liquidity", fmt(pair.liquidity?.usd)],
-          ["24h volume", fmt(pair.volume?.h24)],
-        ]) +
-        '<small class="note">Market data from Dexscreener · WBTC pair</small>'
-      : "") +
-    "</div>";
+  $("#coinMedia").innerHTML = marketPanel(r, meta, pair);
 }
 let createModule;
 async function render() {
@@ -712,6 +729,7 @@ async function render() {
       contributor: p?.name || "Contributor",
       vault: "Contributor vault",
       coin: "Launch details",
+      preview: "Market preview",
       docs: "Guide",
     }[route] || "Page";
   document.title = label + " · SatPack";
@@ -744,6 +762,17 @@ async function render() {
       case "docs":
         html = guide();
         break;
+      case "preview": {
+        const example = previews.find((r) => r.slug === id);
+        html = example
+          ? coinPage(example)
+          : empty(
+              "Preview not found.",
+              "Open one of the example projects.",
+              btn("#/launches?view=preview", "Market preview"),
+            );
+        break;
+      }
       case "coin":
         html = await coin(id);
         break;
@@ -765,6 +794,7 @@ async function render() {
   $("#content").innerHTML =
     html +
     '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
+  hydrateLaunchRows();
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")
@@ -797,11 +827,13 @@ async function render() {
 }
 function patch() {
   const [r] = current();
-  if (r === "home" && $("[data-board]"))
-    $("[data-board]").innerHTML = records.length
-      ? launchRows(records.slice(0, 4))
-      : blankBoard();
-  if (r === "launches" && $("#results")) showBoard();
+  if (r === "home" && records.length && $("[data-board]"))
+    $("[data-board]").innerHTML = homeLaunches();
+  if (r === "launches" && $("#results")) {
+    const previewVisible = $('[data-board-view="preview"][aria-current]');
+    const explicitPreview = new URLSearchParams(location.hash.split("?")[1]).get("view") === "preview";
+    if (!previewVisible || (!explicitPreview && records.length)) showBoard();
+  }
   if (r === "vaults" && $("#results")) renderDirectory(true);
   const b = $("[data-balance]");
   if (b)
@@ -811,6 +843,7 @@ function patch() {
     const arr = records.filter((r) => r.id === related.dataset.personBoard);
     related.innerHTML = arr.length ? launchRows(arr) : personEmpty();
   }
+  hydrateLaunchRows();
 }
 async function refresh() {
   if (refreshJob) return refreshJob;
