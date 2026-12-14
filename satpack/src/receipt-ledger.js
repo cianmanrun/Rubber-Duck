@@ -5,6 +5,7 @@ import { tradeReceipt } from "./creator-rewards.js";
 import { projectEarnedText } from "./impact-panel.js";
 import { esc, out } from "./ui.js";
 import { formatWBTC } from "./amounts.js";
+import { watchOfficialBurns } from "./live-burns.js";
 
 const indexURL =
   "https://raw.githubusercontent.com/cianmanrun/Rubber-Duck/ledger-data/burns.json";
@@ -42,7 +43,23 @@ class ReceiptLedger extends HTMLElement {
     this.limit = 10;
     this.status = "Checking finalized records…";
     this.paint();
-    this.refresh(false);
+    const initial = this.refresh(false);
+    if (this.burn) {
+      const checkpoint = initial.then(
+        () => this.archiveHead || seed[this.account][0].signature,
+      );
+      this.live = watchOfficialBurns(
+        checkpoint,
+        (rows) => {
+          for (const row of rows) this.events.set(rowKey(row), row);
+          this.paint();
+        },
+        (message) => {
+          this.liveStatus = message;
+          this.paint();
+        },
+      );
+    }
     this.timer = setInterval(() => {
       if (!document.hidden) this.refresh(false);
     }, 60000);
@@ -53,11 +70,15 @@ class ReceiptLedger extends HTMLElement {
         this.paint();
       }
       if (action === "older") this.refresh(true);
-      if (action === "refresh") this.refresh(false);
+      if (action === "refresh") {
+        this.live?.scan();
+        this.refresh(false);
+      }
     };
   }
   disconnectedCallback() {
     clearInterval(this.timer);
+    this.live?.stop();
   }
   setProjects(records) {
     if (!this.projects || this.burn) return;
@@ -98,6 +119,8 @@ class ReceiptLedger extends HTMLElement {
             throw Error();
           this.events.set(rowKey(r), r);
         }
+        if (/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(data.head))
+          this.archiveHead = data.head;
         this.status = "Indexed from finalized Solana transactions.";
       } else {
         const address = quoteAccount(this.dataset.person);
@@ -266,7 +289,7 @@ class ReceiptLedger extends HTMLElement {
       (this.hasOlder ? button("older", "Check older activity") : "") +
       button("refresh", "Refresh") +
       '</div><p class="note ledger-status">' +
-      esc(this.status) +
+      esc(this.liveStatus || this.status) +
       "</p>";
     if (html !== this.lastHTML) {
       this.innerHTML = html;
