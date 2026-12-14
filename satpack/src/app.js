@@ -255,7 +255,9 @@ function blankBoard() {
 const metric = (val, cap) =>
   '<div class="metric"><b>' + val + "</b><small>" + cap + "</small></div>";
 function home() {
-  const fan = people.slice(0, 3)
+  // The portrait cards are layered left, right, then center.
+  const fan = ["achow101", "sipa", "adam3us"]
+    .map((login) => people.find((person) => person.login === login))
     .map(
       (p, i) =>
         '<a class="portraitcard pc' +
