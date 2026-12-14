@@ -21,7 +21,7 @@ import {
 import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
-import { groups, personCard, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
+import { groups, contributorCards, personCard, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
 import {
   esc,
   personSocials,
@@ -213,9 +213,7 @@ function renderDirectory(v) {
             vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(p)),
           )
           .join("")
-      : '<div class="cards">' +
-        a.map((p) => personCard(p, directoryGroup)).join("") +
-        "</div>"
+      : contributorCards(a, directoryGroup)
     : empty("No matches.", "Try another name or GitHub handle.");
 }
 function balanceText(p) {

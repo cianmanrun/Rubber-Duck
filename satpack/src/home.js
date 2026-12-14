@@ -1,5 +1,5 @@
 import { avatar, btn, esc, more, out, personLink, section } from "./ui.js";
-import { personCard } from "./directory.js";
+import { contributorCards } from "./directory.js";
 import { steps } from "./guide.js";
 
 const metric = (val, cap, key) =>
@@ -44,9 +44,7 @@ export function home(people, market = "") {
     section(
       "Meet the contributors",
       "Explore Bitcoin Core development and post-quantum research.",
-      '<div class="cards featured-contributors">' +
-        people.slice(0, 6).map((p) => personCard(p)).join("") +
-        "</div>",
+      contributorCards(people.slice(0, 6)),
       more("#/contributors", "View all"),
     ) +
     section("How it works", "", steps, more("#/docs", "Read the guide")) +

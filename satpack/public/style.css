@@ -1265,10 +1265,10 @@ button:disabled {
   font: 11px var(--mono);
   margin-top: 3px;
 }
-.featured-contributors {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 296px), 1fr));
+.contributor-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr));
 }
-.featured-contributors .person {
+.contributor-cards .person {
   container-type: inline-size;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) auto;
@@ -1276,40 +1276,34 @@ button:disabled {
   gap: 0 10px;
   align-items: center;
 }
-.featured-contributors .person > div {
+.contributor-cards .person > div {
   display: contents;
 }
-.featured-contributors .avatar {
+.contributor-cards .avatar {
   grid-area: 1 / 1 / 3 / 2;
   width: 42px;
   height: 42px;
 }
-.featured-contributors .person-name {
+.contributor-cards .person-name {
   grid-area: 1 / 2 / 2 / -1;
 }
-.featured-contributors .person small {
+.contributor-cards .person small {
   grid-area: 2 / 2;
 }
-.featured-contributors .person-socials {
+.contributor-cards .person-socials {
   grid-area: 2 / 3;
   justify-self: end;
   margin: 0;
 }
-.featured-contributors .directory-role {
+.contributor-cards .directory-role {
   grid-area: 3 / 1 / 4 / -1;
   align-self: start;
   margin-top: 9px;
   font: 500 clamp(11px, 4.3cqi, 12px)/1.4 Geist, sans-serif;
   letter-spacing: -0.01em;
 }
-.featured-contributors .pairing-note {
-  grid-column: 1 / -1;
-}
-.pairing-note {
-  margin: 5px 0 0;
-  color: var(--muted-label, #646057);
-  font-size: 12px;
-  line-height: 1.4;
+.contributor-cards .person .pairing-note {
+  font: 500 11px/1.3 Geist, sans-serif;
 }
 .evidence {
   border-top: 1px solid var(--line);

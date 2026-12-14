@@ -61,11 +61,17 @@ export function personCard(p, group) {
     '<article class="person">' + avatar(p) +
     '<div><a class="person-name" href="' + personLink(p, group) + '"><b>' +
     esc(p.name) + "</b></a>" +
-    (p.login ? "<small>@" + esc(p.login) + "</small>" : "") +
+    (p.login
+      ? "<small>@" + esc(p.login) + "</small>"
+      : '<small class="pairing-note" title="No GitHub account listed · Reward pairing unavailable">GitHub unlisted · No pairing</small>') +
     '<span class="directory-role">' + esc(roleText(p)) + "</span>" +
-    (p.id ? "" : '<p class="pairing-note">No GitHub account listed · Reward pairing unavailable</p>') +
     personSocials(p) + "</div></article>"
   );
+}
+export function contributorCards(people, group) {
+  return '<div class="cards contributor-cards">' +
+    people.map((person) => personCard(person, group)).join("") +
+    "</div>";
 }
 export function workPanel(p) {
   const items = p.work.map(
