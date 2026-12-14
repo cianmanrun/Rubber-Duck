@@ -2237,3 +2237,8 @@ price-chart {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.board-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; }
+.board-tools .btn { min-height: 40px; }
+#board-count { font-size: .875rem; }
+.upload #preview[hidden] { display: none; }

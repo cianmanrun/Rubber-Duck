@@ -157,6 +157,7 @@ function blankBoard() {
           btn("#/create", "Create a coin"),
         );
 }
+const clearSearch = '<button type="button" class="btn lineb" data-clear-search>Clear search</button>';
 const inputSearch = (ph, sorts) =>
   '<div class="toolbar"><input type="search" aria-label="' +
   ph +
@@ -213,7 +214,7 @@ function renderDirectory(v) {
     a = (v ? rewardRecipients : people).filter(
       (p) =>
         (directoryGroup === "all" || p.groups.includes(directoryGroup)) &&
-        [p.name, p.login, roleText(p), ...p.groups.map((k) => groups[k])]
+        [p.name, p.login && "@" + p.login, roleText(p), ...p.groups.map((k) => groups[k])]
           .join(" ")
           .toLowerCase()
           .includes(q),
@@ -229,7 +230,7 @@ function renderDirectory(v) {
           })
           .join("")
       : contributorCards(a, directoryGroup)
-    : empty("No matches.", "Try another name or GitHub handle.");
+    : empty("No matches.", "Try another name or GitHub handle.", q ? clearSearch : "");
 }
 function balanceText(address, part = "total") {
   const reward = balances?.[address];
@@ -251,6 +252,8 @@ function boardPage() {
       ["old", "Oldest first"],
       ["name", "Name A–Z"],
     ]) +
+    '<div class="board-tools"><span id="board-count" aria-live="polite"></span>' +
+    '<button type="button" class="btn lineb" data-refresh-board>Refresh launches</button></div>' +
     '<div id="results" class="launch-results">' + launchCards([]) +
     '<div class="board-feedback" hidden></div>' +
     '<nav class="board-pagination" aria-label="Launch board pages" hidden>' +
@@ -280,7 +283,7 @@ function showBoard(refreshSort = true) {
   const sorted = source
     .filter((r) => {
       const p = people.find((p) => p.id === r.id);
-      return [r.name, r.symbol, r.mint, p.name, p.login]
+      return [r.name, "$" + r.symbol, r.mint, p?.name, p?.login && "@" + p.login]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -293,17 +296,29 @@ function showBoard(refreshSort = true) {
       return b.at - a.at || a.name.localeCompare(b.name);
     });
   const capacity = capacityFor(grid);
-  const pageCount = Math.ceil((sorted.length + 1) / capacity);
+  const officialRecord = officialMint && records.find(r => r.mint === officialMint);
+  const officialPerson = officialRecord && people.find(p => p.id === officialRecord.id);
+  const officialSymbol = officialRecord?.symbol || cachedPair(officialMint)?.baseToken?.symbol || "BITPACK";
+  const pin = !q || ["BitPack", "$" + officialSymbol, officialMint, officialRecord?.name,
+    officialPerson?.name, officialPerson?.login && "@" + officialPerson.login]
+    .some(value => value && value.toLowerCase().includes(q));
+  const pinnedCount = Number(pin);
+  const total = sorted.length + pinnedCount;
+  const pageCount = Math.max(1, Math.ceil(total / capacity));
   boardIndex = Math.min(Math.floor(boardIndex * pageCapacity / capacity), pageCount - 1);
   pageCapacity = capacity;
   const start = boardIndex * capacity;
-  const visible = sorted.slice(Math.max(0, start - 1), start + capacity - 1);
-  grid.innerHTML = (start === 0 ? pinnedCard() : "") + visible.map(cardFor).join("");
+  const visible = sorted.slice(Math.max(0, start - pinnedCount), start + capacity - pinnedCount);
+  grid.innerHTML = (pin && start === 0 ? pinnedCard() : "") + visible.map(cardFor).join("");
+  const counter = $("#board-count");
+  const resultLabel = total + (q ? (total === 1 ? " match" : " matches") : (total === 1 ? " project" : " projects"));
+  const countText = resultLabel + (boardState === "error" ? " · Live update unavailable" : "");
+  if (counter.textContent !== countText) counter.textContent = countText;
 
   const feedback = $(".board-feedback");
-  feedback.hidden = sorted.length > 0;
+  feedback.hidden = q ? total > 0 : sorted.length > 0;
   if (!feedback.hidden)
-    feedback.innerHTML = q ? empty("No matching launches.", "Try a different search.") : blankBoard();
+    feedback.innerHTML = q ? empty("No matching launches.", "Try another name, ticker, mint or contributor.", clearSearch) : blankBoard();
   const nav = $(".board-pagination");
   nav.hidden = pageCount < 2;
   nav.querySelector('[data-page-step="-1"]').disabled = boardIndex === 0;
@@ -700,27 +715,34 @@ async function render() {
       toast,
     });
   if (route === "launches" || route === "contributors" || route === "vaults") {
+    const params = new URLSearchParams(location.hash.split("?")[1]);
+    const search = $("#search"), sort = $("#sort");
+    search.value = params.get("q") || "";
+    const selectedSort = params.get("sort");
+    if (Array.from(sort.options).some(option => option.value === selectedSort)) sort.value = selectedSort;
     const fn = () => {
       if (route === "launches") {
         boardIndex = 0;
         showBoard();
       } else renderDirectory(route === "vaults");
     };
+    const changeFilters = () => {
+      const query = new URLSearchParams();
+      if (route !== "launches" && directoryGroup !== "all") query.set("group", directoryGroup);
+      if (search.value.trim()) query.set("q", search.value.trim());
+      if (sort.selectedIndex > 0) query.set("sort", sort.value);
+      history.replaceState(history.state, "", "#/" + route + (query.size ? "?" + query : ""));
+      fn();
+    };
     for (const el of document.querySelectorAll("[data-people-group]"))
       el.onclick = () => {
         directoryGroup = el.dataset.peopleGroup;
         for (const b of document.querySelectorAll("[data-people-group]"))
           b.setAttribute("aria-pressed", String(b === el));
-        const h = new URL(location.href);
-        h.hash =
-          "/" +
-          route +
-          (directoryGroup === "all" ? "" : "?group=" + directoryGroup);
-        history.replaceState(null, "", h);
-        fn();
+        changeFilters();
       };
-    $("#search").oninput = fn;
-    $("#sort").onchange = fn;
+    search.oninput = changeFilters;
+    sort.onchange = changeFilters;
     fn();
   }
   if (document.querySelector('[data-impact="launches"], [data-person-board]')) refreshImpact(people);
@@ -830,6 +852,23 @@ document.addEventListener("click", async (e) => {
         box.append(" " + err.message);
       } finally {
         el.disabled = false;
+      }
+    }
+    if (el.hasAttribute("data-clear-search")) {
+      const search = $("#search");
+      search.value = "";
+      search.dispatchEvent(new Event("input"));
+      search.focus();
+    }
+    if (el.hasAttribute("data-refresh-board")) {
+      el.disabled = true;
+      el.textContent = "Refreshing…";
+      try {
+        await refresh();
+        toast(boardState === "ready" ? "Launch board updated." : "Live launch records are temporarily unavailable.");
+      } finally {
+        el.disabled = false;
+        el.textContent = "Refresh launches";
       }
     }
     if (el.hasAttribute("data-refresh")) await refresh();
