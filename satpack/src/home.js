@@ -44,7 +44,7 @@ export function home(people, market = "") {
     section(
       "Meet the contributors",
       "Explore Bitcoin Core development and post-quantum research.",
-      '<div class="cards">' +
+      '<div class="cards featured-contributors">' +
         people.slice(0, 6).map((p) => personCard(p)).join("") +
         "</div>",
       more("#/contributors", "View all"),
