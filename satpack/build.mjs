@@ -48,7 +48,7 @@ const previewCards = previews.sort(byMarketCap).slice(0, 9).map((coin) =>
 );
 const view = {
   ...navigation(),
-  home: home(people, marketTrack(officialCard({ placement: "carousel" }) + previewCards.join(""), true)),
+  home: home(people, marketTrack(officialCard() + previewCards.join(""), true)),
   guide: guide(),
   links: projectLinks(null, null),
 };

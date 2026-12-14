@@ -26,7 +26,7 @@ import {
   hydrateLaunchCards,
   tokenMetadata,
 } from "./market.js";
-import { mountProjectBar, officialMint, officialMarket } from "./project-bar.js";
+import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
 import { pumpData } from "./pump-market.js";
 import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
 import {
@@ -105,12 +105,13 @@ function launchCards(data, pin = "") {
 }
 const previewNote =
   '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
-function pinnedCard(placement = "board") {
-  const record = officialMint
-    ? records.find((r) => r.mint === officialMint)
+function pinnedCard() {
+  const mint = mintPublished ? officialMint : null;
+  const record = mint
+    ? records.find((r) => r.mint === mint)
     : null;
   return officialCard({
-    mint: officialMint, record, placement,
+    mint, record,
     person: record && people.find((p) => p.id === record.id),
   });
 }
@@ -124,7 +125,7 @@ function updateHomeMarket(refreshSort = true) {
     (r) => !officialMint || r.mint !== officialMint,
   );
   const selection = [...candidates].sort(byMarketCap).slice(0, 9);
-  carousel.setCards(pinnedCard("carousel") + selection.map(cardFor).join(""), demo);
+  carousel.setCards(pinnedCard() + selection.map(cardFor).join(""), demo);
   if (!demo && refreshSort) {
     const pending = candidates.filter((r) => needsQuote(r.mint));
     if (pending.length)

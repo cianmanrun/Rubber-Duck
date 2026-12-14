@@ -112,15 +112,9 @@ export function byMarketCap(a, b, ascending = false) {
   if (x !== null && y !== null && x !== y) return ascending ? x - y : y - x;
   return b.at - a.at || a.name.localeCompare(b.name);
 }
-const officialBadge = '<span class="official-badge">Official token</span>';
-function officialCardFooter(mint, placement) {
-  if (placement === "carousel") return '<div class="official-status">' + officialBadge + '</div>';
-  if (!mint) return '<div class="official-status">Awaiting the official contract address.</div>';
-  return '<div class="official-status" title="' + esc(mint) +
-    '">CA <code>' + esc(mint.slice(0, 6) + "…" + mint.slice(-6)) + '</code></div>';
-}
-export function officialCard({ mint, record, person, placement = "board" }) {
-  if (record) return launchCard(record, person, placement);
+const officialFooter = '<div class="official-status"><span class="official-badge">Official token</span></div>';
+export function officialCard({ mint, record, person } = {}) {
+  if (mint && record) return launchCard(record, person, true);
   const quote = mint ? quotes.get(mint)?.pair : null;
   return (
     '<a class="market-card official-card" href="#/official">' +
@@ -128,36 +122,33 @@ export function officialCard({ mint, record, person, placement = "board" }) {
     artImage("./brands/bitpack.png") +
     '</span><div class="boardname"><b>BitPack</b>' +
     (mint ? '<small data-official-symbol>' + (quote?.baseToken?.symbol ? "$" + esc(quote.baseToken.symbol) : "") + "</small>" : "") +
-    (placement === "board" ? officialBadge : "") +
     "</div></div>" +
-    (mint || placement === "carousel"
-      ? '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
-        quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24) +
-        "</dl>"
-      : '<dl class="market-stats"><div class="cap-stat"><dt>Contract address</dt><dd class="row-cap">TBA</dd></div></dl>') +
-    officialCardFooter(mint, placement) +
+    '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
+    quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24, "TBA") + "</dl>" +
+    '<div class="market-condition"><span class="chip">SOL</span><small>Trading pair</small></div>' +
+    officialFooter +
     "</a>"
   );
 }
-function quoteStats(cap, price, volume) {
+function quoteStats(cap, price, volume, placeholder = "—") {
   return (
     '<div class="cap-stat"><dt>Market cap</dt><dd class="row-cap">' +
-    (validCap(cap) === null ? "—" : usd(cap)) +
+    (validCap(cap) === null ? placeholder : usd(cap)) +
     "</dd></div><div><dt>Price</dt><dd>" +
-    (price == null ? "—" : usd(price)) +
+    (price == null ? placeholder : usd(price)) +
     "</dd></div><div><dt>24h volume</dt><dd>" +
-    (volume == null ? "—" : usd(volume)) +
+    (volume == null ? placeholder : usd(volume)) +
     "</dd></div>"
   );
 }
-export function launchCard(r, person, officialPlacement) {
+export function launchCard(r, person, official = false) {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
-  const artwork = officialPlacement ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
+  const artwork = official ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
   const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
-    (officialPlacement ? " official-card" : "") +
+    (official ? " official-card" : "") +
     '" href="#/' +
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
@@ -170,7 +161,6 @@ export function launchCard(r, person, officialPlacement) {
     "</b><small>$" +
     esc(r.symbol) +
     "</small>" +
-    (officialPlacement === "board" ? officialBadge : "") +
     "</div></div>" +
     '<dl class="market-stats"' +
     (demo ? "" : ' data-quote-mint="' + esc(r.mint) + '"') +
@@ -179,6 +169,7 @@ export function launchCard(r, person, officialPlacement) {
       marketCapFor(r),
       demo ? r.priceUsd : pair?.priceUsd,
       demo ? r.volume24h : pair?.volume?.h24,
+      official ? "TBA" : "—",
     ) +
     "</dl>" +
     '<div class="market-condition"><span class="chip">WBTC</span><small>' +
@@ -189,7 +180,7 @@ export function launchCard(r, person, officialPlacement) {
     '" width="20" height="20" alt="" loading="lazy">' +
     "<span>" +
     esc(person.name) +
-    "</span></div>" + (officialPlacement ? officialCardFooter(r.mint, officialPlacement) : "") + "</a>"
+    "</span></div>" + (official ? officialFooter : "") + "</a>"
   );
 }
 
@@ -203,6 +194,7 @@ export function hydrateLaunchCards() {
           pair.marketCap,
           pair.priceUsd,
           pair.volume?.h24,
+          el.closest(".official-card") ? "TBA" : "—",
         );
         const symbol = el.closest(".official-card")?.querySelector("[data-official-symbol]");
         if (symbol && pair.baseToken?.symbol) symbol.textContent = "$" + pair.baseToken.symbol;

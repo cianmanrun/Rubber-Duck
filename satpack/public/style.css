@@ -1652,6 +1652,9 @@ button:disabled {
 .official-status .official-badge {
   margin-top: 0;
 }
+.official-card .market-condition + .official-status {
+  margin-top: 10px;
+}
 .recipient-previews {
   margin-bottom: 14px;
 }

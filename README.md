@@ -27,6 +27,8 @@ vercel env run -e development -- node satpack/ops/publish-project.mjs <SOLANA_MI
 
 Use `TBA` to clear the address, or `--x @handle` to update the X link separately. A published revision takes effect on open pages without a Pages deployment. The publisher includes a matching Dexscreener snapshot when available. New markets can show their price and volume once indexed. Use `--verification` before the address for isolated integration checks. Production clients subscribe to the `official` row. Database permissions and Realtime publication are defined in `satpack/ops/live-project.sql`.
 
+Before the official launch, publish `--test <SOLANA_MINT>` to connect the header and detail page while keeping each official card statistic at TBA. Publishing the formal mint without the test flag enables the official card's market data, even when promoting the same address.
+
 ## Token charts
 
 The token detail chart reads pump.fun launch metadata and trade closes through the read-only `bitpack-market-api` Vercel project in `satpack/market-api`. Deploy that directory when changing the adapter. The Pages frontend selects an interval independently for each chart and can use pool candles or confirmed Solana trades when the primary feed is unavailable.

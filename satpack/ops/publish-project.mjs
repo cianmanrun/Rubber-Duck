@@ -5,8 +5,11 @@ import { selectPair } from "../src/market-pair.js";
 const args = process.argv.slice(2);
 const verification = args[0] === "--verification";
 if (verification) args.shift();
+const testMint = args[0] === "--test";
+if (testMint) args.shift();
 const editingHandle = args[0] === "--x";
 if (editingHandle) args.shift();
+if (testMint && editingHandle) throw Error("Use --test with a mint address.");
 const [input] = args;
 if (editingHandle && (args.length !== 1 || (input !== "TBA" && !/^@?[A-Za-z0-9_]{1,15}$/.test(input))))
   throw Error("Supply an X handle or TBA.");
@@ -14,6 +17,7 @@ if (!editingHandle && (args.length !== 1 || (input !== "TBA" &&
     (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(input) || bs58.decode(input).length !== 32))))
   throw Error("Supply a 32-byte Solana mint address or TBA.");
 const mint = input === "TBA" ? null : input;
+const published = Boolean(mint) && !testMint;
 const origin = "https://yjgyrgnupehlofuiuzfb.supabase.co";
 const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!key || process.env.SUPABASE_URL?.replace(/\/$/, "") !== origin)
@@ -57,10 +61,10 @@ if (editingHandle) {
 // Publish the address even if the market indexer is slow or has no pair yet.
 const market = current.mint === mint ? await pendingMarket :
   await Promise.race([pendingMarket, sleep(120, null)]);
-if (current.mint === mint && !market) {
+if (current.mint === mint && current.mint_published === published && !market) {
   console.log("Already published:", input);
 } else {
-  const written = await store("PATCH", current.revision, { mint, market });
+  const written = await store("PATCH", current.revision, { mint, market, mint_published: published });
   if (!written) throw Error("A newer update was published. Re-read before retrying.");
   console.log("Published", written.id, input, "revision", written.revision);
   if (mint && !market) {

@@ -11,6 +11,7 @@ function validMint(mint) {
 }
 
 export let officialMint = null;
+export let mintPublished = false;
 export let officialMarket = null;
 export let projectConfigReady = false;
 
@@ -56,15 +57,17 @@ export function mountProjectBar(bar, toast) {
       window.prompt("Copy the BitPack contract address:", address);
     }
   });
-  watchProject(({ mint, x_handle: handle, market }) => {
+  watchProject(({ mint, x_handle: handle, market, mint_published }) => {
     if (mint !== null && !validMint(mint)) return false;
     if (handle !== null && !(typeof handle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(handle))) return false;
     if (market && (!mint || market.baseToken?.address !== mint)) return false;
-    const cardsChanged = !projectConfigReady || mint !== officialMint ||
+    const published = Boolean(mint) && mint_published === true;
+    const cardsChanged = !projectConfigReady || mint !== officialMint || published !== mintPublished ||
       JSON.stringify(market) !== JSON.stringify(officialMarket);
     if (mint !== officialMint || handle !== currentHandle)
       bar.innerHTML = projectLinks(mint, handle);
     officialMint = mint;
+    mintPublished = published;
     officialMarket = market;
     currentHandle = handle;
     projectConfigReady = true;

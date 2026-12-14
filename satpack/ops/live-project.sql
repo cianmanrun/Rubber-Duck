@@ -12,6 +12,9 @@ create table if not exists public.bitpack_project (
   ))
 );
 
+alter table public.bitpack_project
+  add column if not exists mint_published boolean not null default false;
+
 create or replace function public.bitpack_project_revision() returns trigger
 language plpgsql set search_path = '' as $$
 begin
