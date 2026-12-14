@@ -1,3 +1,4 @@
+import { publishStatus } from "./distribution-status.js";
 import fs from "node:fs";
 import path from "node:path";
 import net from "node:net";
@@ -26,9 +27,9 @@ function log(...fields) {
 }
 const records = new Map(seed.records.map(r => [r.mint, r]));
 const ws = new Connection("https://solana-rpc.publicnode.com", "confirmed");
-const watched = new Set(), retryAfter = new Map();
+const watched = new Set(), retryAfter = new Map(), failures = new Map();
 let discoverAt = 0, running = false, dirty = false, timer, nextStatus = 0;
-let lastDiscovery, lastNotification;
+let lastDiscovery, lastNotification, latestStates;
 const isOnce = process.argv.includes("--once");
 const dry = process.argv.includes("--check");
 const ata = owner => getAssociatedTokenAddressSync(WBTC, owner, true);
@@ -73,7 +74,8 @@ async function reconcile(mint, pending) {
     const credit = amount(tx.meta.postTokenBalances) - amount(tx.meta.preTokenBalances);
     ledger.receipts.push({ ...pending, mint, slot: tx.slot, received: String(credit), fee: tx.meta.fee });
     log("finalized", mint, pending.signature, "WBTC base units received", String(credit));
-  } else log("expired or failed", mint, pending.signature);
+    failures.delete(mint);
+  } else { failures.set(mint, "expired"); log("expired or failed", mint, pending.signature); }
   delete ledger.open[mint]; save();
 }
 
@@ -99,6 +101,10 @@ async function pay(record) {
   await distribute(record.signature, people, provider, (signature, expires) => {
     ledger.open[record.mint] = { signature, expires, destination: destination.toBase58() };
     save(); log("submitted", record.symbol, signature);
+    if (isLive && latestStates) {
+      latestStates[record.mint] = {state: "sent", signature};
+      publishStatus(latestStates, new Date().toISOString()).catch(error => log("status publication", error.message));
+    }
   });
 }
 
@@ -110,6 +116,18 @@ async function tick() {
     const list = [...records.values()], recipients = people.filter(p => list.some(r => r.id === p.id));
     const amounts = await readVaultRewards(recipients, list, seed.officialMint, "confirmed");
     const active = new Set(Object.values(amounts).flatMap(a => a.sources.map(s => s.mint)));
+    if (isLive) {
+      const states = {};
+      for (const record of list) {
+        const mint = record.mint, tx = ledger.open[mint];
+        if (!active.has(mint) && !tx) failures.delete(mint);
+        states[mint] = tx ? {state: "sent", signature: tx.signature} :
+          failures.has(mint) ? {state: "retry", reason: failures.get(mint)} :
+          {state: active.has(mint) ? "pending" : "idle"};
+      }
+      latestStates = states;
+      publishStatus(states, new Date().toISOString()).catch(error => log("status publication", error.message));
+    }
     if (isLive && Date.now() >= nextStatus) {
       const statusFile = path.join(dir, "monitor-status.json");
       fs.writeFileSync(statusFile + ".tmp", JSON.stringify({ checked: new Date().toISOString(), tracked: watched.size, pending: active.size, lastDiscovery, lastNotification }));
@@ -120,7 +138,7 @@ async function tick() {
     for (const mint of active) {
       if (dry || ledger.open[mint] || Date.now() < (retryAfter.get(mint) || 0)) continue;
       try { await pay(records.get(mint)); }
-      catch (error) { retryAfter.set(mint, Date.now() + 15000); log("retry", mint, error.message); }
+      catch (error) { failures.set(mint, /No WBTC credit/.test(error.message) ? "credit" : "attempt"); retryAfter.set(mint, Date.now() + 15000); log("retry", mint, error.message); }
     }
   } catch (error) { log("read retry", error.message); if (!isLive) process.exitCode = 1; }
   finally { running = false; if (dirty) wake(); }

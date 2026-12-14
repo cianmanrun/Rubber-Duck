@@ -863,6 +863,7 @@ document.addEventListener("click", async (e) => {
         });
         box.innerHTML =
           "Confirmed. " + out("https://solscan.io/tx/" + sig, "Open receipt");
+        if (box.isConnected) $("receipt-ledger")?.refresh?.(false);
         refresh();
       } catch (err) {
         box.append(" " + err.message);

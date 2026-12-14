@@ -1,7 +1,10 @@
 import seed from "./ledger-seed.json" with { type: "json" };
 import { official, ledgerRows } from "./ledger-receipts.js";
 import { quoteAccount, vault, read } from "./protocol.js";
-import { tradeReceipt } from "./creator-rewards.js";
+import { readVaultRewards } from "./vault-rewards.js";
+import { scanProjectTransfers } from "./project-transfers.js";
+import { readDistributionStatus, monitorMessage } from "./distribution-feed.js";
+import { creatorRewards, tradeReceipt } from "./creator-rewards.js";
 import { projectEarnedText } from "./impact-panel.js";
 import { esc, out } from "./ui.js";
 import { formatWBTC } from "./amounts.js";
@@ -44,6 +47,10 @@ class ReceiptLedger extends HTMLElement {
     this.status = "Checking finalized records…";
     this.paint();
     const initial = this.refresh(false);
+    if (this.dataset.mint && !this.burn) {
+      this.readMonitor();
+      this.poll = setInterval(() => { if (!document.hidden) this.readMonitor(); }, 5500);
+    }
     if (this.burn) {
       const checkpoint = initial.then(
         () => this.archiveHead || seed[this.account][0].signature,
@@ -69,8 +76,14 @@ class ReceiptLedger extends HTMLElement {
         this.limit += 10;
         this.paint();
       }
+      if (action === "distribute") {
+        const button = document.querySelector("button[data-distribute]");
+        button?.scrollIntoView({block: "center", behavior: "smooth"});
+        button?.focus({preventScroll:true});
+      }
       if (action === "older") this.refresh(true);
       if (action === "refresh") {
+        if (this.dataset.mint && !this.burn) this.readMonitor();
         this.live?.scan();
         this.refresh(false);
       }
@@ -78,6 +91,7 @@ class ReceiptLedger extends HTMLElement {
   }
   disconnectedCallback() {
     clearInterval(this.timer);
+    clearInterval(this.poll);
     this.live?.stop();
   }
   setProjects(records) {
@@ -87,10 +101,45 @@ class ReceiptLedger extends HTMLElement {
         .filter((r) => r.id === this.dataset.person)
         .map((r) => [r.mint, r]),
     );
+    if (this.dataset.mint && !this.project) {
+      this.project = this.projects.get(this.dataset.mint);
+      if (this.project) this.refresh(false);
+    }
     this.paint();
   }
+  async readMonitor() {
+    if (this.monitorBusy) return;
+    this.monitorBusy = true;
+    try {
+      const row = await readDistributionStatus(), mint = this.dataset.mint;
+      const previous = this.monitor?.projects?.[mint];
+      this.monitor = row;
+      const current = row?.projects?.[mint];
+      if (this.isConnected && previous && current && (previous.state !== current.state || previous.signature !== current.signature))
+        this.refresh(false);
+    } catch { /* Preserve the timestamp of the last observation. */ }
+    finally { this.monitorBusy = false; if (this.isConnected) this.paint(); }
+  }
+  async refreshProgress() {
+    const r = this.project;
+    const source = async () => {
+      const balances = await readVaultRewards([{id:r.id}], [r], null);
+      this.pendingRaw = balances[this.account].pending;
+      this.balanceTime = Date.now();
+    };
+    const earned = async () => { this.earned = await creatorRewards(r); };
+    const transfers = async () => {
+      this.projectHead = await scanProjectTransfers(r, this.account, this.owner, this.projectHead,
+        row => this.events.set(rowKey(row), row), () => this.isConnected);
+    };
+    const results = await Promise.allSettled([source, earned, transfers].map(async fn => {
+      try { await fn(); } finally { if (this.isConnected) this.paint(); }
+    }));
+    this.progressFailed = results.some(x => x.status === "rejected");
+    this.status = this.progressFailed ? "Some onchain reads are delayed. Previously verified values are retained." : "Finalized project records checked.";
+  }
   async refresh(older) {
-    if (this.busy || !this.isConnected) return;
+    if (this.busy || !this.isConnected || (this.dataset.mint && !this.burn && !this.project)) return;
     this.busy = true;
     try {
       if (this.burn) {
@@ -122,6 +171,8 @@ class ReceiptLedger extends HTMLElement {
         if (/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(data.head))
           this.archiveHead = data.head;
         this.status = "Indexed from finalized Solana transactions.";
+      } else if (this.dataset.mint) {
+        await this.refreshProgress();
       } else {
         const address = quoteAccount(this.dataset.person);
         const page = await read(
@@ -181,6 +232,26 @@ class ReceiptLedger extends HTMLElement {
       this.busy = false;
       if (this.isConnected) this.paint();
     }
+  }
+  progressHTML(distributed) {
+    const mint = this.dataset.mint;
+    const amount = value => formatWBTC(value) + " WBTC";
+    const lifetime = this.earned == null ? projectEarnedText(mint) : amount(this.earned);
+    const pending = this.pendingRaw == null ? (this.progressFailed ? "Unavailable" : "Checking…") : amount(this.pendingRaw);
+    const delivered = this.projectHead ? amount(distributed) : distributed > 0n ? "≥ " + amount(distributed) : this.progressFailed ? "History unavailable" : "Checking receipts…";
+    const stat = (label, value) => "<div><small>" + label + "</small><strong>" + esc(value) + "</strong></div>";
+    const observed = this.monitor?.projects?.[mint];
+    const time = Date.parse(this.monitor?.checked);
+    const signature = observed?.state === "sent" && /^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(observed.signature) ? observed.signature : null;
+    return stat("Lifetime earned", lifetime) + stat("Awaiting distribution", pending) + stat("Delivered to vault", delivered) +
+      '</div><p class="note">Delivered WBTC stays in this project’s total after a contributor withdraws. Withdrawals are recorded on the vault page.</p>' +
+      '<div class="distribution-observation"><h3>Automatic distribution</h3><p>' + esc(monitorMessage(this.monitor, mint)) + '</p>' +
+      (Number.isFinite(time) ? '<small>Last monitor check · ' + date(time / 1000) + '</small>' : '') +
+      (this.balanceTime ? '<small>Finalized balance read · ' + date(this.balanceTime / 1000) + '</small>' : '') +
+      (signature ? '<div class="actions">' + out("https://solscan.io/tx/" + signature, "Check transaction") + '</div>' : '') +
+      (this.pendingRaw != null && BigInt(this.pendingRaw) > 0n && !(signature && Date.now() - time < 120000) ?
+        '<button class="btn lineb" type="button" data-action="distribute">Review distribution</button>' : '') +
+      '</div><h3>Distribution receipts</h3>';
   }
   paint() {
     const all = [...this.events.values()].sort(
@@ -259,16 +330,8 @@ class ReceiptLedger extends HTMLElement {
         ) +
         "</div>"
       : '<h2>WBTC reward ledger</h2><p>Confirmed transfers from paired projects into this contributor’s WBTC vault.</p><div class="ledger-stats">' +
-        (mint
-          ? '<div><small>Lifetime creator fees earned</small><strong data-project-earned="' +
-            esc(mint) +
-            '">' +
-            esc(projectEarnedText(mint)) +
-            "</strong></div>"
-          : "") +
-        "<div><small>Distributed in listed receipts</small><strong>" +
-        formatWBTC(sum) +
-        " WBTC</strong></div></div>" +
+        (mint ? this.progressHTML(sum) :
+          "<div><small>Distributed in listed receipts</small><strong>" + formatWBTC(sum) + " WBTC</strong></div></div>") +
         makeList(transfers, "distribution") +
         (mint
           ? ""

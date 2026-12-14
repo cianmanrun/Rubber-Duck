@@ -2257,3 +2257,8 @@ receipt-ledger.ledger-panel { display: block; min-width: 0; margin-block: 20px; 
 .ledger-value { display: grid; justify-items: end; gap: 3px; font-variant-numeric: tabular-nums; }
 .ledger-status { margin-bottom: 0; }
 @media (max-width: 540px) { .ledger-rows li { align-items: flex-start; } .ledger-value { justify-items: start; } }
+
+.distribution-observation { border-block: 1px solid var(--line); padding: 16px 0; margin: 18px 0; }
+.distribution-observation h3, .distribution-observation p { margin: 0 0 6px; }
+.distribution-observation small { display: block; color: var(--mute); }
+.distribution-observation button { margin-top: 10px; }

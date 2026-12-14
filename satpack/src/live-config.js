@@ -1,5 +1,5 @@
-const origin = "https://yjgyrgnupehlofuiuzfb.supabase.co";
-const publicKey = "sb_publishable_nwYpVvIAo_6uqo9Jx3I58w_p9jhHCNC";
+export const origin = "https://yjgyrgnupehlofuiuzfb.supabase.co";
+export const publicKey = "sb_publishable_nwYpVvIAo_6uqo9Jx3I58w_p9jhHCNC";
 export async function readProjectRow(id = "official") {
   const response = await fetch(origin + "/rest/v1/bitpack_project?id=eq." + encodeURIComponent(id), {
     headers: { apikey: publicKey }, cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(5500),
