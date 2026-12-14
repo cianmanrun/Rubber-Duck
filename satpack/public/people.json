@@ -692,12 +692,6 @@
       "title": "Post-quantum Lightning protocols",
       "detail": "Proposed post-quantum protection for Lightning’s off-chain protocols and published a research implementation.",
       "url": "https://delvingbitcoin.org/t/pqln-post-quantum-security-for-the-bitcoin-lightning-networks-off-chain-surfaces/2893"
-    },
-    "image": "portraits/ahmet-kurt.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/ahmet-kurt",
-      "asset": "https://avatars.githubusercontent.com/u/24353683?s=240"
     }
   },
   {
@@ -752,12 +746,6 @@
       "title": "Post-quantum output design",
       "detail": "Reviewed proposed output structures and their implications for transaction validation.",
       "url": "https://delvingbitcoin.org/t/pqc-output-type-discussion/2749/18"
-    },
-    "image": "portraits/ariard.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/ariard",
-      "asset": "https://avatars.githubusercontent.com/u/23310655?s=240"
     }
   },
   {
@@ -904,12 +892,6 @@
       "title": "Falcon signature verification for Bitcoin",
       "detail": "Proposed integrating Falcon verification into Bitcoin and published a prototype.",
       "url": "https://groups.google.com/g/bitcoindev/c/PsClmK4Em1E"
-    },
-    "image": "portraits/giuliocsr.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/giuliocsr",
-      "asset": "https://avatars.githubusercontent.com/u/18659044?s=240"
     }
   },
   {
@@ -934,12 +916,6 @@
       "title": "Design for a Bitcoin cryptography upgrade",
       "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
       "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
-    },
-    "image": "portraits/instagibbs.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/instagibbs",
-      "asset": "https://avatars.githubusercontent.com/u/5767891?s=240"
     }
   },
   {
@@ -1183,13 +1159,7 @@
     },
     "login": "theblackmarble",
     "identitySource": "https://delvingbitcoin.org/t/hourglass-v2-update/2246",
-    "id": "30601675",
-    "image": "portraits/theblackmarble.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/theblackmarble",
-      "asset": "https://avatars.githubusercontent.com/u/30601675?s=240"
-    }
+    "id": "30601675"
   },
   {
     "name": "Mikhail Kudinov",
@@ -1288,13 +1258,7 @@
     "login": "okdistlab",
     "id": "106539138",
     "identitySource": "https://github.com/rarimo/docs/commit/a37a1288b51aba19e8efba332a53f5f92a1ad795",
-    "githubContext": "Research account used for work at Distributed Lab.",
-    "image": "portraits/okdistlab.webp",
-    "portraitSource": {
-      "label": "GitHub profile image",
-      "url": "https://github.com/okdistlab",
-      "asset": "https://avatars.githubusercontent.com/u/106539138?s=240"
-    }
+    "githubContext": "Research account used for work at Distributed Lab."
   },
   {
     "name": "Pierre-Luc Dallaire-Demers",
@@ -1354,7 +1318,6 @@
     "login": "ryanofsky",
     "id": "7133040",
     "name": "Ryan Ofsky",
-    "image": "portraits/ryanofsky.webp",
     "groups": [
       "core"
     ],
@@ -1370,12 +1333,7 @@
     "commit": "https://github.com/bitcoin/bitcoin/commit/e9d6e51b9648ffd67da0449d0760f7f405b92662",
     "title": "Merge bitcoin/bitcoin#37100: fuzz: skip oversized scripts and transactions in ipc target",
     "date": "2026-12-09T23:18:06Z",
-    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/59ebee3fb418",
-    "portraitSource": {
-      "label": "Chaincode Labs profile image",
-      "url": "https://chaincode.com/team",
-      "asset": "https://chaincode.com/assets/images/Russ.jpeg"
-    }
+    "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/59ebee3fb418"
   },
   {
     "login": "sedited",

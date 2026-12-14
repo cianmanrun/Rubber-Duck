@@ -1,5 +1,5 @@
 import { groups, groupOptions, personOptions, roleText } from "./directory.js";
-import { esc, heading, rows, out, safeHTTP } from "./ui.js";
+import { avatar, esc, heading, rows, out, safeHTTP } from "./ui.js";
 const $ = (s) => document.querySelector(s),
   key = "satpack.create.v1",
   pendingKey = "satpack.receipt.v1";
@@ -299,9 +299,8 @@ export function mount({ people, getWallet, connect, toast }) {
       ["Creator allocation", "100%"],
     ]);
     $("#recipientInfo").innerHTML = p
-      ? '<div class="ident" style="margin-top:12px"><img class="avatar" src="./' +
-        esc(p.image) +
-        '" alt=""><span>' +
+      ? '<div class="ident" style="margin-top:12px">' +
+        avatar(p) + "<span>" +
         esc(p.name) +
         '<br><small class="monoSmall">GitHub #' +
         esc(p.id) +

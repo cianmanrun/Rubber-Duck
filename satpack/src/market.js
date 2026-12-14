@@ -1,4 +1,4 @@
-import { esc, rows, safeHTTP, out } from "./ui.js";
+import { esc, portraitPath, rows, safeHTTP, out } from "./ui.js";
 
 const metadataCache = new Map();
 export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
@@ -178,7 +178,7 @@ export function launchCard(r, person, official = false) {
     (r.complete ? "Curve completed" : "Bonding curve") +
     "</small></div>" +
     '<div class="card-recipient"><img src="./' +
-    esc(person.image) +
+    esc(portraitPath(person)) +
     '" width="20" height="20" alt="" loading="lazy">' +
     "<span>" +
     esc(person.name) +

@@ -103,14 +103,13 @@ export const personLink = (p, group) =>
   "#/contributor/" + (p.login || p.slug) + directoryQuery(p, group);
 export const vaultLink = (p, group) =>
   "#/vault/" + p.login + directoryQuery(p, group);
+export const portraitPath = (person) => person.image || "brands/bitcoin.svg";
 export const avatar = (p, cls = "avatar") =>
-  p.image ? '<img class="' +
+  '<img class="' +
   cls +
   '" src="./' +
-  esc(p.image) +
-  '" alt="" width="48" height="48">' :
-  '<span aria-hidden="true" class="avatar avatar-initials">' +
-  esc(p.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("")) + "</span>";
+  esc(portraitPath(p)) +
+  '" alt="" width="48" height="48">';
 export const rows = (items) =>
   '<dl class="rows">' +
   items

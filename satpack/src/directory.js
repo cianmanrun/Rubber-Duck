@@ -134,7 +134,10 @@ export function identityPanel(p) {
               p.name + "’s X profile image (@" + p.x + ")",
             )
           : out(p.portraitSource.url, p.portraitSource.label),
-      ]] : []),
+      ]] : p.image ? [] : [[
+        "Default profile image",
+        out("https://commons.wikimedia.org/wiki/File:Bitcoin.svg", "Bitcoin logo · Wikimedia Commons"),
+      ]]),
       ...(p.xSource
         ? [["X account source", out(p.xSource, "View source")]]
         : []),
