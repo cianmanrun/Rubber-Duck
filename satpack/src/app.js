@@ -401,7 +401,7 @@ async function profile(p, isVault) {
     '<section class="panel"><h2>Confirmed launches</h2><p class="note">Lifetime WBTC creator fees earned by each paired project, including fees awaiting distribution.</p><div data-person-board="' +
     esc(p.id) + '">' + contributionRows(projects) + '</div></section>' +
     '</div><div>' +
-    (isVault ? claim + pubkeys : vaultPanel + identityPanel(p) + pubkeys) +
+    (isVault ? claim + pubkeys : vaultPanel + identityPanel(p)) +
     "</div></div>"
   );
 }

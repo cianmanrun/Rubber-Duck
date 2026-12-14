@@ -5,7 +5,8 @@ import snapshot from "./launch-snapshot.json" with { type: "json" };
 import { formatWBTC } from "./amounts.js";
 
 const metric = (val, cap, key) =>
-  '<div class="metric"><b' + (key ? ' data-impact="' + key + '"' : '') + '>' +
+  '<div class="metric"><b' + (key ? ' data-impact="' + key + '"' : '') +
+  (key === "rewards" && String(val).length >= 9 ? ' class="long-value"' : '') + '>' +
   val + "</b><small>" + cap + "</small></div>";
 export function home(people, market = "") {
   const verified = Object.hasOwn(snapshot, "officialMint") ? snapshot.records.filter(r => r.mint !== snapshot.officialMint) : null;
