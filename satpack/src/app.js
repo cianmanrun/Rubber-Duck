@@ -26,6 +26,7 @@ import {
   tokenMetadata,
 } from "./market.js";
 import { mountProjectBar, officialMint, officialMarket } from "./project-bar.js";
+import { pumpData } from "./pump-market.js";
 import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
@@ -447,7 +448,7 @@ function tokenHeader(a, subtitle) {
       : esc((a.symbol || a.name).slice(0, 2))) +
     "</span><div><h1>" +
     esc(a.name) +
-    ".</h1><p>" +
+    "</h1><p>" +
     esc(subtitle) +
     "</p></div></div></header>"
   );
@@ -474,40 +475,102 @@ function tradeStrip(a, canTrade) {
   );
 }
 function chartAndMarket(a, media) {
-  return (
-    '<div class="detail-market"><price-chart class="panel" ' +
+  const chart = a.slug || a.mint ? '<price-chart class="panel" ' +
     (a.slug ? 'data-preview="' + esc(a.slug) : 'data-mint="' + esc(a.mint)) +
-    '"></price-chart>' +
-    media +
-    "</div>"
-  );
+    '"></price-chart>' :
+    '<section class="panel"><h2>Price chart</h2><p class="chart-empty">Price history will appear with the first confirmed trades.</p></section>';
+  return '<div class="detail-market">' + chart + media + '</div>';
 }
-async function officialPage() {
-  if (!officialMint)
-    return (
-      tokenHeader(
-        { name: "BitPack", official: true },
-        "Awaiting the official Solana mint",
-      ) +
-      tradeStrip({ official: true }, false) +
-      '<section class="panel"><h2>Price chart</h2><p class="chart-empty">Price history will appear when the official token has a confirmed market.</p></section>'
-    );
+function detailPage(a, subtitle, trade, media, sections) {
+  return '<article class="token-detail"><div class="detail-head"><div data-token-header>' +
+    tokenHeader(a, subtitle) + '</div><div data-token-trade>' + trade + "</div></div>" +
+    chartAndMarket(a, media) + '<div class="detail-records">' + sections + "</div></article>";
+}
+
+const solMint = "So11111111111111111111111111111111111111112";
+const wbtcMint = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh";
+const launchInfo = new Map();
+function fetchLaunchInfo(mint) {
+  const previous = launchInfo.get(mint);
+  if (previous && Date.now() < previous.until) return previous.promise;
+  const entry = { until: Infinity, value: previous?.value };
+  entry.promise = pumpData(mint).catch(() => null).then(async data => {
+    if (!data && !entry.value) {
+      const state = await protocol().then(api => api.pumpLaunchState(mint)).catch(() => null);
+      if (state) data = state;
+    }
+    entry.value = data || entry.value;
+    entry.until = Date.now() + (data?.name ? 60000 : 10000);
+    return entry.value;
+  });
+  launchInfo.set(mint, entry);
+  return entry.promise;
+}
+function assetLink(address, token = false) {
+  return out("https://solscan.io/" + (token ? "token/" : "account/") + address, short(address));
+}
+function officialDetails(mint, info, pair) {
+  const quote = info?.quoteMint === solMint || info?.quoteMint === "11111111111111111111111111111111"
+    ? "SOL" : info?.quoteMint === wbtcMint ? "WBTC" : pair?.quoteToken?.symbol;
+  const a = { official: true, mint, name: info?.name || pair?.baseToken?.name || "BitPack" };
+  const symbol = info?.symbol || pair?.baseToken?.symbol;
+  const subtitle = [symbol && "$" + symbol, quote && quote + " pair", "Solana mainnet"].filter(Boolean).join(" · ");
+  const pool = info?.pool || (pair?.dexId === "pumpswap" ? pair.pairAddress : null);
+  const isCurve = info?.complete === false;
+  const stage = info?.complete === true || pool ? "Graduated" : isCurve ? "Bonding curve" : null;
+  const launchRows = [
+    ["Launch platform", info ? "pump.fun" : "Checking launch record…"],
+    ...(stage ? [["Stage", stage]] : []),
+    ...(info?.createdAt ? [["Launch date", shortDate(info.createdAt)]] : []),
+    ...(info?.creator ? [["Creator", assetLink(info.creator)]] : []),
+    ...(info?.curve ? [["Bonding curve", assetLink(info.curve)]] : []),
+  ];
+  const address = isCurve ? info.curve : pool || pair?.pairAddress;
+  const venue = isCurve ? "pump.fun bonding curve" : pool ? "PumpSwap" : pair?.dexId;
+  const poolRows = [
+    ["Trading pair", symbol && quote ? esc(symbol + " / " + quote) : "Awaiting pair data"],
+    ...(venue ? [["Venue", esc(venue)]] : []),
+    ...(address ? [["Pool address", assetLink(address)]] : []),
+    ...(pair?.pairCreatedAt && pair.pairAddress === address ? [["Pool opened", shortDate(pair.pairCreatedAt)]] : []),
+  ];
+  const sections = '<section class="panel"><h2>Launch record</h2>' + rows(launchRows) +
+    '<div class="actions">' + out("https://solscan.io/token/" + mint, "View mint on Solscan") +
+    (safeHTTP(info?.uri) ? out(info.uri, "Token metadata") : "") + '</div></section>' +
+    '<section class="panel"><h2>Trading pool</h2>' + rows(poolRows) +
+    (pair?.pairAddress ? '<div class="actions">' + out("https://dexscreener.com/solana/" + pair.pairAddress, "View pool on Dexscreener") + '</div>' : "") +
+    '</section>';
+  return { a, subtitle, sections };
+}
+function officialPage() {
+  if (!officialMint) {
+    const a = { name: "BitPack", official: true };
+    return detailPage(a, "Awaiting the official Solana mint", tradeStrip(a, false),
+      '<section class="panel"><h2>Market overview</h2><p class="note">Market data will appear once the official mint is published and trading begins.</p></section>',
+      '<section class="panel"><h2>Launch record</h2>' + rows([["Planned platform", "pump.fun"], ["Network", "Solana mainnet"]]) + '</section>' +
+      '<section class="panel"><h2>Trading pool</h2>' + rows([["Planned quote", "SOL"], ["Status", "Awaiting launch"]]) + '</section>');
+  }
   const record = records.find((r) => r.mint === officialMint);
   if (record) return coinPage(record);
-  const a = { name: "BitPack", official: true, mint: officialMint };
-  return (
-    tokenHeader(a, "Official Solana token") +
-    "<div data-official-trade>" +
-    tradeStrip(a, false) +
-    "</div>" +
-    chartAndMarket(
-      a,
-      '<div id="coinMedia">' + marketPanel(a, {}, cachedPair(officialMint)) + "</div>",
-    ) +
-    '<div class="actions">' +
-    out("https://solscan.io/token/" + a.mint, "View token on Solscan") +
-    "</div>"
-  );
+  const info = launchInfo.get(officialMint)?.value;
+  const pair = cachedPair(officialMint);
+  const { a, subtitle, sections } = officialDetails(officialMint, info, pair);
+  return detailPage(a, subtitle, tradeStrip(a, !!info),
+    '<div id="coinMedia" data-external-market>' + marketPanel(a, {}, pair) + '</div>', sections);
+}
+async function refreshOfficial(mint, generation) {
+  const [info, pair] = await Promise.all([fetchLaunchInfo(mint), liveMarket(mint)]);
+  if (generation !== token || officialMint !== mint || !$("#coinMedia[data-external-market]")) return;
+  const { a, subtitle, sections } = officialDetails(mint, info, pair);
+  const head = $("[data-token-header]"), trade = $("[data-token-trade]");
+  if (head.querySelector("h1").textContent !== a.name || head.querySelector("p").textContent !== subtitle)
+    head.innerHTML = tokenHeader(a, subtitle);
+  if (info && !trade.querySelector("a.btn")) trade.innerHTML = tradeStrip(a, true);
+  $(".token-detail .detail-records").innerHTML = sections;
+  const fallback = info && (info.priceUsd != null || info.marketCap != null) ? {
+    marketCap: info.marketCap == null ? null : Number(info.marketCap), priceUsd: info.priceUsd,
+    volume: { h24: info.volume }, source: "pump.fun",
+  } : null;
+  $("#coinMedia").innerHTML = marketPanel(a, {}, pair || fallback);
 }
 function coinPage(a) {
   const demo = Boolean(a.slug);
@@ -536,14 +599,9 @@ function coinPage(a) {
     : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute="' +
       esc(a.signature) +
       '">Distribute to vault</button><div id="distStatus" role="status"></div>';
-  return (
-    tokenHeader(
-      a.mint && a.mint === officialMint ? { ...a, official: true } : a,
-      "$" + a.symbol + " · WBTC · " + p.name,
-    ) +
-    tradeStrip(a, !demo) +
-    chartAndMarket(a, media) +
-    '<div class="workspace"><div class="panel"><h2>Launch record</h2>' +
+  return detailPage(a.mint && a.mint === officialMint ? { ...a, official: true } : a,
+    "$" + a.symbol + " · WBTC · " + p.name, tradeStrip(a, !demo), media,
+    '<section class="panel"><h2>Launch record</h2>' +
     rows([
       ["Quote", "WBTC"],
       ["Market", a.complete ? "Curve completed" : "Bonding curve"],
@@ -557,13 +615,13 @@ function coinPage(a) {
       [demo ? "Example launch date" : "Created", shortDate(a.at * 1000)],
     ]) +
     recordControls +
-    '</div><div class="panel"><h2>Reward destination</h2>' +
+    '</section><section class="panel"><h2>Reward destination</h2>' +
     personCard(p) +
     '<div class="actions">' +
     btn(vaultLink(p), "Inspect vault") +
     "</div>" +
     fees +
-    "</div></div>"
+    "</section>"
   );
 }
 
@@ -669,15 +727,8 @@ async function render() {
   if (route === "official" && officialMint) {
     const mint = officialMint;
     const record = records.find((r) => r.mint === mint);
-    coinExtras(record || { name: "BitPack", mint }, generation).catch(() => {});
-    if (!record)
-      protocol()
-        .then((api) => api.isPumpMint(mint))
-        .then((listed) => {
-          if (listed && generation === token && $("[data-official-trade]"))
-            $("[data-official-trade]").innerHTML = tradeStrip({ mint }, true);
-        })
-        .catch(() => {});
+    if (record) coinExtras(record, generation).catch(() => {});
+    else refreshOfficial(mint, generation).catch(() => {});
   }
   if (route === "coin" && detail?.signature === id)
     coinExtras(detail, generation).catch(() => {});
@@ -722,7 +773,7 @@ function patch() {
   if (r === "vaults" && $("#results")) renderDirectory(true);
   if (
     r === "official" &&
-    $("[data-official-trade]") &&
+    $("[data-external-market]") &&
     records.some((item) => item.mint === officialMint)
   )
     render();
@@ -854,7 +905,8 @@ setInterval(() => {
   if (document.querySelector(".official-card [data-quote-mint]")) hydrateLaunchCards();
   if (current()[0] === "official" && $("#coinMedia")) {
     const record = records.find((r) => r.mint === officialMint);
-    coinExtras(record || { name: "BitPack", mint: officialMint }, token).catch(() => {});
+    if (record) coinExtras(record, token).catch(() => {});
+    else refreshOfficial(officialMint, token).catch(() => {});
   }
 }, 5000);
 window.addEventListener("bitpack-launched", () => refresh());

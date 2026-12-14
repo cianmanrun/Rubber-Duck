@@ -1693,6 +1693,84 @@ home-market [hidden] {
 .token-intro {
   padding-bottom: 12px;
 }
+.token-detail {
+  --detail-columns: minmax(0, 1.72fr) minmax(258px, 1fr);
+  --detail-gap: clamp(12px, 1.4vw, 20px);
+  display: grid;
+  gap: var(--detail-gap);
+  min-width: 0;
+}
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 0 23px;
+  border-bottom: 1px solid var(--line);
+}
+.detail-head .token-intro { padding: 0; margin: 0; border: 0; }
+.detail-head > * { min-width: 0; max-width: 100%; }
+.detail-head .coin-title { margin-top: 10px; }
+.detail-head .coin-title h1 { font-size: clamp(28px, 3.6vw, 46px); overflow-wrap: anywhere; }
+.detail-head .coin-title p { margin: 4px 0 0; font-size: 14px; }
+.detail-head .trade-strip { align-items: flex-end; flex-direction: column-reverse; margin: 0; gap: 8px; }
+.detail-head .coin-ca { padding: 5px 9px; }
+.token-detail .detail-market, .detail-records {
+  display: grid;
+  grid-template-columns: var(--detail-columns);
+  align-items: stretch;
+  gap: var(--detail-gap);
+}
+.token-detail .panel, .detail-market > * { min-width: 0; margin: 0; }
+.token-detail .panel { padding: clamp(15px, 1.6vw, 24px); }
+.token-detail .panel h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.035em; }
+.token-detail .price-chart, .token-detail .chart-head h2 { margin-bottom: 4px; }
+.token-detail #coinMedia { display: grid; }
+.detail-records .actions { gap: 8px 16px; margin: 14px 0 0; }
+.detail-records .actions:empty { display: none; }
+.detail-records .person { border: 0; background: transparent; padding: 2px 0 10px; }
+.detail-records .rows > div { padding: 9px 0; }
+.detail-records .rows, .token-detail .coin-market .rows { margin-top: 6px; }
+.detail-records .rows dd { min-width: 0; overflow-wrap: anywhere; }
+.token-detail .coin-market .rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  margin: 18px 0 12px;
+}
+.token-detail .coin-market .rows > div {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.token-detail .coin-market .rows dt { font-size: 12px; }
+.token-detail .coin-market .rows dd {
+  margin: 4px 0 0; text-align: left; font-size: clamp(15px, 1.45vw, 22px);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.token-detail .chart-ranges { flex-wrap: wrap; max-width: 100%; }
+.token-detail .chart-ranges button { min-height: 30px; min-width: 31px; }
+.token-detail .coin-title > div { min-width: 0; }
+.token-detail .coin-title .token-mark { flex: none; }
+@media (max-width: 1050px) {
+  .token-detail { --detail-columns: minmax(0, 1.45fr) minmax(220px, 1fr); }
+}
+@media (max-width: 900px) {
+  .token-detail { --detail-columns: minmax(0, 1fr); }
+  .detail-head .trade-strip { flex-direction: row; align-items: center; }
+}
+@media (max-width: 600px) {
+  .detail-head { display: grid; justify-content: stretch; gap: 13px; padding: 14px 0 16px; }
+  .detail-head .trade-strip { align-items: stretch; justify-content: start; gap: 8px; }
+  .detail-head .coin-ca { flex-wrap: nowrap; }
+  .detail-head .coin-ca:has(code) { flex-basis: 100%; }
+  .detail-head .coin-ca code { flex: 1; }
+  .token-detail .chart-ranges button { min-width: 32px; min-height: 32px; }
+  .token-detail .chart-head { row-gap: 8px; }
+  .token-detail .chart-ranges { flex-basis: 100%; }
+}
 .coin-title {
   display: flex;
   align-items: center;

@@ -606,12 +606,11 @@ export async function distribute(signature, people, provider, event) {
   );
 }
 
-export async function isPumpMint(mint) {
+export async function pumpLaunchState(mint) {
+  const curveKey = bondingCurvePda(new PublicKey(mint));
   const account = await read((c) =>
-    c.getAccountInfo(bondingCurvePda(new PublicKey(mint))),
+    c.getAccountInfo(curveKey),
   );
-  return Boolean(
-    account?.owner.equals(PUMP_PROGRAM_ID) &&
-      PUMP_SDK.decodeBondingCurveNullable(account),
-  );
+  const curve = account?.owner.equals(PUMP_PROGRAM_ID) && PUMP_SDK.decodeBondingCurveNullable(account);
+  return curve ? { mint, curve: curveKey.toBase58(), complete: curve.complete, quoteMint: curve.quoteMint.toBase58() } : null;
 }

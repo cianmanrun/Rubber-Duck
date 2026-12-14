@@ -245,6 +245,7 @@ export function marketPanel(r, meta, pair) {
       '<small class="note">' +
       (demo
         ? "Simulated market data · WBTC pair"
+        : pair.source === "pump.fun" ? "Market data from pump.fun"
         : "Market data from Dexscreener · " + esc(pair.quoteToken?.symbol || "WBTC") + " pair") +
       "</small>"
     : '<p class="note">Awaiting indexed market data.</p>';

@@ -1,14 +1,19 @@
 import { EventParser } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
+import { NATIVE_MINT } from "@solana/spl-token";
 import {
   bondingCurvePda,
   getPumpProgram,
   PUMP_PROGRAM_ID,
+  canonicalPumpPoolPdaWithQuote,
+  isSolLikeQuoteMint,
+  PUMP_AMM_PROGRAM_ID,
+  getPumpAmmProgram,
   PUMP_SDK,
 } from "@pump-fun/pump-sdk";
 import { read, WBTC } from "./protocol.js";
 
-export async function chainPrices(mintAddress, poolAddress) {
+export async function chainPrices(mintAddress) {
   const mint = new PublicKey(mintAddress);
   const curveKey = bondingCurvePda(mint);
   return read(async (c) => {
@@ -16,22 +21,18 @@ export async function chainPrices(mintAddress, poolAddress) {
       [curveKey, mint],
       "confirmed",
     );
-    if (!mintInfo || !curveInfo?.owner.equals(PUMP_PROGRAM_ID)) return [];
+    if (!mintInfo || !curveInfo?.owner.equals(PUMP_PROGRAM_ID)) return null;
     const curve = PUMP_SDK.decodeBondingCurve(curveInfo);
-    if (!curve.quoteMint.equals(WBTC)) return [];
-    const scale = 10 ** (mintInfo.data[44] - 8);
+    const sol = isSolLikeQuoteMint(curve.quoteMint);
+    if (!sol && !curve.quoteMint.equals(WBTC)) return null;
+    const quoteMint = sol ? NATIVE_MINT : WBTC;
+    const unit = sol ? "SOL" : "WBTC";
+    const scale = 10 ** (mintInfo.data[44] - (sol ? 9 : 8));
     const points = [];
     const price = (base, quote) =>
       (Number(quote.toString()) / Number(base.toString())) * scale;
-    if (!curve.complete) {
-      points.push([
-        Math.floor(Date.now() / 1000),
-        price(curve.virtualTokenReserves, curve.virtualQuoteReserves),
-      ]);
-    }
-    if (curve.complete && !poolAddress) return points;
     try {
-      const pool = curve.complete ? new PublicKey(poolAddress) : curveKey;
+      const pool = curve.complete ? canonicalPumpPoolPdaWithQuote(mint, quoteMint) : curveKey;
       const recent = await c.getSignaturesForAddress(
         pool,
         { limit: 16 },
@@ -40,7 +41,7 @@ export async function chainPrices(mintAddress, poolAddress) {
       const signatures = recent
         .filter((s) => !s.err && s.blockTime >= Date.now() / 1000 - 86400)
         .map((s) => s.signature);
-      if (!signatures.length) return points;
+      if (!signatures.length) return { points, unit };
       const options = {
         commitment: "confirmed",
         maxSupportedTransactionVersion: 0,
@@ -66,41 +67,26 @@ export async function chainPrices(mintAddress, poolAddress) {
           );
         }
       }
-      const parser = new EventParser(PUMP_PROGRAM_ID, getPumpProgram(c).coder);
+      const parser = curve.complete
+        ? new EventParser(PUMP_AMM_PROGRAM_ID, getPumpAmmProgram(c).coder)
+        : new EventParser(PUMP_PROGRAM_ID, getPumpProgram(c).coder);
       for (const tx of receipts.reverse()) {
         if (!tx?.blockTime || !tx.meta || tx.meta.err) continue;
-        if (!curve.complete) {
-          for (const event of parser.parseLogs(tx.meta.logMessages || [])) {
-            const d = event.data;
-            if (
-              event.name.toLowerCase() === "tradeevent" &&
-              d.mint?.equals(mint) &&
-              d.quoteMint?.equals(WBTC) &&
-              d.virtualQuoteReserves &&
-              d.virtualTokenReserves
-            )
-              points.push([
-                tx.blockTime,
-                price(d.virtualTokenReserves, d.virtualQuoteReserves),
-              ]);
+        for (const event of parser.parseLogs(tx.meta.logMessages || [])) {
+          const d = event.data, name = event.name.toLowerCase();
+          if (!curve.complete && name === "tradeevent" && d.mint?.equals(mint)) {
+            const quote = sol && !d.quoteAmount?.gtn(0) ? d.solAmount : d.quoteAmount;
+            if (quote?.gtn(0) && d.tokenAmount?.gtn(0))
+              points.push([tx.blockTime, price(d.tokenAmount, quote)]);
+          } else if (curve.complete && d.pool?.equals(pool)) {
+            if (name === "buyevent") points.push([tx.blockTime, price(d.baseAmountOut, d.quoteAmountIn)]);
+            if (name === "sellevent") points.push([tx.blockTime, price(d.baseAmountIn, d.quoteAmountOut)]);
           }
-        } else {
-          const sum = (balances, token) =>
-            (balances || [])
-              .filter((b) => b.owner === poolAddress && b.mint === token)
-              .reduce((n, b) => n + BigInt(b.uiTokenAmount.amount), 0n);
-          const delta = (token) =>
-            sum(tx.meta.postTokenBalances, token) -
-            sum(tx.meta.preTokenBalances, token);
-          const base = delta(mintAddress),
-            quote = delta(WBTC.toBase58());
-          if (base * quote < 0n)
-            points.push([tx.blockTime, Math.abs(price(base, quote))]);
         }
       }
     } catch (error) {
       if (!points.length) throw error;
     }
-    return points;
+    return { points, unit };
   });
 }

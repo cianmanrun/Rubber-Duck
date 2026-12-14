@@ -1,25 +1,28 @@
-import { liveHistory, previewHistory, windows } from "./price-history.js";
+import { liveHistory, previewHistory, intervals, refreshMs } from "./price-history.js";
 import previews from "./market-preview.json";
 import { esc } from "./ui.js";
 
 const fmt = (n, unit) =>
   (unit === "USD" ? "$" : "") +
   n.toLocaleString("en", { maximumSignificantDigits: 4 }) +
-  (unit === "WBTC" ? " WBTC" : "");
-const clock = (t) =>
+  (unit === "USD" ? "" : " " + unit);
+const clock = (t, seconds = false) =>
   new Date(t * 1000).toLocaleTimeString("en-GB", {
     timeZone: "UTC",
     hour: "2-digit",
     minute: "2-digit",
+    ...(seconds ? { second: "2-digit" } : {}),
   });
 
 class PriceChart extends HTMLElement {
   connectedCallback() {
-    this.range = "24H";
+    this.range = "1m";
+    this.request ??= 0;
+    this.series = null;
     this.index = null;
     this.innerHTML =
-      '<div class="chart-head"><div><h2>Price chart</h2><b class="chart-price">—</b> <span class="chart-change"></span></div><div class="chart-ranges" role="group" aria-label="Chart time range">' +
-      Object.keys(windows)
+      '<div class="chart-head"><div><h2>Price chart</h2><b class="chart-price">—</b> <span class="chart-change"></span></div><div class="chart-ranges" role="group" aria-label="Price interval">' +
+      Object.keys(intervals)
         .map(
           (k) =>
             '<button type="button" data-range="' +
@@ -41,13 +44,14 @@ class PriceChart extends HTMLElement {
       "click",
       (e) => {
         const button = e.target.closest("[data-range]");
-        if (!button) return;
+        if (!button || button.dataset.range === this.range) return;
         this.range = button.dataset.range;
         this.index = null;
         this.querySelectorAll("[data-range]").forEach((b) =>
           b.setAttribute("aria-pressed", String(b === button)),
         );
-        this.draw();
+        this.series = null;
+        this.refresh();
       },
       opts,
     );
@@ -95,34 +99,38 @@ class PriceChart extends HTMLElement {
     );
     this.observer = new ResizeObserver(() => this.draw());
     this.observer.observe(this.plot);
-    const demo = previews.find((r) => r.slug === this.dataset.preview);
-    if (demo) {
-      this.series = previewHistory(demo);
-      this.draw();
-    } else {
-      this.refresh();
-      this.timer = setInterval(() => {
-        if (!document.hidden) this.refresh();
-      }, 60000);
-    }
+    this.demo = previews.find((r) => r.slug === this.dataset.preview);
+    this.refresh();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !this.demo) this.refresh();
+    }, opts);
   }
   disconnectedCallback() {
     this.listeners.abort();
     this.observer.disconnect();
-    clearInterval(this.timer);
+    clearTimeout(this.timer);
+    this.request++;
   }
   async refresh() {
-    if (this.loading || !this.dataset.mint) return;
-    this.loading = true;
+    const request = ++this.request;
+    clearTimeout(this.timer);
+    if (this.demo) {
+      this.series = previewHistory(this.demo, this.range);
+      this.draw();
+      return;
+    }
+    if (!this.dataset.mint || document.hidden) return;
+    if (!this.series) this.draw();
     try {
-      const series = await liveHistory(this.dataset.mint);
-      if (this.isConnected) {
+      const series = await liveHistory(this.dataset.mint, this.range);
+      if (this.isConnected && this.request === request) {
         this.series = series;
         this.index = null;
         this.draw();
       }
     } finally {
-      this.loading = false;
+      if (this.isConnected && this.request === request)
+        this.timer = setTimeout(() => this.refresh(), refreshMs(this.range));
     }
   }
   select(index) {
@@ -139,7 +147,7 @@ class PriceChart extends HTMLElement {
         timeZone: "UTC",
       }) +
       " · " +
-      clock(point[0]) +
+      clock(point[0], intervals[this.range] < 60) +
       " UTC";
     const focus = this.plot.querySelector(".chart-focus");
     const { x, y } = this.layout;
@@ -150,9 +158,9 @@ class PriceChart extends HTMLElement {
   draw() {
     if (!this.plot) return;
     const s = this.series;
-    const end = s?.end ?? 0,
-      start = end - windows[this.range];
-    const points = s?.points.filter(([t]) => t >= start && t <= end) ?? [];
+    const points = s?.points ?? [];
+    const end = points.at(-1)?.[0] ?? 0;
+    const start = points.length > 1 ? points[0][0] : end - intervals[this.range];
     this.visible = points;
     this.source.textContent = s?.source ?? "Checking market prices…";
     this.time.textContent = "";
@@ -223,7 +231,9 @@ class PriceChart extends HTMLElement {
           '" text-anchor="' +
           (f === 0 ? "start" : f === 1 ? "end" : "middle") +
           '">' +
-          clock(start + f * (end - start)) +
+          (end - start >= 86400
+            ? new Date((start + f * (end - start)) * 1000).toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"UTC" })
+            : clock(start + f * (end - start), intervals[this.range] < 60)) +
           "</text>",
       )
       .join("");
