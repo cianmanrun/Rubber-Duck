@@ -1,5 +1,7 @@
 import { groups, groupOptions, personOptions, roleText } from "./directory.js";
 import { avatar, esc, heading, rows, out, safeHTTP } from "./ui.js";
+import { CREATOR_FEE_BPS, creatorFeePercent } from "./amounts.js";
+const creatorRate = creatorFeePercent(CREATOR_FEE_BPS);
 const $ = (s) => document.querySelector(s),
   key = "satpack.create.v1",
   pendingKey = "satpack.receipt.v1";
@@ -142,6 +144,7 @@ export function page(people) {
       ["Network", "Solana mainnet"],
       ["Issuance", "pump.fun"],
       ["Quote asset", "Wormhole WBTC"],
+      ["Creator fee per trade", creatorRate + " in WBTC"],
       ["Creator reward destination", "100% to the selected vault"],
     ]) +
     field(
@@ -296,7 +299,8 @@ export function mount({ people, getWallet, connect, toast }) {
       ["Recipient", esc(p?.name || "Choose recipient")],
       ["Quote asset", "WBTC"],
       ["First buy", esc(d.buySol || "0") + " SOL"],
-      ["Creator allocation", "100%"],
+      ["Creator fee per trade", creatorRate],
+      ["Contributor share of fee", "100%"],
     ]);
     $("#recipientInfo").innerHTML = p
       ? '<div class="ident" style="margin-top:12px">' +
@@ -395,7 +399,7 @@ export function mount({ people, getWallet, connect, toast }) {
       box.innerHTML =
         '<div class="notice"><b>Review permanent allocation</b><p>GitHub @' +
         esc(p.login) +
-        ' receives all creator rewards. This split locks at launch.</p><p class="code">' +
+        ' receives the full ' + creatorRate + ' creator fee in WBTC on each bonding-curve and official PumpSwap trade. This split locks at launch.</p><p class="code">' +
         api.vault(p.id).toBase58() +
         '</p></div><p class="note">' +
         (d.mode === "upload"
@@ -435,7 +439,7 @@ export function mount({ people, getWallet, connect, toast }) {
             esc(d.name) +
             " / WBTC · " +
             esc(p.name) +
-            " · 100% creator share</p><p>First buy cap: " +
+            " · " + creatorRate + " creator fee in WBTC, 100% to this contributor</p><p>First buy cap: " +
             esc(d.buySol || "0") +
             " SOL.</p>" +
             (ctx.conversion

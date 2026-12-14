@@ -32,6 +32,7 @@ import {
   getBuyV3TokenAmountFromQuoteAmount,
 } from "@pump-fun/pump-sdk";
 import BN from "bn.js";
+import { CREATOR_FEE_BPS, creatorFeePercent } from "./amounts.js";
 export const WBTC = new PublicKey(
   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
 );
@@ -122,9 +123,22 @@ export async function launchInstructions(
   conversion = null,
 ) {
   const sdk = new OnlinePumpSdk(c);
-  const q = await sdk.resolveQuoteMint(WBTC);
+  const [q, global] = await Promise.all([
+    sdk.resolveQuoteMint(WBTC),
+    sdk.fetchGlobal(),
+  ]);
   if (!q.quoteTokenProgram.equals(TOKEN_PROGRAM_ID) || q.decimals !== 8)
     throw Error("WBTC mint configuration changed. Launch stopped.");
+  if (
+    q.source !== "quoteControl" ||
+    !global.creatorFeeConfigurable ||
+    global.maxConfigurableCreatorFeeBps.ltn(CREATOR_FEE_BPS)
+  )
+    throw Error(
+      "Pump does not currently support the required " +
+        creatorFeePercent(CREATOR_FEE_BPS) + " creator fee for a WBTC launch.",
+    );
+  const creatorFeeBps = new BN(CREATOR_FEE_BPS);
   const receiver = vault(person.id);
   const opts = {
     mint,
@@ -134,6 +148,7 @@ export async function launchInstructions(
     creator: payer,
     user: payer,
     mayhemMode: false,
+    creatorFeeBps,
     quoteMint: WBTC,
     quoteTokenProgram: TOKEN_PROGRAM_ID,
   };
@@ -173,12 +188,11 @@ export async function launchInstructions(
   const budget = new BN(conversion?.minimum || 0);
   if (!budget.isZero()) {
     ix.push(...conversion.instructions);
-    const [global, quoteControl, feeConfig] = await Promise.all([
-      sdk.fetchGlobal(),
+    const [quoteControl, feeConfig] = await Promise.all([
       sdk.fetchQuoteControl(),
       sdk.fetchFeeConfig(),
     ]);
-    const curve = newBondingCurve(global, WBTC, quoteControl);
+    const curve = newBondingCurve(global, WBTC, quoteControl, creatorFeeBps);
     curve.creator = feeSharingConfigPda(mint);
     const amount = getBuyV3TokenAmountFromQuoteAmount({
       global,
@@ -526,6 +540,7 @@ export async function loadRecord(signature, people) {
       signature,
       at: tx.blockTime,
       complete: curve.complete,
+      creatorFeeBps: curve.creatorFeeBps.toNumber(),
       creator: tx.transaction.message.accountKeys[0].pubkey.toBase58(),
     };
   });

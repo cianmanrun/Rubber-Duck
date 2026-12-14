@@ -1,4 +1,5 @@
 import { heading, icon, out, section } from "./ui.js";
+import { CREATOR_FEE_BPS, creatorFeePercent } from "./amounts.js";
 
 export const steps =
   '<div class="steps">' +
@@ -60,7 +61,7 @@ export function guide() {
     ) +
     faq(
       "Which fees go to the contributor?",
-      "The selected GitHub vault receives 100% of the creator portion. Pump protocol fees and any liquidity-provider fees have separate destinations. The creator-fee rate is set by the protocol. The split is fixed during the launch transaction.",
+      "New BitPack coins charge a " + creatorFeePercent(CREATOR_FEE_BPS) + " creator fee on buys and sells, both on the bonding curve and in the official PumpSwap pool after graduation. The selected contributor’s GitHub vault receives the entire creator fee in WBTC. Pump protocol and liquidity-provider fees are additional.",
     ) +
     faq(
       "What is the optional first buy?",

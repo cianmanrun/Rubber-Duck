@@ -1,4 +1,5 @@
 import people from "../public/people.json";
+import { creatorFeePercent } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
 import { mountWalletPicker } from "./wallet-picker.js";
@@ -544,6 +545,12 @@ function coinPage(a) {
     rows([
       ["Quote", "WBTC"],
       ["Market", a.complete ? "Curve completed" : "Bonding curve"],
+      ...(!demo && a.creatorFeeBps != null
+        ? [[
+            "Creator fee per trade",
+            a.creatorFeeBps ? creatorFeePercent(a.creatorFeeBps) : "Pump default rate",
+          ]]
+        : []),
       ["Creator rewards", "100% to " + esc(p.name)],
       [demo ? "Example launch date" : "Created", shortDate(a.at * 1000)],
     ]) +
