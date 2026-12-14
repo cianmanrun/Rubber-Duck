@@ -107,7 +107,7 @@ export async function balances(people) {
   return read(async (c) => {
     const accounts = await c.getMultipleAccountsInfo(
       people.map((p) => quoteAccount(p.id)),
-      "confirmed",
+      "finalized",
     );
     return Object.fromEntries(
       people.map((p, i) => {
@@ -119,7 +119,7 @@ export async function balances(people) {
         return [p.id, decoded.amount.toString()];
       }),
     );
-  });
+  }, true);
 }
 export { formatWBTC } from "./amounts.js";
 const mk = (payer, ixs, block, tables = []) =>

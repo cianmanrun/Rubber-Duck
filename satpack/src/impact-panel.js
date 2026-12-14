@@ -36,15 +36,16 @@ function rewardTotal(eligible) {
   return { text: value === null ? null : (partial ? "≥ " : "") + value, partial, known };
 }
 
-export function recipientEarnedText(id, eligible = eligibleProjects()) {
-  const { text } = rewardTotal(eligible?.filter(r => String(r.id) === String(id)));
-  return text === null ? (unavailable ? "History unavailable" : "Checking…") : text + " WBTC";
+export function projectEarnedText(mint) {
+  const amount = fees.get(mint);
+  if (amount === undefined) return unavailable ? "History unavailable" : "Checking…";
+  return (amount === 0n ? "0" : formatWBTC(amount)) + " WBTC";
 }
 
 function paint() {
   const eligible = eligibleProjects();
-  for (const node of document.querySelectorAll("[data-recipient-earned]")) {
-    const value = recipientEarnedText(node.dataset.recipientEarned, eligible);
+  for (const node of document.querySelectorAll("[data-project-earned]")) {
+    const value = projectEarnedText(node.dataset.projectEarned);
     if (node.textContent !== value) node.textContent = value;
   }
   const count = document.querySelector('[data-impact="launches"]');
@@ -70,7 +71,7 @@ export function impactBoardFailed() {
 export async function refreshImpact(people, page = firstPage) {
   firstPage = page;
   paint();
-  if (!page || running || !document.querySelector('[data-impact="launches"], [data-recipient-earned]')) return;
+  if (!page || running || !document.querySelector('[data-impact="launches"], [data-person-board]')) return;
   running = true;
   const selectedMint = officialMint;
   try {

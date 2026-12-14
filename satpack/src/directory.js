@@ -1,4 +1,4 @@
-import { avatar, btn, esc, out, personLink, personSocials, rows, short, socialLink, vaultLink } from "./ui.js";
+import { avatar, btn, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -179,23 +179,16 @@ export function claimMark(history, detailed = false) {
   return '<span class="claim-detail">' + (sig ? out("https://solscan.io/tx/" + sig, label) : label) + mark + '</span>';
 }
 
-export function vaultDirectoryRow(person, href, earned, balance, addresses, history) {
+export function vaultDirectoryRow(person, href, balance, address, history, readAt) {
   return (
-    '<a class="vaultrow" href="' +
-    esc(href) +
-    '"><div class="vault-owner">' +
+    '<article class="vaultrow"><div class="vault-owner">' +
     avatar(person) +
-    "<span><b>" +
-    esc(person.name) +
-    "</b><small>@" +
-    esc(person.login) +
-    '</small><small class="vault-address-line" title="' + esc(addresses.wbtc) + '">WBTC vault · <code>' +
-    esc(short(addresses.wbtc)) + '</code></small><small class="vault-address-line" title="' +
-    esc(addresses.owner) + '">Solana rewards account · <code>' + esc(short(addresses.owner)) + '</code></small></span></div>' +
-    '<span class="vault-figure"><small>Earned on BitPack</small><b data-recipient-earned="' +
-    esc(person.id) + '">' + esc(earned) + '</b></span>' +
-    '<span class="vault-figure"><small>Vault balance</small><b>' +
-    esc(balance) +
-    '</b></span>' + claimMark(history) + '</a>'
+    '<span><a class="vault-person" href="' + esc(href) + '"><b>' + esc(person.name) +
+    '</b><small>@' + esc(person.login) + '</small></a></span></div>' +
+    '<span class="vault-destination"><small>WBTC vault address</small><a href="https://solscan.io/account/' +
+    esc(address) + '" target="_blank" rel="noopener noreferrer"><code>' + esc(address) + '</code></a></span>' +
+    '<span class="vault-figure"><small>Vault balance</small><b' +
+    (readAt ? ' title="Balance checked ' + esc(new Date(readAt).toISOString()) + '"' : '') + '>' +
+    esc(balance) + '</b></span>' + claimMark(history) + '</article>'
   );
 }

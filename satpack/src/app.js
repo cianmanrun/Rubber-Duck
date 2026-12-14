@@ -3,7 +3,7 @@ import snapshot from "./launch-snapshot.json";
 import { creatorFeePercent, formatWBTC } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
-import { collectLaunches, refreshImpact, impactBoardFailed, recipientEarnedText } from "./impact-panel.js";
+import { collectLaunches, refreshImpact, impactBoardFailed, projectEarnedText } from "./impact-panel.js";
 import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
@@ -20,7 +20,7 @@ import {
   hydrateLaunchCards,
   tokenMetadata,
 } from "./market.js";
-import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
+import { mountProjectBar, officialMint, officialMarket, mintPublished, projectConfigReady } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
 import { groups, contributorCards, personCard, profileHeader, roleText, workPanel, identityPanel, vaultDirectoryRow, claimMark } from "./directory.js";
@@ -176,7 +176,7 @@ function directory(v) {
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
-        ? "Earned on BitPack totals creator fees from paired launches. Vault balance shows WBTC held now. A green check means this vault has a confirmed WBTC claim."
+        ? "Open a vault address to check its WBTC balance on Solscan. A green check marks a confirmed WBTC claim."
         : "Choose a contributor with a listed GitHub account to pair a launch with their reward vault. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
@@ -223,7 +223,7 @@ function renderDirectory(v) {
     ? v
       ? a
           .map((p) =>
-            vaultDirectoryRow(p, vaultLink(p, directoryGroup), recipientEarnedText(p.id), balanceText(p), directoryAddresses.get(p.id), claimHistory[p.id]),
+            vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(p), directoryAddresses.get(p.id), claimHistory[p.id], balances && Object.hasOwn(balances, p.id) ? balanceReadAt : null),
           )
           .join("")
       : contributorCards(a, directoryGroup)
@@ -231,8 +231,7 @@ function renderDirectory(v) {
 }
 function balanceText(p) {
   return balances && Object.hasOwn(balances, p.id)
-    ? formatWBTC(balances[p.id]) + " WBTC" +
-      (balError || Date.now() - Date.parse(balanceReadAt) > 90000 ? " (last read)" : "")
+    ? formatWBTC(balances[p.id]) + " WBTC"
     : balError
       ? "Balance unavailable"
       : "Reading balance…";
@@ -325,6 +324,26 @@ function showBoard(refreshSort = true) {
   }
   hydrateLaunchCards();
 }
+function contributionRows(projects, requestedPage = 1) {
+  const official = projectConfigReady ? officialMint : snapshot.officialMint;
+  const community = projects.filter(project => project.mint !== official)
+    .sort((a, b) => b.slot - a.slot || a.mint.localeCompare(b.mint));
+  if (!community.length) return personEmpty();
+  const pages = Math.ceil(community.length / 10);
+  const page = Math.max(1, Math.min(requestedPage, pages));
+  const start = (page - 1) * 10;
+  const navButton = (label, target) => '<button type="button" class="btn lineb" data-contribution-page="' +
+    target + '"' + (target < 1 || target > pages ? " disabled" : "") + '>' + label + '</button>';
+  const nav = pages > 1 ? '<nav class="board-pagination" aria-label="Confirmed launch pages">' +
+    navButton("Previous", page - 1) + '<span tabindex="-1" aria-live="polite">Page ' + page + ' of ' + pages +
+    '</span>' + navButton("Next", page + 1) + '</nav>' : '';
+  return '<ul class="contribution-rows" data-page="' + page + '">' + community.slice(start, start + 10).map(project =>
+    '<li><a href="#/coin/' + esc(project.signature) + '"><span class="token-mark" data-art-uri="' +
+    esc(project.uri) + '">' + esc(project.symbol.slice(0, 2)) + '</span><span class="contribution-name"><b>' +
+    esc(project.name) + '</b><small>$' + esc(project.symbol) + '</small></span><strong data-project-earned="' +
+    esc(project.mint) + '">' + esc(projectEarnedText(project.mint)) + '</strong></a></li>'
+  ).join("") + '</ul>' + nav;
+}
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
   const profileHero = profileHeader(p, isVault, group);
@@ -344,14 +363,13 @@ async function profile(p, isVault) {
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
-      ["Settlement", "Solana mainnet"],
-      ["Earned on BitPack", '<span data-recipient-earned="' + esc(p.id) + '">' + esc(recipientEarnedText(p.id)) + '</span>'],
       ["Vault balance", fresh],
+      ["Settlement", "Solana mainnet"],
       ["Identity", "GitHub #" + p.id],
       ["Creator allocation", "100% per paired coin"],
       ["WBTC claim history", '<span data-claim-status="' + esc(p.id) + '">' + claimMark(claimHistory[p.id], true) + '</span>'],
     ]) +
-    '<p class="note">Earned on BitPack counts creator fees recorded in finalized trades on paired community launches, including fees already claimed. The vault balance changes when fees are distributed or claimed. It can also include transfers from other Pump projects.</p></div>';
+    '<p class="note">This balance updates when WBTC enters or leaves the vault. It can include rewards from other Pump projects.</p></div>';
   const pubkeys =
     '<div class="panel"><h2>Onchain addresses</h2>' +
     [
@@ -379,14 +397,11 @@ async function profile(p, isVault) {
   return (
     profileHero +
     '<div class="workspace"><div>' +
-    (isVault ? pubkeys : work) +
-    '<div class="panel"><h2>Confirmed launches</h2><div data-person-board="' +
-    p.id +
-    '">' +
-    (projects.length ? launchCards(projects) : personEmpty()) +
-    "</div></div></div><div>" +
-    vaultPanel +
-    (isVault ? claim : identityPanel(p) + pubkeys) +
+    (isVault ? vaultPanel : work) +
+    '<section class="panel"><h2>Confirmed launches</h2><p class="note">Lifetime WBTC creator fees earned by each paired project, including fees awaiting distribution.</p><div data-person-board="' +
+    esc(p.id) + '">' + contributionRows(projects) + '</div></section>' +
+    '</div><div>' +
+    (isVault ? claim + pubkeys : vaultPanel + identityPanel(p) + pubkeys) +
     "</div></div>"
   );
 }
@@ -616,9 +631,7 @@ async function render() {
       case "vaults":
         if (route === "vaults" && !directoryAddresses.size) {
           const api = await protocol();
-          for (const person of rewardRecipients) directoryAddresses.set(person.id, {
-            wbtc: api.quoteAccount(person.id).toBase58(), owner: api.vault(person.id).toBase58(),
-          });
+          for (const person of rewardRecipients) directoryAddresses.set(person.id, api.quoteAccount(person.id).toBase58());
         }
         html = directory(route === "vaults");
         break;
@@ -706,7 +719,7 @@ async function render() {
     $("#sort").onchange = fn;
     fn();
   }
-  if (document.querySelector('[data-impact="launches"], [data-recipient-earned]')) refreshImpact(people);
+  if (document.querySelector('[data-impact="launches"], [data-person-board]')) refreshImpact(people);
   refreshClaims();
 }
 function patch() {
@@ -726,7 +739,7 @@ function patch() {
   const related = $("[data-person-board]");
   if (related) {
     const arr = records.filter((r) => r.id === related.dataset.personBoard);
-    related.innerHTML = arr.length ? launchCards(arr) : personEmpty();
+    related.innerHTML = contributionRows(arr, Number(related.querySelector("[data-page]")?.dataset.page ?? 1));
   }
   hydrateLaunchCards();
 }
@@ -763,6 +776,13 @@ document.addEventListener("click", async (e) => {
   try {
     const el = e.target.closest("a,button");
     if (!el) return;
+    if (el.matches("[data-contribution-page]:enabled")) {
+      const related = el.closest("[data-person-board]");
+      related.innerHTML = contributionRows(records.filter(r => r.id === related.dataset.personBoard), Number(el.dataset.contributionPage));
+      hydrateLaunchCards();
+      related.querySelector('[aria-live="polite"]')?.focus({ preventScroll: true });
+      return;
+    }
     if (el.hasAttribute("data-copy-mint")) {
       const mint = el.dataset.copyMint;
       try {
@@ -834,6 +854,7 @@ window.addEventListener("bitpack-mint-changed", () => {
   if (route === "home") updateHomeMarket();
   refreshImpact(people);
   if (route === "official" || route === "coin") render();
+  if (route === "vault" || route === "contributor") patch();
   if (route === "launches" && $("#results")) showBoard();
 });
 const changedMints = new Set();
@@ -856,7 +877,7 @@ function syncMarketWatches() {
   const mints = new Map();
   if (!document.hidden && ["home", "launches", "coin", "vaults", "vault", "contributor"].includes(route)) {
     const visible = new Set(Array.from(document.querySelectorAll("[data-quote-mint]"), el => el.dataset.quoteMint));
-    const recipients = new Set(Array.from(document.querySelectorAll("[data-recipient-earned]"), el => el.dataset.recipientEarned));
+    const recipients = new Set(Array.from(document.querySelectorAll("[data-person-board]"), el => el.dataset.personBoard));
     for (const r of records) {
       if (visible.has(r.mint) || recipients.has(String(r.id)) || (route === "coin" && r.mint === detail?.mint))
         mints.set(r.mint, Boolean(r.complete));

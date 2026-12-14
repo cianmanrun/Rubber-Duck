@@ -1773,7 +1773,8 @@ button:disabled {
 }
 .vaultrow {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) 18px;
+  position: relative;
+  grid-template-columns: minmax(130px, 1fr) minmax(120px, 1.65fr) minmax(115px, .8fr) 18px;
   align-items: center;
 }
 .vault-owner {
@@ -1787,6 +1788,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 .vault-owner small,
+.vault-destination small,
 .vault-figure small {
   display: block;
   font-size: 11px;
@@ -1804,12 +1806,19 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 @container page-content (max-width: 540px) {
-  .vaultrow { grid-template-columns: repeat(2, minmax(0, 1fr)) 18px; gap: 8px 12px; }
-  .vault-owner { grid-column: 1 / -1; }
-  .vault-figure { text-align: left; }
+  .vaultrow { grid-template-columns: minmax(0, 1fr) auto 18px; gap: 7px 10px; }
+  .vault-owner { grid-column: 1; }
+  .vault-destination { grid-row: 2; grid-column: 1 / -1; }
+  .vault-figure, .vaultrow > .claim-mark { grid-row: 1; }
+  .vault-figure { grid-column: 2; }
+  .vaultrow > .claim-mark { grid-column: 3; }
 }
-.vault-owner .vault-address-line { margin-top: 3px; line-height: 1.45; }
-.vault-address-line code { font-family: var(--mono); color: var(--ink); }
+.vault-person::after { content: ""; position: absolute; inset: 0; }
+.vault-destination { min-width: 0; }
+.vault-destination a { position: relative; overflow-wrap: anywhere; }
+.vault-destination code { font: 12px/1.5 var(--mono); color: var(--ink); }
+.vault-destination a:hover, .vault-person:hover b { text-decoration: underline; }
+.vaultrow > .claim-mark, .vaultrow .vault-figure { position: relative; }
 .claim-mark {
   display: inline-grid; place-items: center; width: 16px; height: 16px;
   border: 1px solid var(--line); border-radius: 50%; color: var(--mute);
@@ -1817,6 +1826,15 @@ button:disabled {
 .claim-mark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .claim-mark.claimed { color: #fff; background: #187744; border-color: #187744; }
 .claim-detail { display: inline-flex; align-items: center; gap: 7px; }
+.contribution-rows { list-style: none; padding: 0; margin: 12px 0 0; }
+.contribution-rows li + li { border-top: 1px solid var(--line); }
+.contribution-rows a { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; }
+.contribution-rows .token-mark { width: 32px; height: 32px; }
+.contribution-rows .token-mark img { width: 100%; height: 100%; object-fit: cover; }
+.contribution-name { min-width: 0; overflow-wrap: anywhere; }
+.contribution-name small { display: block; color: var(--mute); font: 11px/1.4 var(--mono); }
+.contribution-rows strong { font: 600 12px/1.4 var(--mono); text-align: right; }
+.contribution-rows a:hover b { text-decoration: underline; }
 .official-card {
   border-color: var(--warm-line, #e4ad69);
   background: var(--warm-panel, #fffaf2);
