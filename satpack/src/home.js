@@ -1,6 +1,6 @@
 import { avatar, btn, esc, more, out, personLink, section } from "./ui.js";
 import { contributorCards } from "./directory.js";
-import { steps } from "./guide.js";
+import { faq, steps } from "./guide.js";
 
 const metric = (val, cap, key) =>
   '<div class="metric"><b' + (key ? ' data-impact="' + key + '"' : '') + '>' +
@@ -49,11 +49,30 @@ export function home(people, market = "") {
     ) +
     section("How it works", "", steps, more("#/docs", "Read the guide")) +
     section(
-      "Why Bitcoin research?",
-      "BitPack directs creator rewards to Bitcoin Core contributors and Bitcoin quantum researchers. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
-      '<div class="links">' +
-        out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals") +
-        "</div>",
+      "FAQ",
+      "",
+      faq(
+        "Why support Bitcoin contributors?",
+        "Bitcoin Core contributors maintain the software, and researchers are exploring how Bitcoin signatures can stay secure as quantum computing advances. BitPack lets each coin support one of these people. Contributors decide how to use their rewards. " +
+          out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals"),
+        true,
+      ) +
+      faq(
+        "Can I launch with SOL if my coin trades against WBTC?",
+        "Yes. Connect a Solana wallet, add your coin details and choose a contributor. Your coin launches through pump.fun with a WBTC pair. If you make a first buy, enter the amount in SOL.",
+      ) +
+      faq(
+        "Who gets the creator rewards?",
+        "The contributor you choose receives 100% of your coin’s creator rewards in WBTC. If several coins choose the same person, their rewards go to the same vault.",
+      ) +
+      faq(
+        "How does a contributor claim their WBTC?",
+        "Sign in to Pump Rewards and link the GitHub account listed on your BitPack profile. Review your claimable balance and receiving wallet, then confirm the claim.",
+      ) +
+      faq(
+        "Can I change the contributor after launch?",
+        "The reward recipient is permanent once the launch is confirmed. Check the contributor’s name and GitHub handle before you sign the launch transaction.",
+      ),
     )
   );
 }

@@ -33,9 +33,9 @@ export const steps =
     .join("") +
   "</div>";
 
-const faq = (q, a, open = false) =>
-  "<details " +
-  (open ? "open" : "") +
+export const faq = (q, a, open = false) =>
+  '<details class="faq-item"' +
+  (open ? " open" : "") +
   "><summary>" +
   q +
   "</summary><p>" +

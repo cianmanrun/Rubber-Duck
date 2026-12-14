@@ -851,10 +851,10 @@ dialog h2 {
 .docs .panel h2 {
   margin-bottom: 16px;
 }
-.docs details {
+.faq-item {
   border-top: 1px solid var(--line);
 }
-.docs summary {
+.faq-item > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -866,10 +866,10 @@ dialog h2 {
   font-weight: 650;
   cursor: pointer;
 }
-.docs summary::-webkit-details-marker {
+.faq-item > summary::-webkit-details-marker {
   display: none;
 }
-.docs summary::after {
+.faq-item > summary::after {
   content: "+";
   flex: none;
   width: 22px;
@@ -878,18 +878,23 @@ dialog h2 {
   border-radius: 5px;
   color: var(--ink-2);
 }
-.docs summary:hover, .docs summary:focus-visible {
+.faq-item > summary:hover, .faq-item > summary:focus-visible {
   color: var(--orange);
 }
-.docs details[open] summary::after {
+.faq-item[open] > summary::after {
   content: "−";
 }
-.docs details p {
+.faq-item > p {
   max-width: 64ch;
   margin: 0 0 15px;
   font-size: 14px;
   line-height: 1.65;
   color: var(--secondary, #56534d);
+}
+.faq-item > p > .textlink {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
 }
 .guide-sources {
   display: grid;
