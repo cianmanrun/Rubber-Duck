@@ -112,9 +112,13 @@ export function byMarketCap(a, b, ascending = false) {
   if (x !== null && y !== null && x !== y) return ascending ? x - y : y - x;
   return b.at - a.at || a.name.localeCompare(b.name);
 }
-const officialFooter = '<div class="official-status"><span class="official-badge">Official token</span></div>';
-export function officialCard({ mint, record, person } = {}) {
-  if (mint && record) return launchCard(record, person, true);
+function officialFooter(testMint) {
+  return '<div class="official-status"><span class="official-badge">Official token</span>' +
+    (testMint ? " · Test CA" : "") + '</div>';
+}
+export function officialCard({ mint, record, person, testMint = false } = {}) {
+  const footer = officialFooter(Boolean(mint) && testMint);
+  if (mint && record) return launchCard(record, person, footer);
   const quote = mint ? quotes.get(mint)?.pair : null;
   return (
     '<a class="market-card official-card" href="#/official">' +
@@ -126,7 +130,7 @@ export function officialCard({ mint, record, person } = {}) {
     '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
     quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24, "TBA") + "</dl>" +
     '<div class="market-condition"><span class="chip">SOL</span><small>Trading pair</small></div>' +
-    officialFooter +
+    footer +
     "</a>"
   );
 }
@@ -141,14 +145,14 @@ function quoteStats(cap, price, volume, placeholder = "—") {
     "</dd></div>"
   );
 }
-export function launchCard(r, person, official = false) {
+export function launchCard(r, person, officialFooterHtml = "") {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
-  const artwork = official ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
+  const artwork = officialFooterHtml ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
   const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
-    (official ? " official-card" : "") +
+    (officialFooterHtml ? " official-card" : "") +
     '" href="#/' +
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
@@ -169,7 +173,7 @@ export function launchCard(r, person, official = false) {
       marketCapFor(r),
       demo ? r.priceUsd : pair?.priceUsd,
       demo ? r.volume24h : pair?.volume?.h24,
-      official ? "TBA" : "—",
+      officialFooterHtml ? "TBA" : "—",
     ) +
     "</dl>" +
     '<div class="market-condition"><span class="chip">WBTC</span><small>' +
@@ -180,7 +184,7 @@ export function launchCard(r, person, official = false) {
     '" width="20" height="20" alt="" loading="lazy">' +
     "<span>" +
     esc(person.name) +
-    "</span></div>" + (official ? officialFooter : "") + "</a>"
+    "</span></div>" + officialFooterHtml + "</a>"
   );
 }
 

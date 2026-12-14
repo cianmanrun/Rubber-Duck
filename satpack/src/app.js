@@ -106,12 +106,11 @@ function launchCards(data, pin = "") {
 const previewNote =
   '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
 function pinnedCard() {
-  const mint = mintPublished ? officialMint : null;
-  const record = mint
-    ? records.find((r) => r.mint === mint)
+  const record = officialMint
+    ? records.find((r) => r.mint === officialMint)
     : null;
   return officialCard({
-    mint, record,
+    mint: officialMint, record, testMint: Boolean(officialMint) && !mintPublished,
     person: record && people.find((p) => p.id === record.id),
   });
 }

@@ -27,7 +27,7 @@ vercel env run -e development -- node satpack/ops/publish-project.mjs <SOLANA_MI
 
 Use `TBA` to clear the address, or `--x @handle` to update the X link separately. A published revision takes effect on open pages without a Pages deployment. The publisher includes a matching Dexscreener snapshot when available. New markets can show their price and volume once indexed. Use `--verification` before the address for isolated integration checks. Production clients subscribe to the `official` row. Database permissions and Realtime publication are defined in `satpack/ops/live-project.sql`.
 
-Before the official launch, publish `--test <SOLANA_MINT>` to connect the header and detail page while keeping each official card statistic at TBA. Publishing the formal mint without the test flag enables the official card's market data, even when promoting the same address.
+The pinned cards on the home and launches pages show market data for the address in the header. Use `--test <SOLANA_MINT>` to label that data as a test. Publishing the formal mint without the test flag removes the test label, including when promoting the same address. Clearing the address resets each card statistic to TBA.
 
 ## Token charts
 
