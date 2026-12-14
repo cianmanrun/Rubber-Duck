@@ -35,12 +35,11 @@ let page = (await readFile("public/index.html", "utf8")).replace(
   "<!-- generated guide -->",
   () => guide(),
 );
-for (const asset of ["style.css", "shell.css", "js/app.js"]) {
-  const bytes = await readFile("dist/" + asset);
-  const version = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
-  page = page.replace(
-    '"./' + asset + '"',
-    '"./' + asset + "?v=" + version + '"',
-  );
-}
+const styles = await Promise.all(
+  ["dist/shell.css", "dist/style.css"].map((file) => readFile(file, "utf8")),
+);
+page = page.replace("<!-- generated styles -->", () => "<style>\n" + styles.join("\n") + "\n</style>");
+const app = await readFile("dist/js/app.js");
+const revision = createHash("sha256").update(app).digest("hex").slice(0, 12);
+page = page.replace('"./js/app.js"', '"./js/app.js?v=' + revision + '"');
 await writeFile("dist/index.html", page);
