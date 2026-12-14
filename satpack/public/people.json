@@ -762,7 +762,13 @@
   },
   {
     "name": "Christian Papathanasiou",
-    "work": [],
+    "work": [
+      {
+        "label": "qBTC team",
+        "title": "Chief scientist and public accounts",
+        "url": "https://github.com/jross787/qbtcwebsite/blob/efae896c2919a3ed612c31221f7cdb6d70715854/client/src/data/team.ts"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -772,6 +778,17 @@
       "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
       "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
       "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    },
+    "x": "0xfffffffa",
+    "xSource": "https://github.com/jross787/qbtcwebsite/blob/efae896c2919a3ed612c31221f7cdb6d70715854/client/src/data/team.ts",
+    "login": "0xfffffffa",
+    "identitySource": "https://github.com/q-BTC/qBTC-core/commit/bf9f7c39c3159dd5b5db21fea13224164bd8893c",
+    "id": "5354349",
+    "image": "portraits/0xfffffffa.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/0xfffffffa",
+      "asset": "https://pbs.twimg.com/profile_images/3003057787/e75b3f356d19b048b4b2693c1aa750b2_400x400.jpeg"
     }
   },
   {
@@ -954,7 +971,13 @@
   },
   {
     "name": "Ian Smith",
-    "work": [],
+    "work": [
+      {
+        "label": "Project repository",
+        "title": "QuantumEVM website repository",
+        "url": "https://github.com/quantumevm/website"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -973,6 +996,11 @@
         "label": "Further reading",
         "title": "Bitcoin Optech technical coverage",
         "url": "https://bitcoinops.org/en/newsletters/2026/11/06/#qsave-for-unmigrated-coins"
+      },
+      {
+        "label": "Conference proposal",
+        "title": "QSAVE talk submitted by James Tagg",
+        "url": "https://github.com/BTCMedia/Bitcoin2026-DEV-TAKEOVER/issues/27"
       }
     ],
     "groups": [
@@ -984,6 +1012,17 @@
       "title": "QSAVE migration proposals",
       "detail": "Published proposals for a second spending factor and recovery during a post-quantum transition.",
       "url": "https://groups.google.com/g/bitcoindev/c/5G38b3JL9fA"
+    },
+    "x": "jamestagg",
+    "xSource": "https://www.jamestagg.com/",
+    "login": "jamestagg",
+    "identitySource": "https://github.com/BTCMedia/Bitcoin2026-DEV-TAKEOVER/issues/27",
+    "id": "11570669",
+    "image": "portraits/jamestagg.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/jamestagg",
+      "asset": "https://pbs.twimg.com/profile_images/2046002533332885504/GDCCSX_D_400x400.png"
     }
   },
   {
@@ -1017,7 +1056,13 @@
   },
   {
     "name": "Joe Ross",
-    "work": [],
+    "work": [
+      {
+        "label": "Project team",
+        "title": "Joe Ross in the qBTC project’s team directory",
+        "url": "https://github.com/jross787/qbtcwebsite/blob/efae896c2919a3ed612c31221f7cdb6d70715854/client/src/data/team.ts"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -1119,6 +1164,11 @@
         "label": "Further reading",
         "title": "Bitcoin Optech technical coverage",
         "url": "https://bitcoinops.org/en/newsletters/2026/03/06/#hourglass-v2-update"
+      },
+      {
+        "label": "Bitcoin protocol proposal",
+        "title": "Hourglass V2 revisions by the proposer",
+        "url": "https://github.com/cryptoquick/bips/pull/47"
       }
     ],
     "groups": [
@@ -1130,6 +1180,15 @@
       "title": "Hourglass V2",
       "detail": "Published an update to the proposed restrictions on spending certain quantum-exposed legacy outputs.",
       "url": "https://groups.google.com/g/bitcoindev/c/0E1UyyQIUA0"
+    },
+    "login": "theblackmarble",
+    "identitySource": "https://delvingbitcoin.org/t/hourglass-v2-update/2246",
+    "id": "30601675",
+    "image": "portraits/theblackmarble.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/theblackmarble",
+      "asset": "https://avatars.githubusercontent.com/u/30601675?s=240"
     }
   },
   {
@@ -1209,7 +1268,13 @@
   },
   {
     "name": "Oleksandr Kurbatov",
-    "work": [],
+    "work": [
+      {
+        "label": "Research publication",
+        "title": "Distributed Lab paper with matching author details",
+        "url": "https://distributedlab.com/whitepaper/How_to_broadcast_a_Bitcoin_payment_transaction_via_single_SMS.pdf"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -1219,11 +1284,26 @@
       "title": "SHRINCS · A Compact Hash-Based Signature Scheme",
       "detail": "Co-authored the draft specifying a compact hash-based post-quantum signature scheme.",
       "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+    },
+    "login": "okdistlab",
+    "identitySource": "https://github.com/rarimo/docs/commit/a37a1288b51aba19e8efba332a53f5f92a1ad795",
+    "githubContext": "Research account used for work at Distributed Lab.",
+    "image": "portraits/okdistlab.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/okdistlab",
+      "asset": "https://avatars.githubusercontent.com/u/106539138?s=240"
     }
   },
   {
     "name": "Pierre-Luc Dallaire-Demers",
-    "work": [],
+    "work": [
+      {
+        "label": "Proposal discussion",
+        "title": "Discussion on the BIP 361 pull request",
+        "url": "https://github.com/bitcoin/bips/pull/1895#issuecomment-3089968329"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -1233,6 +1313,17 @@
       "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
       "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
       "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    },
+    "x": "dallairedemers",
+    "xSource": "https://github.com/pldallairedemers",
+    "login": "pldallairedemers",
+    "identitySource": "https://github.com/bitcoin/bips/pull/1895#issuecomment-3089968329",
+    "id": "13791686",
+    "image": "portraits/pldallairedemers.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/dallairedemers",
+      "asset": "https://pbs.twimg.com/profile_images/1850004050818768896/Xv5jWzsB_400x400.jpg"
     }
   },
   {
@@ -1319,6 +1410,11 @@
         "label": "Further reading",
         "title": "Bitcoin Optech technical coverage",
         "url": "https://bitcoinops.org/en/newsletters/2026/08/07/#layered-quantum-recovery-of-hashed-addresses"
+      },
+      {
+        "label": "Conference profile",
+        "title": "Shinobi at bitcoin++",
+        "url": "https://btcpp.dev/whois/brian-trollz-s-21"
       }
     ],
     "groups": [
@@ -1330,6 +1426,14 @@
       "title": "Post-quantum recovery of hashed addresses",
       "detail": "Proposed a layered recovery path for Bitcoin held at addresses that commit to a hash.",
       "url": "https://groups.google.com/g/bitcoindev/c/gtxpSxgG7E4"
+    },
+    "x": "brian_trollz",
+    "xSource": "https://btcpp.dev/whois/brian-trollz-s-21",
+    "image": "portraits/shinobi.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/brian_trollz",
+      "asset": "https://pbs.twimg.com/profile_images/2132190925682081792/n4WKWaQh_400x400.jpg"
     }
   },
   {
@@ -1360,7 +1464,13 @@
   },
   {
     "name": "Steve Vaile",
-    "work": [],
+    "work": [
+      {
+        "label": "Public profile",
+        "title": "Steve Vaile at QSECDEF and Applied Quantum",
+        "url": "https://cbomprofile.org/about/"
+      }
+    ],
     "groups": [
       "quantum"
     ],
@@ -1370,6 +1480,15 @@
       "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
       "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
       "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    },
+    "login": "QSECDEF",
+    "identitySource": "https://stevevaile.com/",
+    "githubContext": "Public account under the QSECDEF name.",
+    "image": "portraits/QSECDEF.webp",
+    "portraitSource": {
+      "label": "Portrait on personal website",
+      "url": "https://stevevaile.com/",
+      "asset": "https://stevevaile.com/images/steven-vaile-headshot.jpg"
     }
   }
 ]

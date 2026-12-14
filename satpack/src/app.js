@@ -476,7 +476,7 @@ async function profile(p, isVault) {
       '.</h1><p class="labels">' + esc(roleText(p)) + "</p>" +
       personSocials(p) + '</header><div class="workspace">' +
       workPanel(p) + '<div>' + identityPanel(p) +
-      '<article class="panel"><h2>Reward vault</h2><p>A GitHub identity has yet to be verified for this researcher. Pairing will be available once their reward destination is confirmed.</p></article></div></div>'
+      '<article class="panel"><h2>Reward vault</h2><p>The personal GitHub account for receiving rewards has yet to be confirmed. Pairing will be available once that destination is verified.</p></article></div></div>'
     );
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),
@@ -730,8 +730,9 @@ async function render() {
   const generation = ++token;
   const [route, id] = current();
   frame(route);
-  const p = people.find(
-    (p) => (p.login || p.slug).toLowerCase() === String(id).toLowerCase(),
+  const profileKey = id?.toLowerCase();
+  const p = profileKey && people.find(
+    (person) => person.login?.toLowerCase() === profileKey || person.slug === profileKey,
   );
   const label =
     {

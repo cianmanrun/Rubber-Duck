@@ -99,18 +99,17 @@ export function identityPanel(p) {
     rows([
       [
         "GitHub identity",
-        p.id ? '<span class="identity-account">' +
+        p.login ? '<span class="identity-account">' +
           socialLink(
             "github",
-            "https://api.github.com/user/" + p.id,
-            "GitHub identity record for " + p.name,
+            "https://github.com/" + p.login,
+            p.name + " on GitHub",
           ) +
-          "<span>@" +
-          esc(p.login) +
-          " · #" +
-          esc(p.id) +
-          "</span></span>" : "Unverified",
+          out("https://github.com/" + p.login, "@" + p.login) +
+          (p.id ? " · " + out("https://api.github.com/user/" + p.id, "#" + p.id) : "") +
+          "</span>" : "Personal account not confirmed",
       ],
+      ...(p.githubContext ? [["Account use", esc(p.githubContext)]] : []),
       ["Listed under", p.groups.map((k) => groups[k]).join("<br>")],
       ...(p.identitySource
         ? [["Identity source", out(p.identitySource, "Public identity record")]]
