@@ -582,21 +582,21 @@ async function render() {
   const p = profileKey && people.find(
     (person) => person.login?.toLowerCase() === profileKey || person.slug === profileKey,
   );
-  const label =
-    {
-      home: "Overview",
-      launches: "Launch board",
-      contributors: "Contributors",
-      vaults: "Reward vaults",
-      create: "Create a coin",
-      contributor: p?.name || "Contributor",
-      vault: "Contributor vault",
-      coin: "Launch details",
-      preview: "Market preview",
-      official: "Official token",
-      docs: "Guide",
-    }[route] || "Page";
-  document.title = label + " · BitPack";
+  const pageName = {
+    launches: "Launch board",
+    contributors: "Contributors",
+    vaults: "Reward vaults",
+    create: "Create a coin",
+    contributor: p?.name || "Contributor",
+    vault: p ? p.name + "’s vault" : "Contributor vault",
+    coin: "Launch details",
+    preview: "Market preview",
+    official: "Official token",
+    docs: "Guide",
+  };
+  document.title = route === "home"
+    ? "BitPack"
+    : "BitPack · " + (Object.hasOwn(pageName, route) ? pageName[route] : "Page not found");
   const content = $("#content");
   const hasInitialPage = content.dataset.initialPage === route;
   let html;
@@ -649,7 +649,7 @@ async function render() {
         html = empty(
           "Page not found.",
           "Choose a page from the navigation.",
-          btn("#/", "Overview"),
+          btn("#/", "Home"),
         );
     }
   } catch (e) {

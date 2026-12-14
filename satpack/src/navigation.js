@@ -1,7 +1,7 @@
 import { icon, logo } from "./ui.js";
 
 const list = [
-  ["home", "Overview"],
+  ["home", "Home"],
   ["launches", "Launch board"],
   ["create", "Create a coin"],
   ["contributors", "Contributors", "people"],

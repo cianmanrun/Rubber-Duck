@@ -7,13 +7,13 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#ffffff" />
-    <title>BitPack · Bitcoin contributor launchpad</title>
+    <title>BitPack</title>
     <meta
       name="description"
       content="Launch a meme coin paired with WBTC and direct its creator rewards to a Bitcoin Core contributor or a Bitcoin quantum researcher. Explore contributors, launches and public reward vaults."
     />
-    <link rel="icon" href="./brands/bitpack.png" type="image/png" />
-    <link rel="apple-touch-icon" href="./brands/bitpack.png" />
+    <link rel="icon" href="./brands/bitpack-tab.png" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./brands/bitpack-touch.png" />
     <meta property="og:title" content="BitPack · Bitcoin contributor launchpad" />
     <meta property="og:site_name" content="BitPack" />
     <meta property="og:image" content="https://cianmanrun.github.io/Rubber-Duck/brands/bitpack.png" />
@@ -161,11 +161,11 @@
       const content = document.getElementById("content");
       const entry = document.documentElement.dataset.deepLink;
       if (entry === "docs") {
+        document.title = "BitPack · Guide";
         content.replaceChildren(
           document.getElementById("guide-page").content.cloneNode(true),
         );
         content.dataset.initialPage = "docs";
-        document.title = "Guide · BitPack";
       } else if (entry) {
         content.replaceChildren();
         delete content.dataset.initialPage;
