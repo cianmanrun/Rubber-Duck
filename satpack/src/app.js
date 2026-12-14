@@ -237,7 +237,7 @@ function boardPage() {
       ["old", "Oldest first"],
       ["name", "Name A–Z"],
     ]) +
-    '<div id="results"></div>'
+    '<div id="results" class="launch-results"></div>'
   );
 }
 let boardRevision = 0;
@@ -293,9 +293,9 @@ async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
   if (!p.id)
     return (
-      '<header class="intro">' + avatar(p) + "<h1>" + esc(p.name) +
+      '<header class="intro"><div class="profile-heading">' + avatar(p) + "<div><h1>" + esc(p.name) +
       '.</h1><p class="labels">' + esc(roleText(p)) + "</p>" +
-      personSocials(p) + '</header><div class="workspace">' +
+      personSocials(p) + '</div></div></header><div class="workspace">' +
       workPanel(p) + '<div>' + identityPanel(p) +
       '<article class="panel"><h2>Reward vault</h2><p>Reward pairing becomes available when a GitHub account is listed for this contributor.</p></article></div></div>'
     );
@@ -307,9 +307,9 @@ async function profile(p, isVault) {
   const fresh =
     '<span data-balance="' + p.id + '">' + balanceText(p) + "</span>";
   const profileHero =
-    '<header class="intro">' +
+    '<header class="intro"><div class="profile-heading">' +
     avatar(p) +
-    "<h1>" +
+    "<div><h1>" +
     esc(p.name) +
     (isVault ? "’s vault." : ".") +
     '</h1><div class="links"><span class="monoSmall">@' +
@@ -318,7 +318,7 @@ async function profile(p, isVault) {
     links +
     '</div><p class="labels">' +
     esc(roleText(p)) +
-    "</p>" +
+    "</p></div></div>" +
     '<div class="actions">' +
     btn(
       "#/create?contributor=" +

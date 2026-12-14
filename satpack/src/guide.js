@@ -49,7 +49,7 @@ export function guide() {
       "From a coin’s first block to the contributor’s reward vault.",
     ) +
     section("The launch path", "", steps) +
-    '<div class="workspace docs"><div class="panel"><h2>Launching and trading</h2>' +
+    '<div class="docs"><section class="panel"><h2>Launching and trading</h2>' +
     faq(
       "What do I need to launch?",
       "A Solana wallet, SOL for account rent and network fees, artwork and a contributor. Enter an optional first buy in SOL. The launch transaction converts that SOL to Wormhole WBTC. Review the mint, recipient and budget before signing.",
@@ -71,7 +71,7 @@ export function guide() {
       "Why might my wallet show a setup transaction?",
       "Your wallet may first create a reusable address lookup table and the token accounts needed for a SOL first buy. You review their fees and rent before signing. The launch transaction creates the coin, locks the split and executes your optional first buy together. Wallet rejection or a failed simulation leaves that launch unsubmitted.",
     ) +
-    '</div><div class="panel"><h2>Contributors and vaults</h2>' +
+    '</section><section class="panel"><h2>Contributors and vaults</h2>' +
     faq(
       "How do I claim WBTC?",
       "Open your vault, follow the link to Pump Rewards, sign in and link your GitHub account. Pump verifies the identity and authorizes the payout. X links on BitPack help visitors find public profiles.",
@@ -89,11 +89,11 @@ export function guide() {
       "How are board entries verified?",
       "BitPack checks the confirmed creation receipt, the WBTC bonding curve and a locked allocation of all creator rewards to the listed GitHub vault. Failed or unrelated launches do not qualify.",
     ) +
-    "</div></div>" +
+    "</section></div>" +
     section(
       "Source material",
       "",
-      '<div class="links">' +
+      '<div class="guide-sources">' +
         out("https://bitcoincore.org/en/about/", "Bitcoin Core") +
         out(
           "https://github.com/pump-fun/pump-public-docs",

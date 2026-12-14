@@ -5,6 +5,10 @@
   --duck-tint-2: #ffdab0;
   --orange: #9a4709;
   --side: 239px;
+  --card-gap: clamp(12px, 1.35vw, 18px);
+  --panel-gap: clamp(18px, 1.8vw, 26px);
+  --section-gap: clamp(28px, 3vw, 40px);
+  --panel-padding: clamp(16px, 1.8vw, 24px);
 }
 body {
   overflow-x: hidden;
@@ -109,6 +113,9 @@ summary:focus-visible {
 }
 #content:focus {
   outline: none;
+}
+#content {
+  container: page-content / inline-size;
 }
 html[data-deep-link] #content[data-initial-page="home"],
 html[data-deep-link] #content[data-initial-page="home"] + .footer,
@@ -453,7 +460,7 @@ button.contract-box:hover,
 }
 .section,
 .intro {
-  padding: 38px 0;
+  padding: var(--section-gap) 0;
   border-bottom: 1px solid var(--line);
 }
 .section:last-child {
@@ -484,6 +491,10 @@ dialog h2 {
 }
 .more {
   font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 32px;
 }
 .cards {
   display: grid;
@@ -569,38 +580,70 @@ dialog h2 {
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--card-gap);
 }
 .stepcard {
-  padding: 21px;
+  padding: var(--panel-padding);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 12px;
 }
 .stepcard h3 {
-  margin: 14px 0 6px;
+  line-height: 1.3;
+}
+.stepcard p {
+  grid-column: 1 / -1;
+  line-height: 1.55;
 }
 .intro .avatar {
   width: 76px;
   height: 76px;
   border-radius: 18px;
 }
-.toolbar {
+.profile-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 20px 0;
+  gap: clamp(12px, 2vw, 22px);
 }
-.toolbar input {
-  max-width: 440px;
+.profile-heading > div {
+  min-width: 0;
 }
-.toolbar select {
-  width: auto;
+.profile-heading .avatar {
+  flex: none;
+  width: clamp(54px, 7vw, 76px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.profile-heading h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.profile-heading .links {
+  margin-top: 4px;
+}
+.profile-heading .labels {
+  color: var(--secondary, #58564f);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  margin: var(--section-gap) 0 var(--panel-gap);
 }
 .panel {
-  padding: 22px;
-  margin-bottom: 17px;
+  padding: var(--panel-padding);
+  min-width: 0;
 }
 .panel h2 {
   font-size: 23px;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 .panel h3 {
   font-size: 16px;
@@ -609,11 +652,12 @@ dialog h2 {
 .fields,
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 .field {
   display: grid;
+  min-width: 0;
   align-content: start;
   gap: 6px;
   margin-top: 16px;
@@ -650,8 +694,13 @@ dialog h2 {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(230px, 0.85fr);
   align-items: start;
-  gap: 18px;
-  margin: 24px 0;
+  gap: var(--panel-gap) var(--card-gap);
+  margin: var(--section-gap) 0 0;
+}
+.workspace > div:not(.panel) {
+  display: grid;
+  gap: var(--panel-gap);
+  min-width: 0;
 }
 .sticky {
   position: sticky;
@@ -677,7 +726,8 @@ dialog h2 {
   margin: 0;
   text-align: right;
   font-weight: 600;
-  word-break: break-word;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .rows > div:last-child {
   border: 0;
@@ -729,15 +779,26 @@ dialog h2 {
 .longlink {
   overflow-wrap: anywhere;
 }
+.docs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--panel-gap) var(--card-gap);
+  margin-top: var(--section-gap);
+}
+.docs .panel h2 {
+  margin-bottom: 16px;
+}
 .docs details {
   border-top: 1px solid var(--line);
-  padding: 15px 0;
 }
 .docs summary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
+  min-height: 48px;
+  padding-block: 12px;
+  line-height: 1.45;
   list-style: none;
   font-weight: 650;
   cursor: pointer;
@@ -747,14 +808,37 @@ dialog h2 {
 }
 .docs summary::after {
   content: "+";
-  color: var(--mute);
+  flex: none;
+  width: 22px;
+  text-align: center;
+  background: var(--soft);
+  border-radius: 5px;
+  color: var(--ink-2);
+}
+.docs summary:hover, .docs summary:focus-visible {
+  color: var(--orange);
 }
 .docs details[open] summary::after {
   content: "−";
 }
 .docs details p {
-  margin: 8px 0;
+  max-width: 64ch;
+  margin: 0 0 15px;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--secondary, #56534d);
+}
+.guide-sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(16px, 3vw, 40px);
+}
+.guide-sources a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
 }
 .art {
   width: 56px;
@@ -1083,6 +1167,9 @@ button:disabled {
   .page {
     padding-bottom: 65px;
   }
+  html {
+    scroll-padding-bottom: calc(65px + env(safe-area-inset-bottom));
+  }
   .hero {
     min-height: 350px;
   }
@@ -1150,40 +1237,25 @@ button:disabled {
   .metric small {
     font-size: 11px;
   }
-  .section,
-  .intro {
-    padding: 28px 0;
-  }
   .cards,
   .workspace,
   .steps {
     grid-template-columns: 1fr;
   }
-  .workspace {
-    margin-top: 16px;
-  }
   .sticky {
     position: static;
   }
-  .panel,
   .stepcard {
-    padding: 17px;
-  }
-  .steps {
-    gap: 8px;
-  }
-  .stepcard {
-    display: grid;
-    grid-template-columns: 39px 1fr;
-    column-gap: 12px;
+    align-items: start;
+    row-gap: 4px;
   }
   .stepcard .tileicon {
     grid-row: span 2;
     width: 36px;
     height: 36px;
   }
-  .stepcard h3 {
-    margin: 0;
+  .stepcard p {
+    grid-column: 2;
   }
   .empty {
     align-items: flex-start;
@@ -1195,16 +1267,6 @@ button:disabled {
   }
   .empty .btn {
     margin: 0;
-  }
-  .toolbar {
-    flex-wrap: wrap;
-  }
-  .toolbar input {
-    flex: 1;
-    min-width: 120px;
-  }
-  .toolbar select {
-    width: auto;
   }
   .sectionhead {
     align-items: center;
@@ -1242,7 +1304,10 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0 10px;
+  margin: var(--section-gap) 0 0;
+}
+.people-filters + .toolbar {
+  margin-top: 12px;
 }
 .people-filters button {
   padding: 8px 12px;
@@ -1381,6 +1446,17 @@ button:disabled {
 
 .launch-collection {
   container-type: inline-size;
+}
+.launch-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.launch-results > [data-older] {
+  justify-self: start;
+}
+#content > .empty {
+  margin-top: var(--section-gap);
 }
 .launch-grid {
   display: grid;
@@ -1556,6 +1632,13 @@ button:disabled {
 .vault-owner {
   min-width: 0;
 }
+.vault-owner .avatar {
+  flex: none;
+}
+.vault-owner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .vault-owner small,
 .vault-figure small {
   display: block;
@@ -1667,9 +1750,9 @@ home-market [hidden] {
 }
 .token-detail {
   --detail-columns: minmax(0, 1.72fr) minmax(258px, 1fr);
-  --detail-gap: clamp(12px, 1.4vw, 20px);
+  --detail-gap: var(--card-gap);
   display: grid;
-  gap: var(--detail-gap);
+  gap: var(--section-gap);
   min-width: 0;
 }
 .detail-head {
@@ -1686,7 +1769,7 @@ home-market [hidden] {
 .detail-head .coin-title { margin-top: 10px; }
 .detail-head .coin-title h1 { font-size: clamp(28px, 3.6vw, 46px); overflow-wrap: anywhere; }
 .detail-head .coin-title p { margin: 4px 0 0; font-size: 14px; }
-.detail-head .trade-strip { align-items: flex-end; flex-direction: column-reverse; margin: 0; gap: 8px; }
+.detail-head .trade-strip { align-items: center; justify-content: flex-end; margin: 0; gap: 8px 12px; }
 .detail-head .coin-ca { padding: 5px 9px; }
 .token-detail .detail-market, .detail-records {
   display: grid;
@@ -1955,5 +2038,18 @@ price-chart {
   }
   button.contract-box .label {
     display: none;
+  }
+}
+@container page-content (max-width: 720px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .sticky {
+    position: static;
+  }
+}
+@container page-content (max-width: 430px) {
+  .guide-sources, .toolbar {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
