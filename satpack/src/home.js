@@ -31,7 +31,7 @@ export function home(people, market = "") {
     '</div></div><div class="fan">' +
     fan +
     '</div></section><div class="metrics">' +
-    metric(people.filter(p => p.groups.includes("core")).length, "Bitcoin Core contributors listed") +
+    metric(people.length, "Bitcoin Core contributors &amp; quantum researchers") +
     metric("—", "Community tokens launched", "launches") +
     metric("—", "Creator rewards earned (WBTC)", "rewards") +
     "</div>" +
