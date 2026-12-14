@@ -1143,6 +1143,10 @@ button:disabled {
   .metric b {
     font-size: 23px;
   }
+  .metric b.long-value {
+    font-size: clamp(14px, 3.8vw, 21px);
+    overflow-wrap: anywhere;
+  }
   .metric small {
     font-size: 11px;
   }

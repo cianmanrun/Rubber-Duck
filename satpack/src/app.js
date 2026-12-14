@@ -2,6 +2,7 @@ import people from "../public/people.json";
 import { creatorFeePercent } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
+import { refreshImpact, impactBoardFailed } from "./impact-panel.js";
 import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
@@ -723,7 +724,10 @@ async function render() {
   if (html !== undefined) content.innerHTML = html;
   delete content.dataset.initialPage;
   hydrateLaunchCards();
-  if (route === "home") updateHomeMarket();
+  if (route === "home") {
+    updateHomeMarket();
+    refreshImpact(people);
+  }
   if (route === "official" && officialMint) {
     const mint = officialMint;
     const record = records.find((r) => r.mint === mint);
@@ -802,8 +806,9 @@ async function refresh() {
           ];
           if (records.length <= 30) next = s.next;
           boardState = "ready";
+          refreshImpact(people, s);
         })
-        .catch(() => (boardState = "error"))
+        .catch(() => { boardState = "error"; impactBoardFailed(); })
         .finally(patch),
       api
         .balances(rewardRecipients)
@@ -896,7 +901,10 @@ window.addEventListener("hashchange", () => {
 window.addEventListener("bitpack-mint-changed", () => {
   setOfficialQuote(officialMint, officialMarket);
   const [route] = current();
-  if (route === "home") updateHomeMarket();
+  if (route === "home") {
+    updateHomeMarket();
+    refreshImpact(people);
+  }
   if (route === "official" || route === "coin") render();
   if (route === "launches" && $("#results")) showBoard();
 });

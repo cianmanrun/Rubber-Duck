@@ -59,9 +59,9 @@ const connections = endpoints.map(
         fetch(input, { ...init, signal: AbortSignal.timeout(12000) }),
     }),
 );
-export async function read(fn) {
+export async function read(fn, archiveFirst = false) {
   let cause;
-  for (const c of connections) {
+  for (const c of archiveFirst ? [...connections].reverse() : connections) {
     try {
       return await fn(c);
     } catch (e) {
@@ -460,7 +460,8 @@ export async function loadRecord(signature, people) {
       commitment: "confirmed",
       maxSupportedTransactionVersion: 0,
     });
-    if (!tx || tx.meta?.err) return null;
+    if (!tx?.meta) throw Error("Launch receipt temporarily unavailable.");
+    if (tx.meta.err) return null;
     const instructions = tx.transaction.message.instructions;
     const memo = instructions.find(
       (i) =>
@@ -538,6 +539,7 @@ export async function loadRecord(signature, people) {
       symbol,
       uri,
       signature,
+      slot: tx.slot,
       at: tx.blockTime,
       complete: curve.complete,
       creatorFeeBps: curve.creatorFeeBps.toNumber(),
@@ -551,7 +553,7 @@ export async function board(people, before) {
       INDEX,
       { limit: 30, ...(before ? { before } : {}) },
       "confirmed",
-    ),
+    ), true,
   );
   const sigs = list.filter((s) =>
     !s.err && s.memo && receiptPrefixes.some((prefix) => s.memo.includes(prefix))

@@ -2,8 +2,9 @@ import { avatar, btn, esc, more, out, personLink, section } from "./ui.js";
 import { personCard } from "./directory.js";
 import { steps } from "./guide.js";
 
-const metric = (val, cap) =>
-  '<div class="metric"><b>' + val + "</b><small>" + cap + "</small></div>";
+const metric = (val, cap, key) =>
+  '<div class="metric"><b' + (key ? ' data-impact="' + key + '"' : '') + '>' +
+  val + "</b><small>" + cap + "</small></div>";
 export function home(people, market = "") {
   // The portrait cards are layered left, right, then center.
   const fan = ["achow101", "sipa", "adam3us"]
@@ -30,9 +31,9 @@ export function home(people, market = "") {
     '</div></div><div class="fan">' +
     fan +
     '</div></section><div class="metrics">' +
-    metric(people.length, "Listed contributors") +
-    metric("WBTC", "Trading pair quote") +
-    metric("100%", "Creator share to contributor") +
+    metric(people.filter(p => p.groups.includes("core")).length, "Bitcoin Core contributors listed") +
+    metric("—", "Community tokens launched", "launches") +
+    metric("—", "Creator rewards earned (WBTC)", "rewards") +
     "</div>" +
     section(
       "Launch board",

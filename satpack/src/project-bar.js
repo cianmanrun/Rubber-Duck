@@ -12,6 +12,7 @@ function validMint(mint) {
 
 export let officialMint = null;
 export let officialMarket = null;
+export let projectConfigReady = false;
 
 export function projectLinks(mint, handle) {
   const label = '<span class="label">CA</span>';
@@ -59,13 +60,14 @@ export function mountProjectBar(bar, toast) {
     if (mint !== null && !validMint(mint)) return false;
     if (handle !== null && !(typeof handle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(handle))) return false;
     if (market && (!mint || market.baseToken?.address !== mint)) return false;
-    const cardsChanged = mint !== officialMint ||
+    const cardsChanged = !projectConfigReady || mint !== officialMint ||
       JSON.stringify(market) !== JSON.stringify(officialMarket);
     if (mint !== officialMint || handle !== currentHandle)
       bar.innerHTML = projectLinks(mint, handle);
     officialMint = mint;
     officialMarket = market;
     currentHandle = handle;
+    projectConfigReady = true;
     if (cardsChanged) window.dispatchEvent(new Event("bitpack-mint-changed"));
     return true;
   });
