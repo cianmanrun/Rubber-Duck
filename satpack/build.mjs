@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import { guide } from "./src/guide.js";
+import { home, marketTrack } from "./src/home.js";
+import { navigation } from "./src/navigation.js";
+import { byMarketCap, launchCard, officialCard } from "./src/market.js";
+import { projectLinks } from "./src/project-bar.js";
 import { build } from "esbuild";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 const people = JSON.parse(await readFile("public/people.json", "utf8"));
@@ -38,15 +42,24 @@ await build({
   inject: ["src/shim.js"],
 });
 
-let page = (await readFile("public/index.html", "utf8")).replace(
-  "<!-- generated guide -->",
-  () => guide(),
+const previews = JSON.parse(await readFile("src/market-preview.json", "utf8"));
+const previewCards = previews.sort(byMarketCap).slice(0, 9).map((coin) =>
+  launchCard(coin, people.find((person) => person.id === coin.id))
 );
+const view = {
+  ...navigation(),
+  home: home(people, marketTrack(officialCard(null) + previewCards.join(""), true)),
+  guide: guide(),
+  links: projectLinks(null, null),
+};
+let page = await readFile("public/index.html", "utf8");
+for (const [slot, markup] of Object.entries(view))
+  page = page.replace("<!-- generated " + slot + " -->", () => markup);
 const styles = await Promise.all(
   ["dist/shell.css", "dist/style.css"].map((file) => readFile(file, "utf8")),
 );
 page = page.replace("<!-- generated styles -->", () => "<style>\n" + styles.join("\n") + "\n</style>");
 const app = await readFile("dist/js/app.js");
 const revision = createHash("sha256").update(app).digest("hex").slice(0, 12);
-page = page.replace('"./js/app.js"', '"./js/app.js?v=' + revision + '"');
+page = page.replaceAll('"./js/app.js"', '"./js/app.js?v=' + revision + '"');
 await writeFile("dist/index.html", page);

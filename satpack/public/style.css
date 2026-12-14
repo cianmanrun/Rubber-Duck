@@ -110,6 +110,11 @@ summary:focus-visible {
 #content:focus {
   outline: none;
 }
+html[data-deep-link] #content[data-initial-page="home"],
+html[data-deep-link] #content[data-initial-page="home"] + .footer,
+#content:empty + .footer {
+  display: none;
+}
 .mark {
   width: 39px;
   height: 39px;
@@ -1503,10 +1508,18 @@ home-market {
 }
 .home-track {
   --market-columns: 4;
+  --market-gap: 12px;
   display: grid;
   grid-template-columns: repeat(var(--market-columns), minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--market-gap);
   overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  home-market:not(:defined) .home-track {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% + var(--market-gap)) / var(--market-columns) - var(--market-gap));
+  }
 }
 .home-track[data-loop] {
   touch-action: pan-y pinch-zoom;
@@ -1542,7 +1555,7 @@ home-market [hidden] {
 @container (max-width: 690px) {
   .home-track {
     --market-columns: 2;
-    gap: 10px;
+    --market-gap: 10px;
   }
 }
 @container (max-width: 295px) {

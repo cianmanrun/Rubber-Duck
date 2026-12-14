@@ -15,40 +15,39 @@ function validMint(mint) {
 
 export let officialMint = null;
 
+export function projectLinks(mint, handle) {
+  const label = '<span class="label">CA</span>';
+  const box = mint
+    ? '<button type="button" class="contract-box" title="' +
+      esc(mint) +
+      '" aria-label="Copy BitPack contract address: ' +
+      esc(mint) +
+      '">' +
+      label +
+      '<span class="contract-full">' +
+      esc(mint) +
+      '</span><span class="contract-compact">' +
+      esc(mint.slice(0, 4) + "…" + mint.slice(-4)) +
+      "</span>" +
+      icon("copy") +
+      "</button>"
+    : '<span class="contract-box" aria-label="Contract address to be announced">' +
+      label +
+      "<span>TBA</span></span>";
+  return box +
+    socialLink(
+      "x",
+      handle ? "https://x.com/" + handle : "",
+      handle
+        ? "BitPack on X (@" + handle + ")"
+        : "BitPack on X · coming soon",
+    );
+}
+
 export function mountProjectBar(bar, toast) {
   let currentHandle = null,
     loading = false;
 
-  function draw() {
-    const label = '<span class="label">CA</span>';
-    const box = officialMint
-      ? '<button type="button" class="contract-box" title="' +
-        esc(officialMint) +
-        '" aria-label="Copy BitPack contract address: ' +
-        esc(officialMint) +
-        '">' +
-        label +
-        '<span class="contract-full">' +
-        esc(officialMint) +
-        '</span><span class="contract-compact">' +
-        esc(officialMint.slice(0, 4) + "…" + officialMint.slice(-4)) +
-        "</span>" +
-        icon("copy") +
-        "</button>"
-      : '<span class="contract-box" aria-label="Contract address to be announced">' +
-        label +
-        "<span>TBA</span></span>";
-    bar.innerHTML =
-      box +
-      socialLink(
-        "x",
-        currentHandle ? "https://x.com/" + currentHandle : "",
-        currentHandle
-          ? "BitPack on X (@" + currentHandle + ")"
-          : "BitPack on X · coming soon",
-      );
-  }
-  draw();
   bar.addEventListener("click", async (event) => {
     if (!event.target.closest("button.contract-box") || !officialMint) return;
     const address = officialMint;
@@ -82,7 +81,7 @@ export function mountProjectBar(bar, toast) {
         const mintChanged = mint !== officialMint;
         officialMint = mint;
         currentHandle = xHandle;
-        draw();
+        bar.innerHTML = projectLinks(officialMint, currentHandle);
         if (mintChanged)
           window.dispatchEvent(new Event("bitpack-mint-changed"));
       }

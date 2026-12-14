@@ -19,6 +19,7 @@
     <meta property="og:image" content="https://cianmanrun.github.io/Rubber-Duck/brands/bitpack.png" />
     <meta property="og:image:alt" content="BitPack logo" />
     <meta name="twitter:card" content="summary" />
+    <link rel="modulepreload" href="./js/app.js" />
     <link
       rel="preload"
       href="./fonts/geist.woff2"
@@ -28,6 +29,8 @@
     />
     <script>
       (() => {
+        const route = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
+        if (route && route !== "home") document.documentElement.dataset.deepLink = route;
         const key = "satpack.theme";
         const system = window.matchMedia("(prefers-color-scheme: dark)");
         const valid = (value) => value === "dark" || value === "light";
@@ -89,16 +92,16 @@
       >Skip to content</a
     >
     <div class="shell">
-      <aside class="side" id="sidebar"></aside>
+      <aside class="side" id="sidebar"><!-- generated sidebar --></aside>
       <main class="main">
         <div class="page">
           <header class="topline">
-            <div id="mobile"></div>
+            <div id="mobile"><!-- generated mobile --></div>
             <div
               id="project-bar"
               aria-label="Official BitPack links"
               role="group"
-            ></div>
+            ><!-- generated links --></div>
             <button
               id="theme-toggle"
               type="button"
@@ -131,20 +134,18 @@
             </button>
           </header>
           <template id="guide-page"><!-- generated guide --></template>
-          <div id="content" tabindex="-1" aria-live="polite">
-            <h1>BitPack</h1>
-            <p id="loading-message">Loading the launchpad…</p>
-          </div>
           <div id="load-error" role="status" hidden>
             <p>BitPack could not finish loading.</p>
             <button type="button" class="btn lineb" id="retry-load">
               Retry
             </button>
           </div>
+          <div id="content" tabindex="-1" aria-live="polite" data-initial-page="home"><!-- generated home --></div>
+          <footer class="footer"><span>BitPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>
         </div>
       </main>
     </div>
-    <nav id="tabs" aria-label="Mobile navigation"></nav>
+    <nav id="tabs" aria-label="Mobile navigation"><!-- generated tabs --></nav>
     <dialog id="walletDialog">
       <form method="dialog">
         <button class="dismiss" aria-label="Close">×</button>
@@ -158,12 +159,16 @@
     >
     <script>
       const content = document.getElementById("content");
-      if (location.hash.split("?")[0].replace(/\/$/, "") === "#/docs") {
+      const entry = document.documentElement.dataset.deepLink;
+      if (entry === "docs") {
         content.replaceChildren(
           document.getElementById("guide-page").content.cloneNode(true),
         );
-        content.setAttribute("data-initial-guide", "");
+        content.dataset.initialPage = "docs";
         document.title = "Guide · BitPack";
+      } else if (entry) {
+        content.replaceChildren();
+        delete content.dataset.initialPage;
       }
       document.getElementById("retry-load").onclick = () => {
         const url = new URL(location.href);
@@ -173,7 +178,6 @@
     </script>
     <script type="module">
       import("./js/app.js").catch(() => {
-        document.getElementById("loading-message")?.remove();
         document.getElementById("load-error").hidden = false;
       });
     </script>

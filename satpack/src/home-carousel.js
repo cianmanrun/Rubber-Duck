@@ -1,9 +1,10 @@
+import { marketTrack } from "./home.js";
+
 const pixelsPerSecond = 20;
 
 class HomeMarket extends HTMLElement {
   connectedCallback() {
-    this.innerHTML =
-      '<p class="preview-note" hidden><b>Market preview</b> · Simulated projects and prices.</p><div class="home-track" role="region" aria-label="Launch markets, official token first"></div><div class="carousel-controls" hidden><button type="button" data-toggle>Pause</button></div>';
+    if (!this.querySelector(".home-track")) this.innerHTML = marketTrack();
     this.track = this.querySelector(".home-track");
     this.controls = this.querySelector(".carousel-controls");
     this.toggle = this.controls.querySelector("button");
@@ -61,11 +62,18 @@ class HomeMarket extends HTMLElement {
   setCards(html, preview) {
     this.querySelector(".preview-note").hidden = !preview;
     if (html === this.cardsHTML) return;
-    this.cardsHTML = html;
     const focused = this.track.contains(document.activeElement)
       ? document.activeElement.hash
       : null;
-    this.track.innerHTML = html;
+    if (this.cardsHTML === null && this.track.childElementCount) {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      if (this.track.innerHTML !== template.innerHTML)
+        this.track.replaceChildren(template.content);
+    } else {
+      this.track.innerHTML = html;
+    }
+    this.cardsHTML = html;
     this.layout(true);
     if (focused)
       [...this.track.children]

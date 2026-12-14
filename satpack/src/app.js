@@ -1,5 +1,6 @@
 import people from "../public/people.json";
-import { guide, steps } from "./guide.js";
+import { guide } from "./guide.js";
+import { home } from "./home.js";
 import "./home-carousel.js";
 import "./price-chart.js";
 import {
@@ -24,13 +25,10 @@ import { mountProjectBar, officialMint } from "./project-bar.js";
 import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
-  icon,
   personSocials,
   out,
   btn,
   heading,
-  section,
-  more,
   personLink,
   vaultLink,
   avatar,
@@ -38,7 +36,6 @@ import {
   empty,
   short,
   shortDate,
-  logo,
   safeHTTP,
 } from "./ui.js";
 const $ = (s) => document.querySelector(s),
@@ -57,67 +54,20 @@ let records = [],
   refreshJob,
   detail = null;
 
-const list = [
-  ["home", "Overview"],
-  ["launches", "Launch board"],
-  ["create", "Create a coin"],
-  ["contributors", "Contributors", "people"],
-  ["vaults", "Reward vaults"],
-  ["docs", "Guide", "docs"],
-];
-const walletText = () =>
-  wallet?.publicKey ? short(wallet.publicKey.toString()) : "Connect wallet";
-const walletBtn = () =>
-  '<button class="btn duckb wallet">' +
-  icon("wallet") +
-  "<span>" +
-  esc(walletText()) +
-  "</span></button>";
 function frame(route) {
-  const active =
-    {
-      contributor: "contributors",
-      vault: "vaults",
-      coin: "launches",
-      preview: "launches",
-      official: "launches",
-    }[route] || route;
-  const nav = ([k, label, i], mobile = false) =>
-    "<a " +
-    (active === k ? 'aria-current="page" class="on"' : "") +
-    ' href="#/' +
-    (k === "home" ? "" : k) +
-    '">' +
-    icon(i || k) +
-    (mobile
-      ? {
-          home: "Home",
-          launches: "Board",
-          create: "Create",
-          contributors: "People",
-          vaults: "Vaults",
-          docs: "Guide",
-        }[k]
-      : label) +
-    "</a>";
-  $("#sidebar").innerHTML =
-    logo +
-    '<div class="navgroup">Launchpad</div><nav>' +
-    list
-      .slice(0, 3)
-      .map((x) => nav(x))
-      .join("") +
-    '</nav><div class="navgroup">Directory</div><nav>' +
-    list
-      .slice(3)
-      .map((x) => nav(x))
-      .join("") +
-    '</nav><div class="foot">' +
-    walletBtn() +
-    '<small class="sidebar-copyright"><img src="./brands/bitcoin.svg" width="16" height="16" alt="">' +
-    '<span>© ' + new Date().getFullYear() + ' BitPack · All rights reserved.</span></small></div>';
-  $("#mobile").innerHTML = logo + walletBtn();
-  $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
+  const active = {
+    contributor: "contributors", vault: "vaults", coin: "launches",
+    preview: "launches", official: "launches",
+  }[route] || route;
+  const href = active === "home" ? "#/" : "#/" + active;
+  for (const link of document.querySelectorAll("#sidebar nav a, #tabs a")) {
+    const selected = link.hash === href;
+    link.classList.toggle("on", selected);
+    if (selected) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  for (const label of document.querySelectorAll(".wallet span"))
+    label.textContent = wallet?.publicKey ? short(wallet.publicKey.toString()) : "Connect wallet";
 }
 export function toast(t) {
   $("#toast").textContent = t;
@@ -246,62 +196,6 @@ function blankBoard() {
           "Confirmed BitPack launches appear here with their contributor and reward vault.",
           btn("#/create", "Create a coin"),
         );
-}
-const metric = (val, cap) =>
-  '<div class="metric"><b>' + val + "</b><small>" + cap + "</small></div>";
-function home() {
-  // The portrait cards are layered left, right, then center.
-  const fan = ["achow101", "sipa", "adam3us"]
-    .map((login) => people.find((person) => person.login === login))
-    .map(
-      (p, i) =>
-        '<a class="portraitcard pc' +
-        i +
-        '" href="' +
-        personLink(p) +
-        '">' +
-        avatar(p, "portrait") +
-        '<div class="cap"><strong>' +
-        esc(p.name) +
-        "</strong><small>@" +
-        esc(p.login) +
-        "</small></div></a>",
-    )
-    .join("");
-  return (
-    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Pair your pump.fun launch with a Bitcoin Core contributor or a Bitcoin quantum researcher. Their vault receives 100% of creator rewards in WBTC. Our aim is to fund research toward a quantum-resistant Bitcoin.</p><div class="actions">' +
-    btn("#/create", "Create a coin", true) +
-    btn("#/contributors", "Meet the contributors") +
-    '</div></div><div class="fan">' +
-    fan +
-    '</div></section><div class="metrics">' +
-    metric(people.length, "Listed contributors") +
-    metric("WBTC", "Trading pair quote") +
-    metric("100%", "Creator share to contributor") +
-    "</div>" +
-    section(
-      "Launch board",
-      "Browse WBTC markets and the contributors selected for creator rewards.",
-      "<home-market data-board></home-market>",
-      more("#/launches", "View board"),
-    ) +
-    section(
-      "Meet the contributors",
-      "Explore Bitcoin Core development and post-quantum research.",
-      '<div class="cards">' +
-        people.slice(0, 6).map((p) => personCard(p)).join("") +
-        "</div>",
-      more("#/contributors", "View all"),
-    ) +
-    section("How it works", "", steps, more("#/docs", "Read the guide")) +
-    section(
-      "Why Bitcoin research?",
-      "BitPack directs creator rewards to Bitcoin Core contributors and Bitcoin quantum researchers. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
-      '<div class="links">' +
-        out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals") +
-        "</div>",
-    )
-  );
 }
 const inputSearch = (ph, sorts) =>
   '<div class="toolbar"><input type="search" aria-label="' +
@@ -744,11 +638,13 @@ async function render() {
       docs: "Guide",
     }[route] || "Page";
   document.title = label + " · BitPack";
+  const content = $("#content");
+  const hasInitialPage = content.dataset.initialPage === route;
   let html;
   try {
     switch (route) {
       case "home":
-        html = home();
+        if (!hasInitialPage) html = home(people);
         break;
       case "launches":
         html = boardPage();
@@ -771,7 +667,7 @@ async function render() {
             );
         break;
       case "docs":
-        html = guide();
+        if (!hasInitialPage) html = guide();
         break;
       case "official":
         html = await officialPage();
@@ -805,15 +701,8 @@ async function render() {
     );
   }
   if (generation !== token) return;
-  const content = $("#content");
-  const footer =
-    '<footer class="footer"><span>BitPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
-  if (route === "docs" && content.hasAttribute("data-initial-guide")) {
-    content.insertAdjacentHTML("beforeend", footer);
-  } else {
-    content.innerHTML = html + footer;
-  }
-  content.removeAttribute("data-initial-guide");
+  if (html !== undefined) content.innerHTML = html;
+  delete content.dataset.initialPage;
   hydrateLaunchCards();
   if (route === "home") updateHomeMarket();
   if (route === "official" && officialMint) {
