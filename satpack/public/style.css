@@ -2242,3 +2242,7 @@ price-chart {
 .board-tools .btn { min-height: 40px; }
 #board-count { font-size: .875rem; }
 .upload #preview[hidden] { display: none; }
+
+.copy-address { position: relative; display: inline-grid; place-items: center; vertical-align: middle; min-width: 32px; min-height: 32px; border-radius: 6px; }
+.copy-address .ic { width: 16px; height: 16px; }
+.copy-address:hover, .copy-address:focus-visible { background: var(--duck-tint); }

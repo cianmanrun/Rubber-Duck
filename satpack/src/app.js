@@ -35,6 +35,7 @@ import {
   empty,
   short,
   shortDate,
+  copyAddress,
   safeHTTP,
 } from "./ui.js";
 const $ = (s) => document.querySelector(s),
@@ -409,7 +410,7 @@ async function profile(p, isVault) {
           l +
           '</h3><p class="code address">' +
           esc(k) +
-          "</p>" +
+          " " + copyAddress(k, l) + "</p>" +
           out("https://solscan.io/account/" + k, "Inspect account"),
       )
       .join("") +
@@ -816,13 +817,13 @@ document.addEventListener("click", async (e) => {
       related.querySelector('[aria-live="polite"]')?.focus({ preventScroll: true });
       return;
     }
-    if (el.hasAttribute("data-copy-mint")) {
-      const mint = el.dataset.copyMint;
+    if (el.hasAttribute("data-copy-mint") || el.hasAttribute("data-copy-address")) {
+      const address = el.dataset.copyAddress || el.dataset.copyMint;
       try {
-        await navigator.clipboard.writeText(mint);
-        toast("Mint address copied.");
+        await navigator.clipboard.writeText(address);
+        toast(el.dataset.copyMint ? "Mint address copied." : "Address copied.");
       } catch {
-        window.prompt("Copy this mint address:", mint);
+        window.prompt(el.getAttribute("aria-label"), address);
       }
       return;
     }

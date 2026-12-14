@@ -1,4 +1,4 @@
-import { avatar, btn, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
+import { avatar, btn, copyAddress, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -186,7 +186,7 @@ export function vaultDirectoryRow(person, href, balance, address, history, readA
     '<span><a class="vault-person" href="' + esc(href) + '"><b>' + esc(person.name) +
     '</b><small>@' + esc(person.login) + '</small></a></span></div>' +
     '<span class="vault-destination"><small>WBTC vault address</small><a href="https://solscan.io/account/' +
-    esc(address) + '" target="_blank" rel="noopener noreferrer"><code>' + esc(address) + '</code></a></span>' +
+    esc(address) + '" target="_blank" rel="noopener noreferrer"><code>' + esc(address) + '</code></a> ' + copyAddress(address, person.name + ' WBTC vault address') + '</span>' +
     '<span class="vault-figure"><small>Unclaimed WBTC</small><b' +
     (readAt ? ' title="Balance checked ' + esc(new Date(readAt).toISOString()) + '"' : '') + '>' +
     esc(balance) + '</b></span>' + claimMark(history) + '</article>'

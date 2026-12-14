@@ -94,12 +94,17 @@ export function setOfficialQuote(mint, market) {
   if (Date.now() < until)
     quotes.set(mint, { until, result: Promise.resolve(market), pair: market });
 }
+function missingQuoteLabel(mint) {
+  const entry = quotes.get(mint);
+  if (!mint) return "TBA";
+  return entry?.checked || entry?.pair ? "No data" : "Checking…";
+}
 export const cachedPair = (mint) => quotes.get(mint)?.pair;
 export function liveMarket(mint) {
   const cached = quotes.get(mint);
   if (cached && Date.now() < cached.until) return cached.result;
   const official = mint === featuredMint;
-  const entry = { until: Infinity, requestedAt: Date.now(), result: null, pair: cached?.pair };
+  const entry = { until: Infinity, requestedAt: Date.now(), checked: cached?.checked, result: null, pair: cached?.pair };
   entry.result = fetch(
     "https://api.dexscreener.com/token-pairs/v1/solana/" + mint,
     { signal: AbortSignal.timeout(7000) },
@@ -129,6 +134,7 @@ export function liveMarket(mint) {
             pair.curveReserves = state.realQuoteUnits;
         }
       }
+      entry.checked = true;
       entry.until = Date.now() + (pair ? 12000 : 5000);
       const previous = entry.pair;
       if (pair && previous && pair.quoteToken?.address === previous.quoteToken?.address &&
@@ -196,14 +202,14 @@ export function officialCard({ mint, record, person, testMint = false } = {}) {
     (mint ? '<small data-official-symbol>' + (quote?.baseToken?.symbol ? "$" + esc(quote.baseToken.symbol) : "") + "</small>" : "") +
     "</div></div>" +
     '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
-    quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24, "TBA") + "</dl>" +
+    quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24, missingQuoteLabel(mint)) + "</dl>" +
     marketCondition(quoteSymbol(info, quote) || (mint ? "TBA" : "SOL"),
       curveStage(info?.complete) || (mint ? "TBA" : "Trading pair"), mint) +
     footer +
     "</a>"
   );
 }
-function quoteStats(cap, price, volume, placeholder = "—") {
+function quoteStats(cap, price, volume, placeholder) {
   return (
     '<div class="cap-stat"><dt>Market cap</dt><dd class="row-cap">' +
     (validCap(cap) === null ? placeholder : usd(cap)) +
@@ -232,7 +238,7 @@ export function launchCard(r, person, officialFooterHtml = "") {
       marketCapFor(r),
       pair?.priceUsd,
       pair?.volume?.h24,
-      officialFooterHtml ? "TBA" : "—",
+      missingQuoteLabel(r.mint),
     ) +
     "</dl>" +
     marketCondition("WBTC", curveStage(r.complete) || "TBA", officialFooterHtml ? r.mint : null) +
@@ -259,13 +265,14 @@ export function hydrateLaunchCards() {
   for (const el of document.querySelectorAll("[data-quote-mint]")) {
     const mint = el.dataset.quoteMint;
     liveMarket(mint).then((pair) => {
-      if (pair && el.isConnected && pair === cachedPair(mint)) {
+      if (el.isConnected && pair === cachedPair(mint)) {
         el.innerHTML = quoteStats(
-          pair.marketCap,
-          pair.priceUsd,
-          pair.volume?.h24,
-          el.closest(".official-card") ? "TBA" : "—",
+          pair?.marketCap,
+          pair?.priceUsd,
+          pair?.volume?.h24,
+          missingQuoteLabel(mint),
         );
+        if (!pair) return;
         const symbol = el.closest(".official-card")?.querySelector("[data-official-symbol]");
         if (symbol && pair.baseToken?.symbol) symbol.textContent = "$" + pair.baseToken.symbol;
         const chip = el.closest(".official-card")?.querySelector("[data-curve-mint] .chip");
@@ -317,7 +324,7 @@ export function marketPanel(meta, pair) {
         : pair.source === "pump.fun" ? "Market data from pump.fun"
         : "Market data from Dexscreener · " + esc(pair.quoteToken?.symbol || "WBTC") + " pair") +
       "</small>"
-    : '<p class="note">Awaiting indexed market data.</p>';
+    : '<p class="note">Market data is not available yet. Prices and volume refresh automatically.</p>';
   return (
     '<aside class="panel coin-market"><h2>Market overview</h2>' +
     stats +

@@ -26,6 +26,9 @@ export const icon = (k) =>
   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   paths[k] +
   '"/></svg>';
+export const copyAddress = (address, label) =>
+  '<button type="button" class="textlink copy-address" data-copy-address="' + esc(address) +
+  '" aria-label="Copy ' + esc(label) + '" title="Copy ' + esc(label) + '">' + icon("copy") + '</button>';
 export const out = (url, label) =>
   '<a class="textlink" target="_blank" rel="noopener noreferrer" href="' +
   esc(url) +
