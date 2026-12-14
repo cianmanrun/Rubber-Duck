@@ -1,4 +1,5 @@
 import { groups, groupOptions, personOptions, roleText } from "./directory.js";
+import { rewardPicker } from "./reward-picker.js";
 import { avatar, esc, heading, rows, out, safeHTTP } from "./ui.js";
 import { CREATOR_FEE_BPS, creatorFeePercent } from "./amounts.js";
 const creatorRate = creatorFeePercent(CREATOR_FEE_BPS);
@@ -335,12 +336,15 @@ export function mount({ people, getWallet, connect, toast }) {
     msg("");
     update();
   };
+  const syncGroup = rewardPicker($("#group"));
+  const syncPerson = rewardPicker($("#person"));
   $("#group").oninput = $("#group").onchange = () => {
     const group = $("#group").value;
     const list = $("#person");
     const selected = list.value;
     list.innerHTML = personOptions(people, group, selected);
     list.disabled = !groups[group];
+    syncPerson();
   };
   form.oninput = invalidate;
   form.onchange = invalidate;
@@ -382,6 +386,8 @@ export function mount({ people, getWallet, connect, toast }) {
     for (const el of form.querySelectorAll("input,select,textarea,button"))
       el.disabled = yes;
     if (!yes) $("#person").disabled = !groups[$("#group").value];
+    syncGroup();
+    syncPerson();
   }
   const broken = (err) => msg(err.message || String(err), true);
   form.onsubmit = async (e) => {
