@@ -2,7 +2,7 @@ import people from "../public/people.json";
 import { creatorFeePercent } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
-import { refreshImpact, impactBoardFailed } from "./impact-panel.js";
+import { collectLaunches, refreshImpact, impactBoardFailed } from "./impact-panel.js";
 import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
@@ -41,7 +41,6 @@ mountProjectBar($("#project-bar"), toast);
 // Pump derives each reward vault from the account's stable numeric GitHub ID.
 const rewardRecipients = people.filter((person) => person.id);
 let records = [],
-  next = null,
   boardState = "loading",
   balances = null,
   balError = false,
@@ -234,11 +233,26 @@ function boardPage() {
       ["old", "Oldest first"],
       ["name", "Name A–Z"],
     ]) +
-    '<div id="results" class="launch-results"></div>'
+    '<div id="results" class="launch-results">' + launchCards([]) +
+    '<div class="board-feedback" hidden></div>' +
+    '<nav class="board-pagination" aria-label="Launch board pages" hidden>' +
+    '<button type="button" class="btn lineb" data-page-step="-1">Previous</button>' +
+    '<span class="page-count" aria-live="polite" aria-atomic="true"></span>' +
+    '<button type="button" class="btn lineb" data-page-step="1">Next</button></nav></div>'
   );
 }
 let boardRevision = 0;
+let boardIndex = 0, pageCapacity = 0;
+function capacityFor(grid) {
+  return 5 * getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+}
+const boardResize = new ResizeObserver(() => {
+  const grid = $(".launch-results .launch-grid");
+  if (grid && capacityFor(grid) !== pageCapacity) showBoard();
+});
 function showBoard(refreshSort = true) {
+  const grid = $(".launch-results .launch-grid");
+  if (!grid) return;
   const revision = ++boardRevision;
   const order = $("#sort").value;
   const q = ($("#search")?.value || "").trim().toLowerCase();
@@ -260,18 +274,25 @@ function showBoard(refreshSort = true) {
         return byMarketCap(a, b, order === "cap-asc");
       return b.at - a.at || a.name.localeCompare(b.name);
     });
-  $("#results").innerHTML =
-    launchCards(sorted, pinnedCard()) +
-    (!sorted.length
-      ? q
-        ? empty("No matching launches.", "Try a different search.")
-        : !source.length
-          ? blankBoard()
-          : ""
-      : "") +
-    (next
-      ? '<button class="btn lineb" data-older>Load older launches</button>'
-      : "");
+  const capacity = capacityFor(grid);
+  const pageCount = Math.ceil((sorted.length + 1) / capacity);
+  boardIndex = Math.min(Math.floor(boardIndex * pageCapacity / capacity), pageCount - 1);
+  pageCapacity = capacity;
+  const start = boardIndex * capacity;
+  const visible = sorted.slice(Math.max(0, start - 1), start + capacity - 1);
+  grid.innerHTML = (start === 0 ? pinnedCard() : "") + visible.map(cardFor).join("");
+
+  const feedback = $(".board-feedback");
+  feedback.hidden = sorted.length > 0;
+  if (!feedback.hidden)
+    feedback.innerHTML = q ? empty("No matching launches.", "Try a different search.") : blankBoard();
+  const nav = $(".board-pagination");
+  nav.hidden = pageCount < 2;
+  nav.querySelector('[data-page-step="-1"]').disabled = boardIndex === 0;
+  nav.querySelector('[data-page-step="1"]').disabled = boardIndex + 1 === pageCount;
+  const count = nav.querySelector(".page-count");
+  const label = "Page " + (boardIndex + 1) + " of " + pageCount;
+  if (count.textContent !== label) count.textContent = label;
   if (refreshSort && order.startsWith("cap-")) {
     const pending = sorted.filter((r) => needsQuote(r.mint));
     if (pending.length)
@@ -608,6 +629,14 @@ async function render() {
   }
   if (generation !== token) return;
   if (html !== undefined) content.innerHTML = html;
+  boardResize.disconnect();
+  if (route === "launches") {
+    boardIndex = 0;
+    pageCapacity = 0;
+    const grid = $(".launch-results .launch-grid");
+    grid.tabIndex = -1;
+    boardResize.observe(grid);
+  }
   delete content.dataset.initialPage;
   hydrateLaunchCards();
   if (route === "home") {
@@ -630,8 +659,12 @@ async function render() {
       toast,
     });
   if (route === "launches" || route === "contributors" || route === "vaults") {
-    const fn = () =>
-      route === "launches" ? showBoard() : renderDirectory(route === "vaults");
+    const fn = () => {
+      if (route === "launches") {
+        boardIndex = 0;
+        showBoard();
+      } else renderDirectory(route === "vaults");
+    };
     for (const el of document.querySelectorAll("[data-people-group]"))
       el.onclick = () => {
         directoryGroup = el.dataset.peopleGroup;
@@ -678,15 +711,10 @@ async function refresh() {
     await Promise.allSettled([
       api
         .board(people)
-        .then((s) => {
-          records = [
-            ...new Map(
-              [...s.records, ...records].map((r) => [r.mint, r]),
-            ).values(),
-          ];
-          if (records.length <= 30) next = s.next;
+        .then(async (s) => {
+          records = await collectLaunches(people, s);
           boardState = "ready";
-          refreshImpact(people, s);
+          refreshImpact(people, { records, next: null });
         })
         .catch(() => { boardState = "error"; impactBoardFailed(); })
         .finally(patch),
@@ -751,14 +779,12 @@ document.addEventListener("click", async (e) => {
     }
     if (el.hasAttribute("data-refresh")) await refresh();
     if (el.hasAttribute("data-reload")) await render();
-    if (el.hasAttribute("data-older") && next) {
-      el.disabled = true;
-      const r = await (await protocol()).board(people, next);
-      records = [
-        ...new Map([...records, ...r.records].map((a) => [a.mint, a])).values(),
-      ];
-      next = r.next;
-      patch();
+    if (el.matches(".board-pagination [data-page-step]:enabled")) {
+      boardIndex += Number(el.dataset.pageStep);
+      showBoard();
+      const grid = $(".launch-results .launch-grid");
+      grid.focus({ preventScroll: true });
+      grid.scrollIntoView({ block: "start", behavior: "instant" });
     }
   } catch (err) {
     toast(err.message);

@@ -5,6 +5,22 @@ let firstPage, projects, running = false, unavailable = false;
 let fees = new Map();
 const olderPages = new Map();
 
+export async function collectLaunches(people, page) {
+  const records = new Map();
+  let batch = page;
+  for (;;) {
+    for (const record of batch.records)
+      if (!records.has(record.mint)) records.set(record.mint, record);
+    const cursor = batch.next;
+    if (!cursor) return [...records.values()];
+    if (!olderPages.has(cursor)) {
+      const { board } = await import("./protocol.js");
+      olderPages.set(cursor, await board(people, cursor));
+    }
+    batch = olderPages.get(cursor);
+  }
+}
+
 function paint() {
   const count = document.querySelector('[data-impact="launches"]');
   const reward = document.querySelector('[data-impact="rewards"]');
@@ -33,17 +49,7 @@ export async function refreshImpact(people, page = firstPage) {
   running = true;
   const selectedMint = officialMint;
   try {
-    const { board } = await import("./protocol.js");
-    const records = new Map();
-    let batch = page;
-    for (;;) {
-      for (const r of batch.records) records.set(r.mint, r);
-      const cursor = batch.next;
-      if (!cursor) break;
-      if (!olderPages.has(cursor)) olderPages.set(cursor, await board(people, cursor));
-      batch = olderPages.get(cursor);
-    }
-    projects = [...records.values()];
+    projects = page.next ? await collectLaunches(people, page) : page.records;
     unavailable = false;
     paint();
     if (!projectConfigReady || !projects.length) return;

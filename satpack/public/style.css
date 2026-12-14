@@ -1535,8 +1535,26 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
 }
-.launch-results > [data-older] {
-  justify-self: start;
+.board-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 28px);
+  border-top: 1px solid var(--line);
+  padding-top: var(--panel-gap);
+}
+.board-pagination[hidden] {
+  display: none;
+}
+.board-pagination .btn {
+  min-width: 78px;
+  padding-inline: 12px;
+}
+.page-count {
+  color: var(--ink-2);
+  font: 500 12px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 #content > .empty {
   margin-top: var(--section-gap);
