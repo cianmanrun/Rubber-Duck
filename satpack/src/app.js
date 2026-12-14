@@ -115,8 +115,8 @@ function frame(route) {
       .join("") +
     '</nav><div class="foot">' +
     walletBtn() +
-    '<div class="sidebar-copyright"><img src="./brands/bitcoin.svg" width="18" height="18" alt="">' +
-    '<div>© ' + new Date().getFullYear() + ' SatPack<small>All rights reserved.</small></div></div></div>';
+    '<small class="sidebar-copyright"><img src="./brands/bitcoin.svg" width="16" height="16" alt="">' +
+    '<span>© ' + new Date().getFullYear() + ' SatPack · All rights reserved.</span></small></div>';
   $("#mobile").innerHTML =
     '<a class="logo" href="#/" aria-label="SatPack home"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
     walletBtn();

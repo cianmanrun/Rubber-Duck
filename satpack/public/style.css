@@ -126,16 +126,13 @@ summary:focus-visible {
 .sidebar-copyright {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  color: var(--ink-2);
-  font: 12px/1.4 var(--mono);
-}
-.sidebar-copyright small {
-  display: block;
-  margin-top: 2px;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 0;
   color: var(--muted-label, #69665f);
   font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .btn.wallet {
   background: #f7931a;
@@ -851,6 +848,10 @@ button:disabled {
 @media (max-width: 1150px) {
   :root {
     --side: 205px;
+  }
+  .sidebar-copyright {
+    margin-inline: -10px;
+    font-size: 10.5px;
   }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
