@@ -141,4 +141,4 @@ export const safeHTTP = (s) => {
   }
 };
 export const logo =
-  '<img class="mark" src="./brands/bitpack.png" alt=""><span><b>BitPack</b><span>Bitcoin launchpad</span></span>';
+  '<a class="logo" href="#/" aria-label="BitPack home"><img class="mark" src="./brands/bitpack.png" alt=""><b>BitPack</b></a>';

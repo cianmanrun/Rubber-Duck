@@ -101,9 +101,8 @@ function frame(route) {
       : label) +
     "</a>";
   $("#sidebar").innerHTML =
-    '<a class="logo" href="#/">' +
     logo +
-    '</a><div class="navgroup">Launchpad</div><nav>' +
+    '<div class="navgroup">Launchpad</div><nav>' +
     list
       .slice(0, 3)
       .map((x) => nav(x))
@@ -117,9 +116,7 @@ function frame(route) {
     walletBtn() +
     '<small class="sidebar-copyright"><img src="./brands/bitcoin.svg" width="16" height="16" alt="">' +
     '<span>© ' + new Date().getFullYear() + ' BitPack · All rights reserved.</span></small></div>';
-  $("#mobile").innerHTML =
-    '<a class="logo" href="#/" aria-label="BitPack home"><img class="mark" src="./brands/bitpack.png" alt=""><b>BitPack</b></a>' +
-    walletBtn();
+  $("#mobile").innerHTML = logo + walletBtn();
   $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
 }
 export function toast(t) {

@@ -1186,16 +1186,6 @@ button:disabled {
     display: none;
   }
 }
-@media (max-width: 480px) {
-  .topline:has(button.contract-box) #mobile .logo b {
-    display: none;
-  }
-}
-@media (max-width: 340px) {
-  #mobile .logo b {
-    display: none;
-  }
-}
 
 .market-views {
   display: flex;
@@ -1738,6 +1728,21 @@ price-chart {
   }
 }
 
+@media (max-width: 480px) {
+  .topline:has(button.contract-box) #mobile .wallet {
+    width: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+  }
+  .topline:has(button.contract-box) #mobile .wallet span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (max-width: 420px) {
   #mobile .wallet {
     position: relative;
@@ -1754,9 +1759,12 @@ price-chart {
     white-space: nowrap;
   }
 }
-
-@media (min-width: 375px) and (max-width: 420px) {
-  .topline:has(button.contract-box) #mobile .logo b {
-    display: inline;
+@media (max-width: 360px) {
+  .topline:has(button.contract-box) {
+    margin-inline: -10px;
+    gap: 4px;
+  }
+  button.contract-box .label {
+    display: none;
   }
 }
