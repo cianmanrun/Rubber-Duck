@@ -45,7 +45,7 @@ const $ = (s) => document.querySelector(s),
   base = "#/",
   protocol = () => import("./protocol.js");
 mountProjectBar($("#project-bar"), toast);
-// Only a verified GitHub account can be used as a Pump reward destination.
+// Pump derives each reward vault from the account's stable numeric GitHub ID.
 const rewardRecipients = people.filter((person) => person.id);
 let records = [],
   next = null,
@@ -328,7 +328,7 @@ function directory(v) {
       v ? "Reward vaults." : "Meet the contributors.",
       v
         ? "Each recipient below has one GitHub-linked reward vault. Projects that select the same person share that destination."
-        : "Reward pairing requires a verified personal GitHub account. X links open contributors’ public profiles.",
+        : "Choose a contributor with a listed GitHub account to pair a launch with their reward vault. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
     Object.entries({ all: "Everyone", ...groups })
@@ -475,7 +475,7 @@ async function profile(p, isVault) {
       '.</h1><p class="labels">' + esc(roleText(p)) + "</p>" +
       personSocials(p) + '</header><div class="workspace">' +
       workPanel(p) + '<div>' + identityPanel(p) +
-      '<article class="panel"><h2>Reward vault</h2><p>The personal GitHub account for receiving rewards has yet to be confirmed. Pairing will be available once that destination is verified.</p></article></div></div>'
+      '<article class="panel"><h2>Reward vault</h2><p>Reward pairing becomes available when a GitHub account is listed for this contributor.</p></article></div></div>'
     );
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),

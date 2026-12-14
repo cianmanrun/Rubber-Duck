@@ -2,6 +2,13 @@ import { createHash } from "node:crypto";
 import { guide } from "./src/guide.js";
 import { build } from "esbuild";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+const people = JSON.parse(await readFile("public/people.json", "utf8"));
+for (const person of people) {
+  if (person.login || person.id) {
+    if (!person.login || typeof person.id !== "string" || !/^[1-9]\d*$/.test(person.id))
+      throw new Error(`Incomplete GitHub reward identity for ${person.name}`);
+  }
+}
 await mkdir("dist/fonts", { recursive: true });
 await cp("public", "dist", { recursive: true });
 for (const name of ["geist", "geist-mono"])

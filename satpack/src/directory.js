@@ -57,14 +57,13 @@ export function roleText(p) {
     .join(" · ");
 }
 export function personCard(p, group) {
-  const pairingNote = p.login ? "Work GitHub listed" : "Personal GitHub unconfirmed";
   return (
     '<article class="person">' + avatar(p) +
     '<div><a class="person-name" href="' + personLink(p, group) + '"><b>' +
     esc(p.name) + "</b></a>" +
     (p.login ? "<small>@" + esc(p.login) + "</small>" : "") +
     '<span class="directory-role">' + esc(roleText(p)) + "</span>" +
-    (p.id ? "" : '<p class="pairing-note">' + pairingNote + " · Reward pairing unavailable</p>") +
+    (p.id ? "" : '<p class="pairing-note">No GitHub account listed · Reward pairing unavailable</p>') +
     personSocials(p) + "</div></article>"
   );
 }
@@ -119,7 +118,7 @@ export function identityPanel(p) {
           ) +
           out("https://github.com/" + p.login, "@" + p.login) +
           (p.id ? " · " + out("https://api.github.com/user/" + p.id, "#" + p.id) : "") +
-          "</span>" : "Personal account not confirmed",
+          "</span>" : "No account listed",
       ],
       ...(p.githubContext ? [["Account use", esc(p.githubContext)]] : []),
       ["Listed under", p.groups.map((k) => groups[k]).join("<br>")],

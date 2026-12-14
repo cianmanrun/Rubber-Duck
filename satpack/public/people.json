@@ -1286,6 +1286,7 @@
       "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
     },
     "login": "okdistlab",
+    "id": "106539138",
     "identitySource": "https://github.com/rarimo/docs/commit/a37a1288b51aba19e8efba332a53f5f92a1ad795",
     "githubContext": "Research account used for work at Distributed Lab.",
     "image": "portraits/okdistlab.webp",
@@ -1482,6 +1483,7 @@
       "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
     },
     "login": "QSECDEF",
+    "id": "251399391",
     "identitySource": "https://stevevaile.com/",
     "githubContext": "Public account under the QSECDEF name.",
     "image": "portraits/QSECDEF.webp",
