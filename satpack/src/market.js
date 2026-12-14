@@ -220,12 +220,12 @@ function quoteStats(cap, price, volume, placeholder) {
     "</dd></div>"
   );
 }
-export function launchCard(r, person, officialFooterHtml = "") {
+export function launchCard(r, person, officialFooterHtml = "", weekly = "") {
   const pair = quotes.get(r.mint)?.pair;
   return (
     '<a class="market-card' +
     (officialFooterHtml ? " official-card" : "") +
-    '" href="#/coin/' + esc(r.signature) +
+    '" href="#/coin/' + esc(r.signature) + (weekly ? "?view=weekly" : "") +
     '">' +
     '<div class="token-heading">' + tokenMark(r, Boolean(officialFooterHtml)) + '<div class="boardname"><b>' +
     esc(r.name) +
@@ -241,6 +241,7 @@ export function launchCard(r, person, officialFooterHtml = "") {
       missingQuoteLabel(r.mint),
     ) +
     "</dl>" +
+    (weekly ? '<div class="weekly-card"><small>WBTC delivered · 7d</small><b>'+esc(weekly)+'</b></div>' : "") +
     marketCondition("WBTC", curveStage(r.complete) || "TBA", officialFooterHtml ? r.mint : null) +
     '<div class="card-recipient"><img src="./' +
     esc(portraitPath(person)) +

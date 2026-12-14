@@ -478,10 +478,10 @@ export async function execute(ctx, provider, event) {
     (sig, expires) => event("launch", sig, expires),
   );
 }
-export async function loadRecord(signature, people) {
+export async function loadRecord(signature, people, commitment = "confirmed") {
   return read(async (c) => {
     const tx = await c.getParsedTransaction(signature, {
-      commitment: "confirmed",
+      commitment,
       maxSupportedTransactionVersion: 0,
     });
     if (!tx?.meta) throw Error("Launch receipt temporarily unavailable.");
@@ -535,10 +535,7 @@ export async function loadRecord(signature, people) {
       symbol = str(),
       uri = str();
     const sharing = feeSharingConfigPda(mint);
-    const [a, b] = await c.getMultipleAccountsInfo([
-      bondingCurvePda(mint),
-      sharing,
-    ]);
+    const {context, value:[a,b]} = await c.getMultipleAccountsInfoAndContext([bondingCurvePda(mint), sharing], {commitment, minContextSlot:tx.slot});
     if (
       !a?.owner.equals(PUMP_PROGRAM_ID) ||
       !b?.owner.equals(PUMP_FEE_PROGRAM_ID)
@@ -567,9 +564,12 @@ export async function loadRecord(signature, people) {
       at: tx.blockTime,
       complete: curve.complete,
       creatorFeeBps: curve.creatorFeeBps.toNumber(),
+      allocation: { slot:context.slot, quote:curve.quoteMint.toBase58(), config:sharing.toBase58(),
+        recipient:config.shareholders[0].address.toBase58(), shareBps:config.shareholders[0].shareBps,
+        tokenAccount:quoteAccount(id).toBase58() },
       creator: tx.transaction.message.accountKeys[0].pubkey.toBase58(),
     };
-  });
+  },commitment === "finalized");
 }
 export async function board(people, before) {
   const list = await read((c) =>

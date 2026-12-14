@@ -1,6 +1,7 @@
 import people from "../public/people.json";
 import snapshot from "./launch-snapshot.json";
 import { creatorFeePercent, formatWBTC } from "./amounts.js";
+import { royaltyPanel, weeklyPanel, weeklyLabel, weeklyOrder, weeklyAsOf, refreshRewardIndex } from "./reward-index-view.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
 import { collectLaunches, refreshImpact, impactBoardFailed, projectEarnedText } from "./impact-panel.js";
@@ -250,6 +251,7 @@ function boardPage() {
     inputSearch("Search coin, ticker, mint or contributor", [
       ["cap-desc", "Market cap: high to low"],
       ["cap-asc", "Market cap: low to high"],
+      ["wbtc-7d", "WBTC delivered: last 7 days"],
       ["new", "Newest first"],
       ["old", "Oldest first"],
       ["name", "Name A–Z"],
@@ -293,6 +295,7 @@ function showBoard(refreshSort = true) {
     .sort((a, b) => {
       if (order === "name") return a.name.localeCompare(b.name);
       if (order === "old") return a.at - b.at;
+      if (order === "wbtc-7d") return weeklyOrder(a,b);
       if (order === "cap-desc" || order === "cap-asc")
         return byMarketCap(a, b, order === "cap-asc");
       return b.at - a.at || a.name.localeCompare(b.name);
@@ -311,10 +314,11 @@ function showBoard(refreshSort = true) {
   pageCapacity = capacity;
   const start = boardIndex * capacity;
   const visible = sorted.slice(Math.max(0, start - pinnedCount), start + capacity - pinnedCount);
-  grid.innerHTML = (pin && start === 0 ? pinnedCard() : "") + visible.map(cardFor).join("");
+  grid.innerHTML = (pin && start === 0 ? pinnedCard() : "") + visible.map(r => order === "wbtc-7d" ? launchCard(r,people.find(p=>p.id===r.id),"",weeklyLabel(r.mint)) : cardFor(r)).join("");
   const counter = $("#board-count");
   const resultLabel = total + (q ? (total === 1 ? " match" : " matches") : (total === 1 ? " project" : " projects"));
-  const countText = resultLabel + (boardState === "error" ? " · Live update unavailable" : "");
+  const period = order === "wbtc-7d" ? " · 7 days through " + weeklyAsOf() : "";
+  const countText = resultLabel + period + (boardState === "error" ? " · Live update unavailable" : "");
   if (counter.textContent !== countText) counter.textContent = countText;
 
   const feedback = $(".board-feedback");
@@ -503,7 +507,7 @@ function mountLedger() {
 function detailPage(a, subtitle, trade, media, sections) {
   return '<article class="token-detail"><div class="detail-head"><div data-token-header>' +
     tokenHeader(a, subtitle) + '</div><div data-token-trade>' + trade + "</div></div>" +
-    (a.official && a.mint === trackedToken.mint ? ledgerPanel("burn") : "") +
+    (a.official && a.mint === trackedToken.mint ? ledgerPanel("burn") + royaltyPanel() : "") +
     chartAndMarket(a, media) + '<div class="detail-records">' + sections + "</div></article>";
 }
 
@@ -602,6 +606,7 @@ function coinPage(a) {
       ["Created", shortDate(a.at * 1000)],
     ]) +
     recordControls +
+    '<div class="allocation-check" data-allocation><h3>Launch allocation check</h3><p class="note">Reading the finalized launch and fee configuration…</p></div>' +
     '</section><section class="panel"><h2>Reward destination</h2>' +
     personCard(p) +
     '<div class="actions">' +
@@ -609,9 +614,30 @@ function coinPage(a) {
     "</div>" +
     fees +
     "</section>"
-  ) + (a.mint === officialMint ? "" : ledgerPanel("rewards", a.id, a.mint));
+  ) + (a.mint === officialMint ? "" : (new URLSearchParams(location.hash.split("?")[1]).get("view")==="weekly" ? weeklyPanel(a.mint) : "") + ledgerPanel("rewards", a.id, a.mint));
 }
 
+async function checkLaunchAllocation(record, generation) {
+  const target = $("[data-allocation]");
+  if (!target) return;
+  let body;
+  try {
+    const checked = await (await protocol()).loadRecord(record.signature, people, "finalized");
+    if (!checked || checked.mint!==record.mint || checked.id!==record.id) throw Error();
+    const a=checked.allocation, person=people.find(p=>p.id===checked.id);
+    body = '<p class="note">Verified on Solana · '+out("https://solscan.io/block/"+a.slot,"Block "+a.slot)+'</p>' +
+      rows([["Trading pair",out("https://solscan.io/token/"+a.quote,checked.symbol+" / WBTC")],
+        ["Recipient",btn(vaultLink(person),person.name)],["WBTC vault",assetLink(a.tokenAccount)+" "+copyAddress(a.tokenAccount,person.name+" WBTC vault")],
+        ["Creator fee allocation",(a.shareBps/100)+"% · Locked"]])+
+      '<div class="actions">'+out("https://solscan.io/account/"+a.config,"Fee configuration")+out("https://solscan.io/tx/"+record.signature,"Launch receipt")+'</div>';
+  } catch {
+    body='<p class="note">The finalized allocation could not be verified yet.</p><button class="btn lineb" type="button" data-recheck-allocation>Check again</button>';
+  }
+  if(generation!==token || !target.isConnected) return;
+  target.innerHTML="<h3>Launch allocation check</h3>"+body;
+  const retry=target.querySelector("button");
+  if(retry) retry.onclick=()=>{retry.disabled=true;checkLaunchAllocation(record,generation);};
+}
 async function coinExtras(r, generation) {
   const [meta, pair] = await Promise.all([
     tokenMetadata(r.uri),
@@ -720,8 +746,16 @@ async function render() {
     if (record) coinExtras(record, generation).catch(() => {});
     else refreshOfficial(mint, generation).catch(() => {});
   }
-  if (route === "coin" && detail?.signature === id)
-    coinExtras(detail, generation).catch(() => {});
+  if (route === "coin" && detail?.signature === id) {
+    coinExtras(detail,generation).catch(()=>{});
+    checkLaunchAllocation(detail,generation);
+    const view=new URLSearchParams(location.hash.split("?")[1]).get("view");
+    if(view==="allocation" || view==="weekly") {
+      const node=$(view==="weekly"?"[data-weekly-project]":"[data-allocation]");
+      if(node) requestAnimationFrame(()=>{if(node.isConnected) node.scrollIntoView({block:"start"});});
+    }
+  }
+  if (route==="official" || route==="launches" || route==="coin") refreshRewardIndex();
   if (route === "create")
     createModule.mount({
       people: rewardRecipients,
@@ -973,6 +1007,13 @@ setInterval(() => {
   if (!document.hidden) refreshImpact(people);
   if (!document.hidden && ["vaults", "vault", "contributor"].includes(current()[0])) refreshVaultRewards();
 }, 15000);
+window.addEventListener("bitpack-reward-index",()=>{
+  const royalty=$("[data-royalties]"), weekly=$("[data-weekly-project]");
+  if(royalty) royalty.outerHTML=royaltyPanel();
+  if(weekly) weekly.outerHTML=weeklyPanel(weekly.dataset.weeklyProject);
+  if(current()[0]==="launches" && $("#sort")?.value==="wbtc-7d") showBoard(false);
+});
+setInterval(()=>{if(!document.hidden && ["official","launches","coin"].includes(current()[0])) refreshRewardIndex();},60000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();
 loadInitialMarketData();

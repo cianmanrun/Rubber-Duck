@@ -232,7 +232,7 @@ function msg(t, bad = false) {
   box.classList.toggle("error", bad);
   box.textContent = t;
 }
-function receipt(sig, text) {
+function receipt(sig, text, showAllocation = false) {
   const el = $("#receipt");
   if (el)
     el.innerHTML =
@@ -240,7 +240,7 @@ function receipt(sig, text) {
       esc(text) +
       " " +
       out("https://solscan.io/tx/" + sig, "Open receipt") +
-      "</p>";
+      (showAllocation ? ' · <a class="textlink" href="#/coin/' + esc(sig) + '?view=allocation">Check launch allocation</a>' : "") + "</p>";
 }
 function check(d, people) {
   if (new TextEncoder().encode(d.name).length > 32 || !d.name)
@@ -384,7 +384,7 @@ export function mount({ people, getWallet, connect, toast }) {
   try {
     pending = JSON.parse(localStorage.getItem(pendingKey));
   } catch {}
-  if (pending?.sig) receipt(pending.sig, "Last submitted launch.");
+  if (pending?.sig) receipt(pending.sig, "Last submitted launch.", pending.confirmed === true);
   function lock(yes) {
     busy = yes;
     for (const el of form.querySelectorAll("input,select,textarea,button"))
@@ -519,10 +519,10 @@ export function mount({ people, getWallet, connect, toast }) {
               );
               localStorage.setItem(
                 pendingKey,
-                JSON.stringify({ sig, unresolved: false }),
+                JSON.stringify({ sig, unresolved: false, confirmed:true }),
               );
               window.dispatchEvent(new Event("bitpack-launched"));
-              location.hash = "/coin/" + sig;
+              location.hash = "/coin/" + sig + "?view=allocation";
             } catch (err) {
               broken(err);
               if (launchSig) {
@@ -577,9 +577,10 @@ export function mount({ people, getWallet, connect, toast }) {
       ) {
         p.unresolved = false;
         localStorage.setItem(pendingKey, JSON.stringify(p));
+        if (!status.err) localStorage.setItem(pendingKey, JSON.stringify({...p, confirmed:true}));
         receipt(
           p.sig,
-          status.err ? "Previous launch failed." : "Previous launch confirmed.",
+          status.err ? "Previous launch failed." : "Previous launch confirmed.", !status.err,
         );
       } else if (form.isConnected) {
         receipt(p.sig, "Pending confirmation.");

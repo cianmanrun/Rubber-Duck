@@ -1,0 +1,44 @@
+name: Index BitPack reward receipts
+on:
+  schedule:
+    - cron: '4-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bitpack-reward-checkpoint
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: satpack
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: satpack/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Advance finalized reward checkpoints
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          path="repos/$GITHUB_REPOSITORY/contents/rewards.json"
+          gh api "$path?ref=ledger-data" > "$RUNNER_TEMP/current.json"
+          jq -r .content "$RUNNER_TEMP/current.json" | base64 -d > "$RUNNER_TEMP/rewards.json"
+          cp "$RUNNER_TEMP/rewards.json" "$RUNNER_TEMP/before.json"
+          index_status=0
+          node scripts/run-reward-index.mjs "$RUNNER_TEMP/rewards.json" || index_status=$?
+          if ! cmp -s "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/rewards.json"; then
+            jq -n --arg sha "$(jq -r .sha "$RUNNER_TEMP/current.json")" --rawfile file "$RUNNER_TEMP/rewards.json" \
+              '{branch:"ledger-data",message:"Refresh verified BitPack royalty and distribution records",sha:$sha,content:($file|@base64)}' |
+              gh api --method PUT "$path" --input - --silent
+          fi
+          exit "$index_status"
