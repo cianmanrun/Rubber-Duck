@@ -485,6 +485,14 @@ dialog h2 {
   border-radius: 12px;
   border: 1px solid var(--line);
 }
+.avatar-initials {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--panel, transparent);
+  color: var(--muted-label);
+  font: 600 14px var(--mono);
+}
 .person b {
   font-size: 15px;
   display: block;

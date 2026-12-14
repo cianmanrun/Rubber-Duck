@@ -46,6 +46,8 @@ const $ = (s) => document.querySelector(s),
   base = "#/",
   protocol = () => import("./protocol.js");
 mountProjectBar($("#project-bar"), toast);
+// Only a verified GitHub account can be used as a Pump reward destination.
+const rewardRecipients = people.filter((person) => person.id);
 let records = [],
   next = null,
   boardState = "loading",
@@ -253,7 +255,7 @@ function blankBoard() {
 const metric = (val, cap) =>
   '<div class="metric"><b>' + val + "</b><small>" + cap + "</small></div>";
 function home() {
-  const fan = [people[0], people[1], people[4]]
+  const fan = people.slice(0, 3)
     .map(
       (p, i) =>
         '<a class="portraitcard pc' +
@@ -288,14 +290,9 @@ function home() {
     ) +
     section(
       "Meet the contributors",
-      "Explore public code, quantum research and the vault linked to each person.",
+      "Explore Bitcoin Core development and post-quantum research.",
       '<div class="cards">' +
-        [
-          ...people.filter((p) => p.maintainerSource).slice(0, 3),
-          ...people.filter((p) => p.research).slice(0, 3),
-        ]
-          .map(card)
-          .join("") +
+        people.slice(0, 6).map((p) => card(p)).join("") +
         "</div>",
       more("#/contributors", "View all"),
     ) +
@@ -321,6 +318,7 @@ const inputSearch = (ph, sorts) =>
   "</select></div>";
 let directoryGroup = "all";
 function directory(v) {
+  const members = v ? rewardRecipients : people;
   const wanted = new URLSearchParams(location.hash.split("?")[1]).get("group");
   directoryGroup = Object.hasOwn(groups, wanted) ? wanted : "all";
   return (
@@ -328,16 +326,16 @@ function directory(v) {
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
-        ? "Every listed GitHub account maps to one public reward vault. Projects selecting the same person share that destination."
-        : "Explore Bitcoin Core development and Bitcoin quantum research. Each profile links the work and identity behind its reward vault.",
+        ? "Each recipient below has one GitHub-linked reward vault. Projects that select the same person share that destination."
+        : "Explore Bitcoin Core contributors and Bitcoin quantum researchers. Open a profile to see their work and sources.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
     Object.entries({ all: "Everyone", ...groups })
       .map(([key, label]) => {
         const count =
           key === "all"
-            ? people.length
-            : people.filter((p) => p.groups.includes(key)).length;
+            ? members.length
+            : members.filter((p) => p.groups.includes(key)).length;
         return (
           '<button type="button" data-people-group="' +
           key +
@@ -353,7 +351,7 @@ function directory(v) {
       .join("") +
     "</div>" +
     inputSearch("Search name or GitHub handle", [
-      ["featured", "Directory order"],
+      ["featured", "Featured first"],
       ["name", "Name A–Z"],
     ]) +
     '<div id="results"></div>'
@@ -361,7 +359,7 @@ function directory(v) {
 }
 function renderDirectory(v) {
   const q = ($("#search")?.value || "").trim().toLowerCase(),
-    a = people.filter(
+    a = (v ? rewardRecipients : people).filter(
       (p) =>
         (directoryGroup === "all" || p.groups.includes(directoryGroup)) &&
         [p.name, p.login, roleText(p), ...p.groups.map((k) => groups[k])]
@@ -470,6 +468,14 @@ function showBoard(refreshSort = true) {
 }
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
+  if (!p.id)
+    return (
+      '<header class="intro">' + avatar(p) + "<h1>" + esc(p.name) +
+      '.</h1><p class="labels">' + esc(roleText(p)) + "</p>" +
+      personSocials(p) + '</header><div class="workspace">' +
+      workPanel(p) + '<div>' + identityPanel(p) +
+      '<article class="panel"><h2>Reward vault</h2><p>A GitHub identity has yet to be verified for this researcher. Pairing will be available once their reward destination is confirmed.</p></article></div></div>'
+    );
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),
     ata = api.quoteAccount(p.id).toBase58();
@@ -723,7 +729,7 @@ async function render() {
   const [route, id] = current();
   frame(route);
   const p = people.find(
-    (p) => p.login.toLowerCase() === String(id).toLowerCase(),
+    (p) => (p.login || p.slug).toLowerCase() === String(id).toLowerCase(),
   );
   const label =
     {
@@ -751,7 +757,7 @@ async function render() {
         break;
       case "create":
         createModule = await import("./create.js");
-        html = createModule.page(people);
+        html = createModule.page(rewardRecipients);
         break;
       case "contributors":
       case "vaults":
@@ -829,7 +835,7 @@ async function render() {
     coinExtras(detail, generation).catch(() => {});
   if (route === "create")
     createModule.mount({
-      people,
+      people: rewardRecipients,
       getWallet: () => wallet,
       connect: walletDialog,
       toast,
@@ -901,7 +907,7 @@ async function refresh() {
         .catch(() => (boardState = "error"))
         .finally(patch),
       api
-        .balances(people)
+        .balances(rewardRecipients)
         .then((s) => {
           balances = Object.fromEntries(
             Object.entries(s).map(([id, x]) => [id, api.formatWBTC(x)]),

@@ -1,5 +1,248 @@
 [
   {
+    "name": "Adam Back",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Historical analysis of Bitcoin’s transition to quantum resistance",
+        "url": "https://spiral.imperial.ac.uk/server/api/core/bitstreams/0d8bf25b-8c2f-4f09-ba84-0b274974d829/content#page=137"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "adam3us",
+    "id": "6041133",
+    "x": "adam3us",
+    "xSource": "https://x.com/adam3us/status/948105646062391297",
+    "research": {
+      "role": "Early migration research",
+      "title": "Commitments for a quantum-resistant migration",
+      "detail": "Discussed how a commitment made before revealing a public key could help protect owners moving coins to new keys.",
+      "url": "https://x.com/adam3us/status/948105646062391297"
+    },
+    "image": "portraits/adam3us.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/adam3us",
+      "asset": "https://pbs.twimg.com/profile_images/1364645619705511936/IGTT_tnL_400x400.jpg"
+    }
+  },
+  {
+    "name": "Pieter Wuille",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      },
+      {
+        "label": "Further reading",
+        "title": "SegWit commitment to post-quantum witness data",
+        "url": "https://delvingbitcoin.org/t/segwit-commitment-to-post-quantum-witness-data/2702"
+      },
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/08/07/#segwit-commitment-to-post-quantum-witness-data"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "sipa",
+    "id": "548488",
+    "x": "pwuille",
+    "xSource": "https://2022.tabconf.com/speakers-2022/",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/56fa33eac63c37513305841ff1bd73f56ad92322",
+    "title": "doc: add release note for the reduced memory usage of witnesses",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/sipa.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/pwuille",
+      "asset": "https://pbs.twimg.com/profile_images/1906126734535094272/EbEjvOhd_400x400.jpg"
+    }
+  },
+  {
+    "name": "Gregory Maxwell",
+    "work": [],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "gmaxwell",
+    "id": "858454",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/a083f75ba79d465f15fddba7b00ca02e31bb3d40",
+    "title": "Update assumevalid, minimumchainwork, and getchaintxstats to height 563378.",
+    "research": {
+      "role": "Early signature research",
+      "title": "Hash-based signatures for Bitcoin",
+      "detail": "Discussed Lamport and Merkle constructions and their trade-offs on the Bitcoin development mailing list.",
+      "url": "https://mirror.b10c.me/lists/bitcoindev/CAAS2fgTPFHGQVs8qUj%2B8NyRQ3Ym%3Dws%3D_%2BFuWWvyYra5r-PZsdQ%40mail.gmail.com/"
+    },
+    "image": "portraits/gmaxwell.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/gmaxwell",
+      "asset": "https://avatars.githubusercontent.com/u/858454?s=240"
+    }
+  },
+  {
+    "name": "Matt Corallo",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      },
+      {
+        "label": "Further reading",
+        "title": "Technical discussion on the Bitcoin development mailing list",
+        "url": "https://groups.google.com/g/bitcoindev/c/8O857bRSVV8/m/4cM-7pf4AgAJ"
+      },
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2025/01/03/#quantum-computer-upgrade-path"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "TheBlueMatt",
+    "id": "649246",
+    "x": "TheBlueMatt",
+    "xSource": "https://2022.tabconf.com/speakers-2022/",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/3c3548a70eedb8dcf6a4a8d605a4a12e814c7cac",
+    "title": "validation: clarify final |= BLOCK_FAILED_VALID in InvalidateBlock",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/TheBlueMatt.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/previousYearSpeaker/MattCorallo.webp"
+    }
+  },
+  {
+    "name": "Andrew Poelstra",
+    "work": [],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "apoelstra",
+    "id": "1351933",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/214d9055acdd72189a2f415477ce472ca8db4191",
+    "title": "fuzz: replace every fuzzer-controlled loop with a LIMITED_WHILE loop",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/apoelstra.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/previousYearSpeaker/AndrewPoelstra.webp"
+    }
+  },
+  {
+    "name": "Jameson Lopp",
+    "work": [],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "jlopp",
+    "id": "288011",
+    "x": "lopp",
+    "xSource": "https://github.com/jlopp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/6967e8e8abbc35ac98e8e3745a8bbed56e77526f",
+    "title": "add more bad p2p ports",
+    "research": {
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    },
+    "image": "portraits/jlopp.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/2025Speakers/Jameson%20Lopp.webp"
+    }
+  },
+  {
+    "name": "Tadge Dryja",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/12/04/#post-quantum-recovery-framework"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "adiabat",
+    "id": "22841402",
+    "research": {
+      "role": "Recovery proposal",
+      "title": "Post Quantum Recovery Framework",
+      "detail": "Described consensus changes that could help owners recover existing outputs after an elliptic-curve break.",
+      "url": "https://delvingbitcoin.org/t/post-quantum-recovery-framework/3099"
+    },
+    "image": "portraits/adiabat.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/2026Speakers/Tadge%20Dryja.webp"
+    }
+  },
+  {
+    "name": "Olaoluwa Osuntokun",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/05/01/#post-quantum-bip86-recovery-using-zk-stark-proofs-of-bip32-seeds"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "Roasbeef",
+    "id": "998190",
+    "x": "roasbeef",
+    "xSource": "https://github.com/Roasbeef",
+    "research": {
+      "role": "Wallet recovery research",
+      "title": "Post-quantum recovery of BIP86 outputs",
+      "detail": "Presented work on proving knowledge of a wallet seed to recover funds if existing signatures become vulnerable.",
+      "url": "https://groups.google.com/g/bitcoindev/c/Q06piCEJhkI"
+    },
+    "image": "portraits/Roasbeef.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/roasbeef",
+      "asset": "https://pbs.twimg.com/profile_images/862769307847086080/NjfDzNYu_400x400.jpg"
+    }
+  },
+  {
     "login": "achow101",
     "id": "3782274",
     "name": "Ava Chow",
@@ -32,29 +275,151 @@
     }
   },
   {
-    "login": "Sjors",
-    "id": "10217",
-    "name": "Sjors Provoost",
-    "x": "sjorstr",
-    "image": "portraits/Sjors.webp",
-    "commit": "https://github.com/bitcoin/bitcoin/commit/1575462b22b8584a49103eee7ad5a7ccf3289c4b",
-    "title": "guix: backport oscrypto PBKDF2 timing fix",
-    "date": "2026-12-01T15:55:31Z",
-    "groups": [
-      "core"
+    "name": "Jonas Nick",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      },
+      {
+        "label": "Further reading",
+        "title": "SHRINCS signature specification",
+        "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+      }
     ],
-    "xSource": "https://nostr.sprovoost.nl/@sjorsx",
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "jonasnick",
+    "id": "2582071",
+    "x": "n1ckler",
+    "xSource": "https://nickler.ninja/",
+    "identitySource": "https://nickler.ninja/",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/f9ca0fe44ec673695e601045630f151a806e000d",
+    "title": "Fix combinerawtransaction RPC help result section",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/jonasnick.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/jonasnick",
+      "asset": "https://avatars.githubusercontent.com/u/2582071?s=240"
+    }
+  },
+  {
+    "login": "EthanHeilman",
+    "id": "274814",
+    "name": "Ethan Heilman",
+    "image": "portraits/EthanHeilman.webp",
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "x": "Ethan_Heilman",
+    "xSource": "https://ethanheilman.com/",
     "work": [
       {
         "label": "Bitcoin Core · merged pull request",
-        "title": "net: only monitor select exceptions while connecting",
-        "url": "https://github.com/bitcoin/bitcoin/pull/36716"
+        "title": "tests: improves tapscript unit tests",
+        "url": "https://github.com/bitcoin/bitcoin/pull/31640"
+      },
+      {
+        "label": "Further reading",
+        "title": "SHRINCS signature specification",
+        "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
       }
     ],
+    "commit": "https://github.com/bitcoin/bitcoin/commit/e3d7533ac954516d87a09b230c2898f5c9b1e213",
+    "title": "test: improves tapscript unit tests",
+    "date": "2025-04-21T15:38:15Z",
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Co-authored the proposal for Bitcoin outputs that limit long-term public key exposure.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
     "portraitSource": {
       "label": "X profile image",
-      "url": "https://x.com/sjorstr",
-      "asset": "https://pbs.twimg.com/profile_images/2124524980771655680/4n_iLsbd_400x400.jpg"
+      "url": "https://x.com/Ethan_Heilman",
+      "asset": "https://pbs.twimg.com/profile_images/2456704623/0gcv1qbepzafmpo3wyk7_400x400.png"
+    }
+  },
+  {
+    "name": "Johnson Lau",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Historical analysis of Bitcoin’s transition to quantum resistance",
+        "url": "https://spiral.imperial.ac.uk/server/api/core/bitstreams/0d8bf25b-8c2f-4f09-ba84-0b274974d829/content#page=137"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "jl2012",
+    "id": "8403418",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/72422ce396b8eba7b1a72c171c2f07dae691d1b5",
+    "title": "Implement Tapscript script validation rules (BIP 342)",
+    "research": {
+      "role": "Early migration design",
+      "title": "Early commitment-based migration proposal",
+      "detail": "Adam Back and subsequent academic work attribute an early commitment-based migration idea to Johnson Lau.",
+      "url": "https://x.com/adam3us/status/947900422697742337"
+    },
+    "image": "portraits/jl2012.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/jl2012",
+      "asset": "https://avatars.githubusercontent.com/u/8403418?s=240"
+    }
+  },
+  {
+    "name": "Tim Ruffing",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      },
+      {
+        "label": "Further reading",
+        "title": "Quantum security of Taproot commitments",
+        "url": "https://eprint.iacr.org/2025/1307"
+      },
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2025/08/01/#security-against-quantum-computers-with-taproot-as-a-commitment-scheme"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "real-or-random",
+    "id": "1071625",
+    "x": "real_or_random",
+    "xSource": "https://github.com/real-or-random",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/51877f2fc5eb02b4229258b4b43731c4da843793",
+    "title": "test: Update BIP324 test vectors",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/real-or-random.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/real-or-random",
+      "asset": "https://avatars.githubusercontent.com/u/1071625?s=240"
     }
   },
   {
@@ -67,7 +432,8 @@
     "title": "fuzz: push a message to an actually connected node in connman target",
     "date": "2026-11-04T19:50:57Z",
     "groups": [
-      "core"
+      "core",
+      "quantum"
     ],
     "xSource": "https://github.com/darosior",
     "work": [
@@ -80,12 +446,23 @@
         "label": "Bitcoin Improvement Proposal · co-author",
         "title": "BIP 379 · Miniscript",
         "url": "https://github.com/bitcoin/bips/blob/master/bip-0379.md"
+      },
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
       }
     ],
     "portraitSource": {
       "label": "X profile image",
       "url": "https://x.com/darosior",
       "asset": "https://pbs.twimg.com/profile_images/2098501862467235840/aIEM8eF3_400x400.jpg"
+    },
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
     }
   },
   {
@@ -98,7 +475,8 @@
     "title": "Merge bitcoin/bitcoin#36753: rpc: Report -rpcwhitelist denials as JSON-RPC errors",
     "date": "2026-12-12T08:38:11Z",
     "groups": [
-      "core"
+      "core",
+      "quantum"
     ],
     "xSource": "https://brink.dev/programs",
     "work": [
@@ -106,6 +484,11 @@
         "label": "Bitcoin Core · merged pull request",
         "title": "[32.x] v32.2rc1",
         "url": "https://github.com/bitcoin/bitcoin/pull/37187"
+      },
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
       }
     ],
     "maintainerSource": "https://github.com/bitcoin/bitcoin/commit/8081927c3329",
@@ -113,6 +496,349 @@
       "label": "X profile image",
       "url": "https://x.com/fanquake",
       "asset": "https://pbs.twimg.com/profile_images/1259393217272766465/eL9Rbb0m_400x400.jpg"
+    },
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    }
+  },
+  {
+    "name": "Mark Erhardt (Murch)",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "murchandamus",
+    "id": "4060799",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/0429c503fb0500e425e9a4c8251606128e66872f",
+    "title": "bench: Replace Coin Selection bench",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/murchandamus.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/murchandamus",
+      "asset": "https://avatars.githubusercontent.com/u/4060799?s=240"
+    }
+  },
+  {
+    "name": "Jeremy Rubin",
+    "work": [],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "JeremyRubin",
+    "id": "886523",
+    "x": "jeremyrubin",
+    "xSource": "https://github.com/JeremyRubin",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/0652dc53b291bd295caff4093ec2854fd4b34645",
+    "title": "[BugFix]: Do not allow deserializing PSBT with empty PSBT_OUT_TAP_TREE",
+    "research": {
+      "role": "Bitcoin Script research",
+      "title": "Quantum Bitcoin with OP_CAT",
+      "detail": "Explored using OP_CAT and Lamport signatures for quantum-resistant spending conditions.",
+      "url": "https://rubin.io/blog/2021/07/06/quantum-bitcoin/"
+    },
+    "image": "portraits/JeremyRubin.webp",
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/jeremyrubin",
+      "asset": "https://pbs.twimg.com/profile_images/1916892557079969794/6MQGY78M_400x400.jpg"
+    }
+  },
+  {
+    "login": "cryptoquick",
+    "id": "285690",
+    "name": "Hunter Beast",
+    "image": "portraits/cryptoquick.webp",
+    "groups": [
+      "quantum"
+    ],
+    "x": "cryptoquick",
+    "xSource": "https://github.com/cryptoquick",
+    "work": [
+      {
+        "label": "Bitcoin BIPs · proposal pull request",
+        "title": "Propose Pay-to-Merkle-Root",
+        "url": "https://github.com/bitcoin/bips/pull/1670"
+      }
+    ],
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Introduced the Pay-to-Merkle-Root proposal in the Bitcoin BIPs repository.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/cryptoquick",
+      "asset": "https://pbs.twimg.com/profile_images/1907408794952376320/Q058mm2B_400x400.jpg"
+    }
+  },
+  {
+    "login": "Isabelfoxenduke",
+    "id": "110147802",
+    "name": "Isabel Foxen Duke",
+    "image": "portraits/Isabelfoxenduke.webp",
+    "groups": [
+      "quantum"
+    ],
+    "x": "isabelfoxenduke",
+    "xSource": "https://github.com/Isabelfoxenduke",
+    "work": [
+      {
+        "label": "TABConf · workshop proposal",
+        "title": "Using BIP 360 addresses on Signet",
+        "url": "https://github.com/TABConf/7.tabconf.com/issues/79"
+      }
+    ],
+    "research": {
+      "title": "BIP 360 · Pay-to-Merkle-Root",
+      "role": "BIP 360 co-author",
+      "detail": "Co-authored BIP 360 and led an editorial rewrite explaining its design and quantum threat model.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+    },
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/isabelfoxenduke",
+      "asset": "https://pbs.twimg.com/profile_images/1876045389972807681/dgw-lS0F_400x400.jpg"
+    }
+  },
+  {
+    "name": "conduition",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "login": "conduition",
+    "id": "130806907",
+    "x": "conduition_io",
+    "xSource": "https://github.com/conduition",
+    "identitySource": "https://conduition.io/",
+    "research": {
+      "role": "SHRINCS co-author",
+      "title": "SHRINCS · A Compact Hash-Based Signature Scheme",
+      "detail": "Co-authored the draft specifying a compact hash-based post-quantum signature scheme.",
+      "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+    },
+    "image": "portraits/conduition.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/conduition",
+      "asset": "https://avatars.githubusercontent.com/u/130806907?s=240"
+    }
+  },
+  {
+    "name": "Clara Shikhelman",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2025/06/06/#quantum-computing-report"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "ClaraShk",
+    "id": "33697523",
+    "x": "ClaraShik",
+    "xSource": "https://www.pq-bitcoin.org/archive",
+    "identitySource": "https://clarashk.github.io/",
+    "research": {
+      "role": "Research report co-author",
+      "title": "Bitcoin and Quantum Computing",
+      "detail": "Co-authored the Chaincode Labs report on Bitcoin’s quantum exposure and possible migration paths.",
+      "url": "https://chaincode.com/bitcoin-post-quantum.pdf"
+    },
+    "image": "portraits/ClaraShk.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/2026Speakers/Clara%20Shikhelman.webp"
+    }
+  },
+  {
+    "name": "Ahmet Kurt",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/09/25/#proposal-for-a-post-quantum-lightning-network"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "ahmet-kurt",
+    "id": "24353683",
+    "identitySource": "https://github.com/ahmet-kurt/pq-rust-lightning",
+    "research": {
+      "role": "Lightning research",
+      "title": "Post-quantum Lightning protocols",
+      "detail": "Proposed post-quantum protection for Lightning’s off-chain protocols and published a research implementation.",
+      "url": "https://delvingbitcoin.org/t/pqln-post-quantum-security-for-the-bitcoin-lightning-networks-off-chain-surfaces/2893"
+    },
+    "image": "portraits/ahmet-kurt.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/ahmet-kurt",
+      "asset": "https://avatars.githubusercontent.com/u/24353683?s=240"
+    }
+  },
+  {
+    "name": "Anthony Milton",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2025/06/06/#quantum-computing-report"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "deadmanoz",
+    "id": "62584182",
+    "x": "ozdeadman",
+    "xSource": "https://github.com/deadmanoz",
+    "identitySource": "https://www.pq-bitcoin.org/archive",
+    "research": {
+      "role": "Research report co-author",
+      "title": "Bitcoin and Quantum Computing",
+      "detail": "Co-authored the Chaincode Labs report on Bitcoin’s quantum exposure and possible migration paths.",
+      "url": "https://chaincode.com/bitcoin-post-quantum.pdf"
+    },
+    "image": "portraits/deadmanoz.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/deadmanoz",
+      "asset": "https://avatars.githubusercontent.com/u/62584182?s=240"
+    }
+  },
+  {
+    "name": "Antoine Riard",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/10/02/#continued-discussion-of-pqc-output-types"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "ariard",
+    "id": "23310655",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/1056bbdfcd40b6bc4e16844c6da5cf666e87b1bc",
+    "title": "Address comments remaining from #25353",
+    "research": {
+      "role": "Protocol review",
+      "title": "Post-quantum output design",
+      "detail": "Reviewed proposed output structures and their implications for transaction validation.",
+      "url": "https://delvingbitcoin.org/t/pqc-output-type-discussion/2749/18"
+    },
+    "image": "portraits/ariard.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/ariard",
+      "asset": "https://avatars.githubusercontent.com/u/23310655?s=240"
+    }
+  },
+  {
+    "name": "Christian Papathanasiou",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "christian-papathanasiou",
+    "research": {
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    }
+  },
+  {
+    "name": "Cory Fields",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
+      },
+      {
+        "label": "Further reading",
+        "title": "Technical discussion on the Bitcoin development mailing list",
+        "url": "https://groups.google.com/g/bitcoindev/c/ARMwWdWcz9A"
+      },
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/12/04/#quantum-landmines-and-vulnerable-coin-auctions"
+      }
+    ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "theuni",
+    "id": "417043",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/0bc9d354dfd8074d1c36a891a69b6585a8775c65",
+    "title": "multi_index: fix compilation failure with boost >= 1.91",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/theuni.webp",
+    "portraitSource": {
+      "label": "MIT Bitcoin Expo speaker portrait",
+      "url": "https://mitbitcoinexpo.org/speakers",
+      "asset": "https://mitbitcoinexpo.org/2025Speakers/Cory%20Fields.webp"
+    }
+  },
+  {
+    "name": "Daniel Buchner",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/05/01/#proposal-to-embed-post-quantum-keys-in-tapscript-without-consensus-changes"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "csuwildcat",
+    "id": "131786",
+    "research": {
+      "role": "Protocol proposal",
+      "title": "Committing to post-quantum keys in tapscript",
+      "detail": "Proposed committing to post-quantum keys in existing scripts to prepare for later migration.",
+      "url": "https://groups.google.com/g/bitcoindev/c/jn7COyeHtW0"
+    },
+    "image": "portraits/csuwildcat.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/csuwildcat",
+      "asset": "https://avatars.githubusercontent.com/u/131786?s=240"
     }
   },
   {
@@ -142,55 +868,61 @@
     }
   },
   {
-    "login": "dergoegge",
-    "id": "8077169",
-    "name": "Niklas Gögge",
-    "x": "dergoegge",
-    "image": "portraits/dergoegge.webp",
-    "commit": "https://github.com/bitcoin/bitcoin/commit/5820537e1b4b8379fa64aaced33e9266e78eebd4",
-    "title": "Remove my key from SECURITY.md",
-    "date": "2026-09-25T11:26:52Z",
-    "groups": [
-      "core"
-    ],
-    "xSource": "https://github.com/dergoegge",
+    "name": "Giulio Golinelli",
     "work": [
       {
-        "label": "Bitcoin Core · merged pull request",
-        "title": "allocators: Apply manual ASan poisoning to `PoolResource`",
-        "url": "https://github.com/bitcoin/bitcoin/pull/32581"
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/02/06/#falcon-post-quantum-signature-scheme-proposal"
       }
     ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "giuliocsr",
+    "id": "18659044",
+    "identitySource": "https://github.com/giuliocsr/bitcoin-falcon",
+    "research": {
+      "role": "Signature proposal",
+      "title": "Falcon signature verification for Bitcoin",
+      "detail": "Proposed integrating Falcon verification into Bitcoin and published a prototype.",
+      "url": "https://groups.google.com/g/bitcoindev/c/PsClmK4Em1E"
+    },
+    "image": "portraits/giuliocsr.webp",
     "portraitSource": {
-      "label": "X profile image",
-      "url": "https://x.com/dergoegge",
-      "asset": "https://pbs.twimg.com/profile_images/1974713599198187520/Ib-WyYWe_400x400.jpg"
+      "label": "GitHub profile image",
+      "url": "https://github.com/giuliocsr",
+      "asset": "https://avatars.githubusercontent.com/u/18659044?s=240"
     }
   },
   {
-    "login": "furszy",
-    "id": "5377650",
-    "name": "Matias Furszyfer",
-    "x": null,
-    "image": "portraits/furszy.webp",
-    "commit": "https://github.com/bitcoin/bitcoin/commit/399a5a3805884e7ac5a2cbdf616be8c9041bc2bd",
-    "title": "test: migrate a wallet with a leftover journal at its location",
-    "date": "2026-11-24T20:59:42Z",
-    "groups": [
-      "core"
-    ],
-    "xSource": null,
+    "name": "Greg Sanders",
     "work": [
       {
-        "label": "Bitcoin Core · merged pull request",
-        "title": "wallet: make migration more robust against failures",
-        "url": "https://github.com/bitcoin/bitcoin/pull/34193"
+        "label": "Further reading",
+        "title": "Joint statement on prioritizing post-quantum signatures",
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166"
       }
     ],
+    "groups": [
+      "core",
+      "quantum"
+    ],
+    "login": "instagibbs",
+    "id": "5767891",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/d8c1eb7e8d3a1bc99313c4e70b36d874ce865f5f",
+    "title": "txrequest: forget announcements by type, keep orphan parent requests",
+    "research": {
+      "role": "Protocol design",
+      "title": "Design for a Bitcoin cryptography upgrade",
+      "detail": "Co-developed the design for a new Bitcoin output type that combines a conventional signature with a hash-based post-quantum signature.",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338"
+    },
+    "image": "portraits/instagibbs.webp",
     "portraitSource": {
-      "label": "Chaincode Labs portrait",
-      "url": "https://chaincode.com/team",
-      "asset": "https://chaincode.com/assets/images/mfurszy.jpeg"
+      "label": "GitHub profile image",
+      "url": "https://github.com/instagibbs",
+      "asset": "https://avatars.githubusercontent.com/u/5767891?s=240"
     }
   },
   {
@@ -218,6 +950,109 @@
       "label": "X profile image",
       "url": "https://x.com/hhebasto",
       "asset": "https://pbs.twimg.com/profile_images/1225726139341078528/Erad9FVB_400x400.jpg"
+    }
+  },
+  {
+    "name": "Ian Smith",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "ian-smith",
+    "research": {
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    }
+  },
+  {
+    "name": "James Tagg",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/11/06/#qsave-for-unmigrated-coins"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "james-tagg",
+    "research": {
+      "role": "Migration proposal",
+      "title": "QSAVE migration proposals",
+      "detail": "Published proposals for a second spending factor and recovery during a post-quantum transition.",
+      "url": "https://groups.google.com/g/bitcoindev/c/5G38b3JL9fA"
+    }
+  },
+  {
+    "name": "Jesse Posner",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2025/07/25/#research-indicates-common-bitcoin-primitives-are-compatible-with-quantum-resistant-signature-algorithms"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "jesseposner",
+    "id": "12010116",
+    "x": "jesseposner",
+    "xSource": "https://github.com/jesseposner",
+    "research": {
+      "role": "Wallet research",
+      "title": "Post-quantum wallets and threshold signatures",
+      "detail": "Examined how HD wallets, silent payments and threshold signing could work under post-quantum assumptions.",
+      "url": "https://delvingbitcoin.org/t/post-quantum-hd-wallets-silent-payments-key-aggregation-and-threshold-signatures/1854"
+    },
+    "image": "portraits/jesseposner.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/jesseposner",
+      "asset": "https://avatars.githubusercontent.com/u/12010116?s=240"
+    }
+  },
+  {
+    "name": "Joe Ross",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "joe-ross",
+    "research": {
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    }
+  },
+  {
+    "login": "jonatack",
+    "id": "2415484",
+    "name": "Jon Atack",
+    "x": "jonatack",
+    "image": "portraits/jonatack.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/800ad9c3c0c4cbd09653e7889bf981d7ed557759",
+    "title": "doc: release note I2P ElGamal sunset",
+    "date": "2026-08-12T19:02:49Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://stephanlivera.com/episode/124/",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "cli: return local services in -netinfo",
+        "url": "https://github.com/bitcoin/bitcoin/pull/31886"
+      }
+    ],
+    "portraitSource": {
+      "label": "X profile image",
+      "url": "https://x.com/jonatack",
+      "asset": "https://pbs.twimg.com/profile_images/1786843401259761664/LbtwcnAV_400x400.jpg"
     }
   },
   {
@@ -252,29 +1087,175 @@
     }
   },
   {
-    "login": "jonatack",
-    "id": "2415484",
-    "name": "Jon Atack",
-    "x": "jonatack",
-    "image": "portraits/jonatack.webp",
-    "commit": "https://github.com/bitcoin/bitcoin/commit/800ad9c3c0c4cbd09653e7889bf981d7ed557759",
-    "title": "doc: release note I2P ElGamal sunset",
-    "date": "2026-08-12T19:02:49Z",
+    "login": "furszy",
+    "id": "5377650",
+    "name": "Matias Furszyfer",
+    "x": null,
+    "image": "portraits/furszy.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/399a5a3805884e7ac5a2cbdf616be8c9041bc2bd",
+    "title": "test: migrate a wallet with a leftover journal at its location",
+    "date": "2026-11-24T20:59:42Z",
     "groups": [
       "core"
     ],
-    "xSource": "https://stephanlivera.com/episode/124/",
+    "xSource": null,
     "work": [
       {
         "label": "Bitcoin Core · merged pull request",
-        "title": "cli: return local services in -netinfo",
-        "url": "https://github.com/bitcoin/bitcoin/pull/31886"
+        "title": "wallet: make migration more robust against failures",
+        "url": "https://github.com/bitcoin/bitcoin/pull/34193"
+      }
+    ],
+    "portraitSource": {
+      "label": "Chaincode Labs portrait",
+      "url": "https://chaincode.com/team",
+      "asset": "https://chaincode.com/assets/images/mfurszy.jpeg"
+    }
+  },
+  {
+    "name": "Mike Casey",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/03/06/#hourglass-v2-update"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "mike-casey",
+    "research": {
+      "role": "Migration proposal",
+      "title": "Hourglass V2",
+      "detail": "Published an update to the proposed restrictions on spending certain quantum-exposed legacy outputs.",
+      "url": "https://groups.google.com/g/bitcoindev/c/0E1UyyQIUA0"
+    }
+  },
+  {
+    "name": "Mikhail Kudinov",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "login": "error0024",
+    "id": "46673418",
+    "identitySource": "https://error0024.github.io/cv/",
+    "research": {
+      "role": "SHRINCS co-author",
+      "title": "SHRINCS · A Compact Hash-Based Signature Scheme",
+      "detail": "Co-authored the draft specifying a compact hash-based post-quantum signature scheme.",
+      "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+    },
+    "image": "portraits/error0024.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/error0024",
+      "asset": "https://avatars.githubusercontent.com/u/46673418?s=240"
+    }
+  },
+  {
+    "name": "Nikita Karetnikov",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/07/03/#lattice-based-signatures"
+      }
+    ],
+    "groups": [
+      "quantum"
+    ],
+    "login": "nkaretnikov",
+    "id": "10469885",
+    "research": {
+      "role": "Signature research",
+      "title": "Lattice-based signatures",
+      "detail": "Examined lattice-based signature designs and their trade-offs for Bitcoin.",
+      "url": "https://delvingbitcoin.org/t/pqc-lattice-based-signatures/2522"
+    },
+    "image": "portraits/nkaretnikov.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/nkaretnikov",
+      "asset": "https://avatars.githubusercontent.com/u/10469885?s=240"
+    }
+  },
+  {
+    "login": "dergoegge",
+    "id": "8077169",
+    "name": "Niklas Gögge",
+    "x": "dergoegge",
+    "image": "portraits/dergoegge.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/5820537e1b4b8379fa64aaced33e9266e78eebd4",
+    "title": "Remove my key from SECURITY.md",
+    "date": "2026-09-25T11:26:52Z",
+    "groups": [
+      "core"
+    ],
+    "xSource": "https://github.com/dergoegge",
+    "work": [
+      {
+        "label": "Bitcoin Core · merged pull request",
+        "title": "allocators: Apply manual ASan poisoning to `PoolResource`",
+        "url": "https://github.com/bitcoin/bitcoin/pull/32581"
       }
     ],
     "portraitSource": {
       "label": "X profile image",
-      "url": "https://x.com/jonatack",
-      "asset": "https://pbs.twimg.com/profile_images/1786843401259761664/LbtwcnAV_400x400.jpg"
+      "url": "https://x.com/dergoegge",
+      "asset": "https://pbs.twimg.com/profile_images/1974713599198187520/Ib-WyYWe_400x400.jpg"
+    }
+  },
+  {
+    "name": "Oleksandr Kurbatov",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "oleksandr-kurbatov",
+    "research": {
+      "role": "SHRINCS co-author",
+      "title": "SHRINCS · A Compact Hash-Based Signature Scheme",
+      "detail": "Co-authored the draft specifying a compact hash-based post-quantum signature scheme.",
+      "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+    }
+  },
+  {
+    "name": "Pierre-Luc Dallaire-Demers",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "slug": "pierre-luc-dallaire-demers",
+    "research": {
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+    }
+  },
+  {
+    "name": "remix7531",
+    "work": [],
+    "groups": [
+      "quantum"
+    ],
+    "login": "remix7531",
+    "id": "131352678",
+    "x": "remix7531",
+    "xSource": "https://github.com/remix7531",
+    "research": {
+      "role": "SHRINCS co-author",
+      "title": "SHRINCS · A Compact Hash-Based Signature Scheme",
+      "detail": "Co-authored the draft specifying a compact hash-based post-quantum signature scheme.",
+      "url": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md"
+    },
+    "image": "portraits/remix7531.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/remix7531",
+      "asset": "https://avatars.githubusercontent.com/u/131352678?s=240"
     }
   },
   {
@@ -332,94 +1313,63 @@
     }
   },
   {
-    "login": "cryptoquick",
-    "id": "285690",
-    "name": "Hunter Beast",
-    "image": "portraits/cryptoquick.webp",
+    "name": "Shinobi",
+    "work": [
+      {
+        "label": "Further reading",
+        "title": "Bitcoin Optech technical coverage",
+        "url": "https://bitcoinops.org/en/newsletters/2026/08/07/#layered-quantum-recovery-of-hashed-addresses"
+      }
+    ],
     "groups": [
       "quantum"
     ],
-    "x": "cryptoquick",
-    "xSource": "https://github.com/cryptoquick",
-    "work": [
-      {
-        "label": "Bitcoin BIPs · proposal pull request",
-        "title": "Propose Pay-to-Merkle-Root",
-        "url": "https://github.com/bitcoin/bips/pull/1670"
-      }
-    ],
+    "slug": "shinobi",
     "research": {
-      "title": "BIP 360 · Pay-to-Merkle-Root",
-      "role": "BIP 360 co-author",
-      "detail": "Introduced the Pay-to-Merkle-Root proposal in the Bitcoin BIPs repository.",
-      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
-    },
-    "portraitSource": {
-      "label": "X profile image",
-      "url": "https://x.com/cryptoquick",
-      "asset": "https://pbs.twimg.com/profile_images/1907408794952376320/Q058mm2B_400x400.jpg"
+      "role": "Recovery proposal",
+      "title": "Post-quantum recovery of hashed addresses",
+      "detail": "Proposed a layered recovery path for Bitcoin held at addresses that commit to a hash.",
+      "url": "https://groups.google.com/g/bitcoindev/c/gtxpSxgG7E4"
     }
   },
   {
-    "login": "EthanHeilman",
-    "id": "274814",
-    "name": "Ethan Heilman",
-    "image": "portraits/EthanHeilman.webp",
+    "login": "Sjors",
+    "id": "10217",
+    "name": "Sjors Provoost",
+    "x": "sjorstr",
+    "image": "portraits/Sjors.webp",
+    "commit": "https://github.com/bitcoin/bitcoin/commit/1575462b22b8584a49103eee7ad5a7ccf3289c4b",
+    "title": "guix: backport oscrypto PBKDF2 timing fix",
+    "date": "2026-12-01T15:55:31Z",
     "groups": [
-      "core",
-      "quantum"
+      "core"
     ],
-    "x": "Ethan_Heilman",
-    "xSource": "https://ethanheilman.com/",
+    "xSource": "https://nostr.sprovoost.nl/@sjorsx",
     "work": [
       {
         "label": "Bitcoin Core · merged pull request",
-        "title": "tests: improves tapscript unit tests",
-        "url": "https://github.com/bitcoin/bitcoin/pull/31640"
+        "title": "net: only monitor select exceptions while connecting",
+        "url": "https://github.com/bitcoin/bitcoin/pull/36716"
       }
     ],
-    "commit": "https://github.com/bitcoin/bitcoin/commit/e3d7533ac954516d87a09b230c2898f5c9b1e213",
-    "title": "test: improves tapscript unit tests",
-    "date": "2025-04-21T15:38:15Z",
-    "research": {
-      "title": "BIP 360 · Pay-to-Merkle-Root",
-      "role": "BIP 360 co-author",
-      "detail": "Co-authored the proposal for Bitcoin outputs that limit long-term public key exposure.",
-      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
-    },
     "portraitSource": {
       "label": "X profile image",
-      "url": "https://x.com/Ethan_Heilman",
-      "asset": "https://pbs.twimg.com/profile_images/2456704623/0gcv1qbepzafmpo3wyk7_400x400.png"
+      "url": "https://x.com/sjorstr",
+      "asset": "https://pbs.twimg.com/profile_images/2124524980771655680/4n_iLsbd_400x400.jpg"
     }
   },
   {
-    "login": "Isabelfoxenduke",
-    "id": "110147802",
-    "name": "Isabel Foxen Duke",
-    "image": "portraits/Isabelfoxenduke.webp",
+    "name": "Steve Vaile",
+    "work": [],
     "groups": [
       "quantum"
     ],
-    "x": "isabelfoxenduke",
-    "xSource": "https://github.com/Isabelfoxenduke",
-    "work": [
-      {
-        "label": "TABConf · workshop proposal",
-        "title": "Using BIP 360 addresses on Signet",
-        "url": "https://github.com/TABConf/7.tabconf.com/issues/79"
-      }
-    ],
+    "slug": "steve-vaile",
     "research": {
-      "title": "BIP 360 · Pay-to-Merkle-Root",
-      "role": "BIP 360 co-author",
-      "detail": "Co-authored BIP 360 and led an editorial rewrite explaining its design and quantum threat model.",
-      "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
-    },
-    "portraitSource": {
-      "label": "X profile image",
-      "url": "https://x.com/isabelfoxenduke",
-      "asset": "https://pbs.twimg.com/profile_images/1876045389972807681/dgw-lS0F_400x400.jpg"
+      "role": "BIP 361 co-author",
+      "title": "BIP 361 · Post Quantum Migration and Legacy Signature Sunset",
+      "detail": "Co-authored the draft describing a phased transition away from legacy signatures.",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
     }
   }
 ]

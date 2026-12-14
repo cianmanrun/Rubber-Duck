@@ -66,11 +66,11 @@ export function socialLink(brand, href, label) {
 export function personSocials(p) {
   return (
     '<span class="person-socials">' +
-    socialLink(
+    (p.login ? socialLink(
       "github",
       "https://github.com/" + p.login,
       p.name + " on GitHub (@" + p.login + ")",
-    ) +
+    ) : "") +
     (p.x
       ? socialLink("x", "https://x.com/" + p.x, p.name + " on X (@" + p.x + ")")
       : "") +
@@ -100,15 +100,17 @@ export const more = (url, t) =>
 const directoryQuery = (p, group) =>
   p.groups.includes(group) ? "?group=" + group : "";
 export const personLink = (p, group) =>
-  "#/contributor/" + p.login + directoryQuery(p, group);
+  "#/contributor/" + (p.login || p.slug) + directoryQuery(p, group);
 export const vaultLink = (p, group) =>
   "#/vault/" + p.login + directoryQuery(p, group);
 export const avatar = (p, cls = "avatar") =>
-  '<img class="' +
+  p.image ? '<img class="' +
   cls +
   '" src="./' +
   esc(p.image) +
-  '" alt="" width="48" height="48">';
+  '" alt="" width="48" height="48">' :
+  '<span aria-hidden="true" class="avatar avatar-initials">' +
+  esc(p.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("")) + "</span>";
 export const card = (p, group) =>
   '<article class="person">' +
   avatar(p) +
@@ -116,9 +118,8 @@ export const card = (p, group) =>
   personLink(p, group) +
   '"><b>' +
   esc(p.name) +
-  "</b></a><small>@" +
-  esc(p.login) +
-  "</small>" +
+  "</b></a>" +
+  (p.login ? "<small>@" + esc(p.login) + "</small>" : "") +
   (p.maintainerSource
     ? '<span class="directory-role">Core maintainer</span>'
     : "") +

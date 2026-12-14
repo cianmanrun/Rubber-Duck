@@ -75,7 +75,7 @@ export function workPanel(p) {
     items.unshift(
       '<div class="evidence"><small>' +
         esc(p.research.role) +
-        " · draft proposal</small>" +
+        " · research record</small>" +
         out(p.research.url, p.research.title) +
         "<p>" +
         esc(p.research.detail) +
@@ -99,7 +99,7 @@ export function identityPanel(p) {
     rows([
       [
         "GitHub identity",
-        '<span class="identity-account">' +
+        p.id ? '<span class="identity-account">' +
           socialLink(
             "github",
             "https://api.github.com/user/" + p.id,
@@ -109,10 +109,13 @@ export function identityPanel(p) {
           esc(p.login) +
           " · #" +
           esc(p.id) +
-          "</span></span>",
+          "</span></span>" : "Unverified",
       ],
       ["Listed under", p.groups.map((k) => groups[k]).join("<br>")],
-      [
+      ...(p.identitySource
+        ? [["Identity source", out(p.identitySource, "Public identity record")]]
+        : []),
+      ...(p.portraitSource ? [[
         "Profile image",
         p.x && p.portraitSource.url === "https://x.com/" + p.x
           ? socialLink(
@@ -121,7 +124,7 @@ export function identityPanel(p) {
               p.name + "’s X profile image (@" + p.x + ")",
             )
           : out(p.portraitSource.url, p.portraitSource.label),
-      ],
+      ]] : []),
       ...(p.xSource
         ? [["X account source", out(p.xSource, "View source")]]
         : []),
