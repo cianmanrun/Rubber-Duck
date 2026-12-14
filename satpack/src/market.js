@@ -113,10 +113,14 @@ export function byMarketCap(a, b, ascending = false) {
   return b.at - a.at || a.name.localeCompare(b.name);
 }
 const officialBadge = '<span class="official-badge">Official token</span>';
-const cardAddress = (mint) => '<div class="official-status" title="' + esc(mint) +
-  '">CA <code>' + esc(mint.slice(0, 6) + "…" + mint.slice(-6)) + '</code></div>';
-export function officialCard(mint, record, person) {
-  if (record) return launchCard(record, person, true);
+function officialCardFooter(mint, placement) {
+  if (placement === "carousel") return '<div class="official-status">' + officialBadge + '</div>';
+  if (!mint) return '<div class="official-status">Awaiting the official contract address.</div>';
+  return '<div class="official-status" title="' + esc(mint) +
+    '">CA <code>' + esc(mint.slice(0, 6) + "…" + mint.slice(-6)) + '</code></div>';
+}
+export function officialCard({ mint, record, person, placement = "board" }) {
+  if (record) return launchCard(record, person, placement);
   const quote = mint ? quotes.get(mint)?.pair : null;
   return (
     '<a class="market-card official-card" href="#/official">' +
@@ -124,16 +128,14 @@ export function officialCard(mint, record, person) {
     artImage("./brands/bitpack.png") +
     '</span><div class="boardname"><b>BitPack</b>' +
     (mint ? '<small data-official-symbol>' + (quote?.baseToken?.symbol ? "$" + esc(quote.baseToken.symbol) : "") + "</small>" : "") +
-    officialBadge +
+    (placement === "board" ? officialBadge : "") +
     "</div></div>" +
-    (mint
-      ? '<dl class="market-stats" data-quote-mint="' +
-        esc(mint) +
-        '">' +
+    (mint || placement === "carousel"
+      ? '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
         quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24) +
         "</dl>"
       : '<dl class="market-stats"><div class="cap-stat"><dt>Contract address</dt><dd class="row-cap">TBA</dd></div></dl>') +
-    (mint ? cardAddress(mint) : '<div class="official-status">Awaiting the official contract address.</div>') +
+    officialCardFooter(mint, placement) +
     "</a>"
   );
 }
@@ -148,14 +150,14 @@ function quoteStats(cap, price, volume) {
     "</dd></div>"
   );
 }
-export function launchCard(r, person, official = false) {
+export function launchCard(r, person, officialPlacement) {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
-  const artwork = official ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
+  const artwork = officialPlacement ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
   const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
-    (official ? " official-card" : "") +
+    (officialPlacement ? " official-card" : "") +
     '" href="#/' +
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
@@ -168,7 +170,7 @@ export function launchCard(r, person, official = false) {
     "</b><small>$" +
     esc(r.symbol) +
     "</small>" +
-    (official ? officialBadge : "") +
+    (officialPlacement === "board" ? officialBadge : "") +
     "</div></div>" +
     '<dl class="market-stats"' +
     (demo ? "" : ' data-quote-mint="' + esc(r.mint) + '"') +
@@ -187,7 +189,7 @@ export function launchCard(r, person, official = false) {
     '" width="20" height="20" alt="" loading="lazy">' +
     "<span>" +
     esc(person.name) +
-    "</span></div>" + (official ? cardAddress(r.mint) : "") + "</a>"
+    "</span></div>" + (officialPlacement ? officialCardFooter(r.mint, officialPlacement) : "") + "</a>"
   );
 }
 

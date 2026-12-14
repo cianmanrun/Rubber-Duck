@@ -1649,6 +1649,9 @@ button:disabled {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.official-status .official-badge {
+  margin-top: 0;
+}
 .recipient-previews {
   margin-bottom: 14px;
 }

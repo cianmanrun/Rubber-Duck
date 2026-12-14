@@ -105,15 +105,14 @@ function launchCards(data, pin = "") {
 }
 const previewNote =
   '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
-function pinnedCard() {
+function pinnedCard(placement = "board") {
   const record = officialMint
     ? records.find((r) => r.mint === officialMint)
     : null;
-  return officialCard(
-    officialMint,
-    record,
-    record && people.find((p) => p.id === record.id),
-  );
+  return officialCard({
+    mint: officialMint, record, placement,
+    person: record && people.find((p) => p.id === record.id),
+  });
 }
 let homeRevision = 0;
 function updateHomeMarket(refreshSort = true) {
@@ -125,7 +124,7 @@ function updateHomeMarket(refreshSort = true) {
     (r) => !officialMint || r.mint !== officialMint,
   );
   const selection = [...candidates].sort(byMarketCap).slice(0, 9);
-  carousel.setCards(pinnedCard() + selection.map(cardFor).join(""), demo);
+  carousel.setCards(pinnedCard("carousel") + selection.map(cardFor).join(""), demo);
   if (!demo && refreshSort) {
     const pending = candidates.filter((r) => needsQuote(r.mint));
     if (pending.length)
