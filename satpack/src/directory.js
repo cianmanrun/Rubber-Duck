@@ -1,4 +1,4 @@
-import { avatar, btn, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
+import { avatar, btn, esc, out, personLink, personSocials, rows, short, socialLink, vaultLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -170,7 +170,16 @@ export function identityPanel(p) {
   );
 }
 
-export function vaultDirectoryRow(person, href, earned, balance) {
+export function claimMark(history, detailed = false) {
+  const sig = history?.signature;
+  const label = sig ? "WBTC claim confirmed" : history ? "No WBTC claim recorded" : "Claim history unavailable";
+  const mark = '<span class="claim-mark' + (sig ? ' claimed' : '') + '" role="img" aria-label="' + label +
+    '" title="' + label + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg></span>';
+  if (!detailed) return mark;
+  return '<span class="claim-detail">' + (sig ? out("https://solscan.io/tx/" + sig, label) : label) + mark + '</span>';
+}
+
+export function vaultDirectoryRow(person, href, earned, balance, addresses, history) {
   return (
     '<a class="vaultrow" href="' +
     esc(href) +
@@ -180,11 +189,13 @@ export function vaultDirectoryRow(person, href, earned, balance) {
     esc(person.name) +
     "</b><small>@" +
     esc(person.login) +
-    "</small></span></div>" +
+    '</small><small class="vault-address-line" title="' + esc(addresses.wbtc) + '">WBTC vault · <code>' +
+    esc(short(addresses.wbtc)) + '</code></small><small class="vault-address-line" title="' +
+    esc(addresses.owner) + '">Solana rewards account · <code>' + esc(short(addresses.owner)) + '</code></small></span></div>' +
     '<span class="vault-figure"><small>Earned on BitPack</small><b data-recipient-earned="' +
     esc(person.id) + '">' + esc(earned) + '</b></span>' +
     '<span class="vault-figure"><small>Vault balance</small><b>' +
     esc(balance) +
-    "</b></span></a>"
+    '</b></span>' + claimMark(history) + '</a>'
   );
 }

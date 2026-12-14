@@ -79,7 +79,7 @@ export function guide() {
     ) +
     faq(
       "Is the vault a Bitcoin address?",
-      "Settlement uses Wormhole-wrapped WBTC on Solana. Every GitHub user ID maps to a single Pump social-fee program address, with a token account for this WBTC mint.",
+      "Settlement uses Wormhole-wrapped WBTC on Solana. The WBTC vault address holds the tokens. Its owner, labeled Solana rewards account (Pump), is derived from the contributor’s GitHub identity. A green check records a confirmed WBTC payout from this shared vault, including rewards from other Pump projects.",
     ) +
     faq(
       "How does this support quantum research?",

@@ -313,10 +313,10 @@ export function mount({ people, getWallet, connect, toast }) {
         esc(roleText(p)) +
         "</small></span></div>" +
         (vaultAPI
-          ? '<h3>Contributor vault</h3><a class="textlink code" href="#/vault/' +
+          ? '<h3>WBTC vault address</h3><a class="textlink code" href="#/vault/' +
             esc(p.login) +
             '">' +
-            vaultAPI.vault(p.id).toBase58() +
+            vaultAPI.quoteAccount(p.id).toBase58() +
             "</a>"
           : "")
       : "";
@@ -405,8 +405,8 @@ export function mount({ people, getWallet, connect, toast }) {
       box.innerHTML =
         '<div class="notice"><b>Review permanent allocation</b><p>GitHub @' +
         esc(p.login) +
-        ' receives the full ' + creatorRate + ' creator fee in WBTC on each bonding-curve and official PumpSwap trade. This split locks at launch.</p><p class="code">' +
-        api.vault(p.id).toBase58() +
+        ' receives the full ' + creatorRate + ' creator fee in WBTC on each bonding-curve and official PumpSwap trade. This split locks at launch.</p><h3>WBTC vault address</h3><p class="code">' +
+        api.quoteAccount(p.id).toBase58() +
         '</p></div><p class="note">' +
         (d.mode === "upload"
           ? "Continuing publishes the artwork and metadata to Arweave using two wallet messages. "

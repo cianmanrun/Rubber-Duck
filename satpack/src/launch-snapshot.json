@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14T15:14:28.923Z",
+  "asOf": "2026-12-14T15:34:36.080Z",
   "officialMint": null,
   "records": [
     {
@@ -47,10 +47,7 @@
       "creator": "Ew8ncHzxtNgtp64jgoDMpGsthGk8ffg9NrQaoyDGJt6x",
       "earned": "0",
       "market": {
-        "chainId": "solana",
-        "dexId": "pumpfun",
-        "url": "https://dexscreener.com/solana/8jpcrqwegy5vagkuixsxzifztumjgeenxkusopkbt8ai",
-        "pairAddress": "8jpCRqWegy5vAgkUiXSxzifztumjGEeNXkUSoPKbt8Ai",
+        "source": "pump.fun",
         "baseToken": {
           "address": "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R",
           "symbol": "SATOSHI"
@@ -59,33 +56,11 @@
           "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
           "symbol": "WBTC"
         },
-        "priceNative": "0.0000",
-        "txns": {
-          "m5": {
-            "buys": 0,
-            "sells": 0
-          },
-          "h1": {
-            "buys": 0,
-            "sells": 0
-          },
-          "h6": {
-            "buys": 0,
-            "sells": 0
-          },
-          "h24": {
-            "buys": 0,
-            "sells": 0
-          }
-        },
+        "marketCap": 3066.4327465106603,
+        "priceUsd": 0.00000306643274651,
         "volume": {
           "h24": 0
         },
-        "priceChange": {},
-        "pairCreatedAt": 1797259492000,
-        "source": "mixed",
-        "marketCap": 3066.4327465106603,
-        "priceUsd": 0.00000306643274651,
         "curveReserves": "0"
       }
     },
@@ -285,5 +260,148 @@
     "130806907": "0",
     "131352678": "0",
     "251399391": "0"
+  },
+  "vaultClaims": {
+    "10217": {
+      "state": "uninitialized"
+    },
+    "131786": {
+      "state": "uninitialized"
+    },
+    "274814": {
+      "state": "0/0/0"
+    },
+    "285690": {
+      "state": "425160716767/0/1797260732"
+    },
+    "288011": {
+      "state": "0/0/0"
+    },
+    "417043": {
+      "state": "0/0/0"
+    },
+    "548488": {
+      "state": "0/0/0"
+    },
+    "649246": {
+      "state": "0/0/0"
+    },
+    "858454": {
+      "state": "0/0/0"
+    },
+    "863730": {
+      "state": "0/0/0"
+    },
+    "886523": {
+      "state": "521676485149/7992588509/1797196373"
+    },
+    "998190": {
+      "state": "0/0/0"
+    },
+    "1071625": {
+      "state": "0/0/0"
+    },
+    "1351933": {
+      "state": "0/0/0"
+    },
+    "2415484": {
+      "state": "0/0/0"
+    },
+    "2582071": {
+      "state": "0/0/0"
+    },
+    "3782274": {
+      "state": "0/0/0"
+    },
+    "4060799": {
+      "state": "0/0/0"
+    },
+    "5354349": {
+      "state": "0/0/0"
+    },
+    "5377650": {
+      "state": "uninitialized"
+    },
+    "5767891": {
+      "state": "0/0/0"
+    },
+    "6041133": {
+      "state": "0/0/0"
+    },
+    "7133040": {
+      "state": "uninitialized"
+    },
+    "7444140": {
+      "state": "uninitialized"
+    },
+    "8077169": {
+      "state": "uninitialized"
+    },
+    "8403418": {
+      "state": "uninitialized"
+    },
+    "8421793": {
+      "state": "0/0/0"
+    },
+    "10469885": {
+      "state": "uninitialized"
+    },
+    "11570669": {
+      "state": "0/0/0"
+    },
+    "12010116": {
+      "state": "uninitialized"
+    },
+    "13791686": {
+      "state": "uninitialized"
+    },
+    "18659044": {
+      "state": "uninitialized"
+    },
+    "22457751": {
+      "state": "0/0/0"
+    },
+    "22841402": {
+      "state": "0/0/0"
+    },
+    "23310655": {
+      "state": "uninitialized"
+    },
+    "24353683": {
+      "state": "131840331706/21428/1797100439"
+    },
+    "25042473": {
+      "state": "uninitialized"
+    },
+    "30601675": {
+      "state": "uninitialized"
+    },
+    "32963518": {
+      "state": "uninitialized"
+    },
+    "33697523": {
+      "state": "0/0/0"
+    },
+    "46673418": {
+      "state": "0/0/0"
+    },
+    "62584182": {
+      "state": "uninitialized"
+    },
+    "106539138": {
+      "state": "uninitialized"
+    },
+    "110147802": {
+      "state": "0/0/0"
+    },
+    "130806907": {
+      "state": "0/0/0"
+    },
+    "131352678": {
+      "state": "0/0/0"
+    },
+    "251399391": {
+      "state": "uninitialized"
+    }
   }
 }

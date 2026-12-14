@@ -23,7 +23,7 @@ import {
 import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
-import { groups, contributorCards, personCard, profileHeader, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
+import { groups, contributorCards, personCard, profileHeader, roleText, workPanel, identityPanel, vaultDirectoryRow, claimMark } from "./directory.js";
 import {
   esc,
   out,
@@ -42,6 +42,20 @@ const $ = (s) => document.querySelector(s),
 mountProjectBar($("#project-bar"), toast);
 // Pump derives each reward vault from the account's stable numeric GitHub ID.
 const rewardRecipients = people.filter((person) => person.id);
+const directoryAddresses = new Map();
+let claimHistory = snapshot.vaultClaims ?? {}, claimJob;
+async function refreshClaims() {
+  if (!["vaults", "vault", "contributor"].includes(current()[0])) return;
+  if (claimJob) return claimJob;
+  claimJob = import("./vault-claims.js").then(api => api.vaultClaimHistory(rewardRecipients, claimHistory))
+    .then(history => {
+      claimHistory = history;
+      if (current()[0] === "vaults" && $("#results")) renderDirectory(true);
+      const status = $("[data-claim-status]");
+      if (status) status.innerHTML = claimMark(history[status.dataset.claimStatus], true);
+    }).catch(() => {}).finally(() => { claimJob = null; });
+  return claimJob;
+}
 let records = snapshot.records,
   boardState = "loading",
   balances = snapshot.vaultBalances ?? null,
@@ -162,7 +176,7 @@ function directory(v) {
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
-        ? "Earned on BitPack totals the WBTC creator fees from each contributor’s paired launches. Vault balance shows the WBTC currently held in their GitHub-linked vault."
+        ? "Earned on BitPack totals creator fees from paired launches. Vault balance shows WBTC held now. A green check means this vault has a confirmed WBTC claim."
         : "Choose a contributor with a listed GitHub account to pair a launch with their reward vault. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
@@ -209,7 +223,7 @@ function renderDirectory(v) {
     ? v
       ? a
           .map((p) =>
-            vaultDirectoryRow(p, vaultLink(p, directoryGroup), recipientEarnedText(p.id), balanceText(p)),
+            vaultDirectoryRow(p, vaultLink(p, directoryGroup), recipientEarnedText(p.id), balanceText(p), directoryAddresses.get(p.id), claimHistory[p.id]),
           )
           .join("")
       : contributorCards(a, directoryGroup)
@@ -335,13 +349,14 @@ async function profile(p, isVault) {
       ["Vault balance", fresh],
       ["Identity", "GitHub #" + p.id],
       ["Creator allocation", "100% per paired coin"],
+      ["WBTC claim history", '<span data-claim-status="' + esc(p.id) + '">' + claimMark(claimHistory[p.id], true) + '</span>'],
     ]) +
     '<p class="note">Earned on BitPack counts creator fees recorded in finalized trades on paired community launches, including fees already claimed. The vault balance changes when fees are distributed or claimed. It can also include transfers from other Pump projects.</p></div>';
   const pubkeys =
     '<div class="panel"><h2>Onchain addresses</h2>' +
     [
-      ["Social reward vault", address],
-      ["WBTC token account", ata],
+      ["WBTC vault address", ata],
+      ["Solana rewards account (Pump)", address],
       ["WBTC quote mint", api.WBTC.toBase58()],
     ]
       .map(
@@ -354,7 +369,7 @@ async function profile(p, isVault) {
           out("https://solscan.io/account/" + k, "Inspect account"),
       )
       .join("") +
-    "</div>";
+    '<p class="note">WBTC is held at the vault address above. Its owner is the Solana rewards account that Pump derives from this contributor’s GitHub identity.</p></div>';
   const claim =
     '<div class="panel"><h2>Claim creator rewards</h2><p>Sign in to pump.fun, open Rewards, and link the GitHub account <b>@' +
     esc(p.login) +
@@ -371,7 +386,7 @@ async function profile(p, isVault) {
     (projects.length ? launchCards(projects) : personEmpty()) +
     "</div></div></div><div>" +
     vaultPanel +
-    (isVault ? claim : identityPanel(p)) +
+    (isVault ? claim : identityPanel(p) + pubkeys) +
     "</div></div>"
   );
 }
@@ -599,6 +614,12 @@ async function render() {
         break;
       case "contributors":
       case "vaults":
+        if (route === "vaults" && !directoryAddresses.size) {
+          const api = await protocol();
+          for (const person of rewardRecipients) directoryAddresses.set(person.id, {
+            wbtc: api.quoteAccount(person.id).toBase58(), owner: api.vault(person.id).toBase58(),
+          });
+        }
         html = directory(route === "vaults");
         break;
       case "vault":
@@ -686,12 +707,13 @@ async function render() {
     fn();
   }
   if (document.querySelector('[data-impact="launches"], [data-recipient-earned]')) refreshImpact(people);
+  refreshClaims();
 }
 function patch() {
   const [r] = current();
   if (r === "home") updateHomeMarket();
   if (r === "launches" && $("#results")) showBoard();
-  if (r === "vaults" && $("#results")) renderDirectory(true);
+  if (r === "vaults" && directoryAddresses.size && $("#results")) renderDirectory(true);
   if (
     r === "official" &&
     $("[data-external-market]") &&
@@ -868,4 +890,5 @@ loadInitialMarketData();
 setInterval(() => {
   if (document.visibilityState === "visible" && current()[0] !== "docs")
     refresh().catch(() => {});
+  if (!document.hidden) refreshClaims();
 }, 60000);
