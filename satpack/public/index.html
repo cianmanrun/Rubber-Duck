@@ -20,6 +20,59 @@
       type="font/woff2"
       crossorigin
     />
+    <script>
+      (() => {
+        const key = "satpack.theme";
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        const valid = (value) => value === "dark" || value === "light";
+        let choice;
+        try {
+          choice = localStorage.getItem(key);
+        } catch {}
+        function apply() {
+          const theme = valid(choice)
+            ? choice
+            : system.matches
+              ? "dark"
+              : "light";
+          const dark = theme === "dark";
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = dark
+            ? "#141513"
+            : "#ffffff";
+          const button = document.getElementById("theme-toggle");
+          if (button) {
+            button.setAttribute("aria-pressed", String(dark));
+            button.title = dark
+              ? "Switch to light mode"
+              : "Switch to dark mode";
+          }
+        }
+        apply();
+        document.addEventListener("DOMContentLoaded", apply, { once: true });
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest?.("#theme-toggle")) return;
+          choice =
+            document.documentElement.dataset.theme === "dark"
+              ? "light"
+              : "dark";
+          apply();
+          try {
+            localStorage.setItem(key, choice);
+          } catch {}
+        });
+        system.addEventListener("change", apply);
+        window.addEventListener("storage", (event) => {
+          if (event.key !== key && event.key !== null) return;
+          try {
+            choice = localStorage.getItem(key);
+          } catch {
+            return;
+          }
+          apply();
+        });
+      })();
+    </script>
     <!-- generated styles -->
   </head>
   <body>
@@ -40,6 +93,36 @@
               aria-label="Official SatPack links"
               role="group"
             ></div>
+            <button
+              id="theme-toggle"
+              type="button"
+              aria-label="Dark mode"
+              aria-pressed="false"
+              title="Switch to dark mode"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  class="theme-moon"
+                  d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7Z"
+                />
+                <g class="theme-sun">
+                  <circle cx="12" cy="12" r="3.8" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                  />
+                </g>
+              </svg>
+            </button>
           </header>
           <template id="guide-page"><!-- generated guide --></template>
           <div id="content" tabindex="-1" aria-live="polite">

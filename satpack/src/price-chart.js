@@ -260,7 +260,7 @@ class PriceChart extends HTMLElement {
       x(last[0]) +
       '" cy="' +
       y(last[1]) +
-      '" r="3.2" fill="#bd5d0a"/><g class="chart-focus"><line x1="0" x2="0" y1="' +
+      '" r="3.2" fill="var(--chart-line, #bd5d0a)"/><g class="chart-focus"><line x1="0" x2="0" y1="' +
       top +
       '" y2="' +
       bottom +

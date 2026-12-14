@@ -69,8 +69,9 @@ const walletText = () =>
 const walletBtn = () =>
   '<button class="btn duckb wallet">' +
   icon("wallet") +
+  "<span>" +
   esc(walletText()) +
-  "</button>";
+  "</span></button>";
 function frame(route) {
   const active =
     {
