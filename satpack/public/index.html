@@ -36,11 +36,22 @@
         <div class="page">
           <header class="topline">
             <div id="mobile"></div>
-            <div id="project-bar" aria-label="Official SatPack links" role="group"></div>
+            <div
+              id="project-bar"
+              aria-label="Official SatPack links"
+              role="group"
+            ></div>
           </header>
+          <template id="guide-page"><!-- generated guide --></template>
           <div id="content" tabindex="-1" aria-live="polite">
             <h1>SatPack</h1>
-            <p>Loading the launchpad…</p>
+            <p id="loading-message">Loading the launchpad…</p>
+          </div>
+          <div id="load-error" role="status" hidden>
+            <p>SatPack could not finish loading.</p>
+            <button type="button" class="btn lineb" id="retry-load">
+              Retry
+            </button>
           </div>
         </div>
       </main>
@@ -57,6 +68,26 @@
       >Enable JavaScript to browse SatPack and review onchain launch
       terms.</noscript
     >
-    <script type="module" src="./js/app.js"></script>
+    <script>
+      const content = document.getElementById("content");
+      if (location.hash.split("?")[0].replace(/\/$/, "") === "#/docs") {
+        content.replaceChildren(
+          document.getElementById("guide-page").content.cloneNode(true),
+        );
+        content.setAttribute("data-initial-guide", "");
+        document.title = "Guide · SatPack";
+      }
+      document.getElementById("retry-load").onclick = () => {
+        const url = new URL(location.href);
+        url.searchParams.set("reload", Date.now());
+        location.replace(url.href);
+      };
+    </script>
+    <script type="module">
+      import("./js/app.js").catch(() => {
+        document.getElementById("loading-message")?.remove();
+        document.getElementById("load-error").hidden = false;
+      });
+    </script>
   </body>
 </html>

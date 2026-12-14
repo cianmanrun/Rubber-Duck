@@ -76,7 +76,11 @@ class HomeMarket extends HTMLElement {
     const cards = [...this.track.children];
     const style = getComputedStyle(this.track);
     const columns = Number(style.getPropertyValue("--market-columns"));
+    const gap = parseFloat(style.columnGap);
     const loop =
+      columns > 0 &&
+      Number.isFinite(gap) &&
+      typeof Element.prototype.animate === "function" &&
       !this.motion.matches &&
       cards.length > columns &&
       this.track.clientWidth > 0;
@@ -91,8 +95,7 @@ class HomeMarket extends HTMLElement {
     this.track.toggleAttribute("data-loop", loop);
     this.controls.hidden = !loop;
     if (!loop) return;
-    const stride =
-      cards[0].getBoundingClientRect().width + parseFloat(style.columnGap);
+    const stride = cards[0].getBoundingClientRect().width + gap;
     this.duration = (1000 * cards.length * stride) / pixelsPerSecond;
     // Each card wraps just outside the viewport, so even the seam uses the original clickable card.
     const frames = [

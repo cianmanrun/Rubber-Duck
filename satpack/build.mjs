@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { guide } from "./src/guide.js";
 import { build } from "esbuild";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 await mkdir("dist/fonts", { recursive: true });
@@ -28,3 +30,17 @@ await build({
   },
   inject: ["src/shim.js"],
 });
+
+let page = (await readFile("public/index.html", "utf8")).replace(
+  "<!-- generated guide -->",
+  () => guide(),
+);
+for (const asset of ["style.css", "shell.css", "js/app.js"]) {
+  const bytes = await readFile("dist/" + asset);
+  const version = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+  page = page.replace(
+    '"./' + asset + '"',
+    '"./' + asset + "?v=" + version + '"',
+  );
+}
+await writeFile("dist/index.html", page);

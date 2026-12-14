@@ -1,0 +1,112 @@
+import { heading, icon, out, section } from "./ui.js";
+
+export const steps =
+  '<div class="steps">' +
+  [
+    [
+      "create",
+      "Create a coin",
+      "Add the name, ticker and artwork. Choose a Bitcoin Core contributor or a Bitcoin quantum researcher.",
+    ],
+    [
+      "market",
+      "Trade against WBTC",
+      "The coin launches on the pump.fun bonding curve with WBTC as its quote asset.",
+    ],
+    [
+      "vaults",
+      "Fund a contributor",
+      "100% of the creator share is assigned to the selected contributor’s GitHub reward vault.",
+    ],
+  ]
+    .map(
+      ([i, t, b]) =>
+        '<article class="stepcard"><span class="tileicon">' +
+        icon(i) +
+        "</span><h3>" +
+        t +
+        "</h3><p>" +
+        b +
+        "</p></article>",
+    )
+    .join("") +
+  "</div>";
+
+const faq = (q, a, open = false) =>
+  "<details " +
+  (open ? "open" : "") +
+  "><summary>" +
+  q +
+  "</summary><p>" +
+  a +
+  "</p></details>";
+export function guide() {
+  return (
+    heading(
+      "SatPack guide",
+      "How SatPack works.",
+      "From a coin’s first block to the contributor’s reward vault.",
+    ) +
+    section("The launch path", "", steps) +
+    '<div class="workspace docs"><div class="panel"><h2>Launching and trading</h2>' +
+    faq(
+      "What do I need to launch?",
+      "A Solana wallet, SOL for account rent and network fees, artwork and a contributor. Enter an optional first buy in SOL. The launch transaction converts that SOL to Wormhole WBTC. Review the mint, recipient and budget before signing.",
+      true,
+    ) +
+    faq(
+      "Where does my coin launch?",
+      "The site constructs pump.fun mainnet instructions. Creation starts on a WBTC bonding curve. A graduated coin can migrate to a PumpSwap market. Open a confirmed launch to inspect its receipt or trade on pump.fun.",
+    ) +
+    faq(
+      "Which fees go to the contributor?",
+      "The selected GitHub vault receives 100% of the creator portion. Pump protocol fees and any liquidity-provider fees have separate destinations. The creator-fee rate is set by the protocol. The split is fixed during the launch transaction.",
+    ) +
+    faq(
+      "What is the optional first buy?",
+      "Enter the SOL you want to spend. An Orca swap converts it to WBTC inside the launch transaction. The minimum WBTC output funds your first buy after the fee split locks. Extra WBTC stays in your wallet. The trade reverts if the 0.5% slippage limit is breached. Enter zero to skip the swap and first buy.",
+    ) +
+    faq(
+      "Why might my wallet show a setup transaction?",
+      "Your wallet may first create a reusable address lookup table and the token accounts needed for a SOL first buy. You review their fees and rent before signing. The launch transaction creates the coin, locks the split and executes your optional first buy together. Wallet rejection or a failed simulation leaves that launch unsubmitted.",
+    ) +
+    '</div><div class="panel"><h2>Contributors and vaults</h2>' +
+    faq(
+      "How do I claim WBTC?",
+      "Open your vault, follow the link to Pump Rewards, sign in and link your GitHub account. Pump verifies the identity and authorizes the payout. X links on SatPack help visitors find public profiles.",
+      true,
+    ) +
+    faq(
+      "Is the vault a Bitcoin address?",
+      "Settlement uses Wormhole-wrapped WBTC on Solana. Every GitHub user ID maps to a single Pump social-fee program address, with a token account for this WBTC mint.",
+    ) +
+    faq(
+      "How does this support quantum research?",
+      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID.",
+    ) +
+    faq(
+      "How are board entries verified?",
+      "SatPack checks the confirmed creation receipt, the WBTC bonding curve and a locked allocation of all creator rewards to the listed GitHub vault. Failed or unrelated launches do not qualify.",
+    ) +
+    "</div></div>" +
+    section(
+      "Source material",
+      "",
+      '<div class="links">' +
+        out("https://bitcoincore.org/en/about/", "Bitcoin Core") +
+        out(
+          "https://github.com/pump-fun/pump-public-docs",
+          "Pump program documentation",
+        ) +
+        out(
+          "https://github.com/bitcoin/bips",
+          "Bitcoin Improvement Proposals",
+        ) +
+        out(
+          "https://solscan.io/token/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "WBTC quote mint",
+        ) +
+        "</div>",
+    )
+  );
+}
