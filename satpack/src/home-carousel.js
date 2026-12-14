@@ -1,122 +1,145 @@
+const pixelsPerSecond = 20;
+
 class HomeMarket extends HTMLElement {
   connectedCallback() {
     this.innerHTML =
-      '<p class="preview-note" hidden><b>Market preview</b> · Simulated projects and prices.</p><div class="home-line"><div class="home-pin"></div><div class="home-track" role="region" aria-label="Markets by descending market cap" tabindex="0"></div></div><div class="carousel-controls" role="group" aria-label="Market carousel" hidden><button type="button" data-step="-1">Previous</button><button type="button" data-toggle></button><button type="button" data-step="1">Next</button></div>';
+      '<p class="preview-note" hidden><b>Market preview</b> · Simulated projects and prices.</p><div class="home-track" role="region" aria-label="Launch markets, official token first"></div><div class="carousel-controls" hidden><button type="button" data-toggle>Pause</button></div>';
     this.track = this.querySelector(".home-track");
-    this.pin = this.querySelector(".home-pin");
     this.controls = this.querySelector(".carousel-controls");
-    this.toggle = this.querySelector("[data-toggle]");
+    this.toggle = this.controls.querySelector("button");
     this.motion = matchMedia("(prefers-reduced-motion: reduce)");
+    this.animations = [];
+    this.layoutKey = null;
+    this.cardsHTML = null;
+    this.paused = false;
+    this.inView = false;
     this.listeners = new AbortController();
     const opts = { signal: this.listeners.signal };
-    this.setPaused(this.motion.matches);
-    this.motion.addEventListener(
-      "change",
-      () => this.setPaused(this.motion.matches),
-      opts,
-    );
-    this.controls.addEventListener(
+    this.toggle.addEventListener(
       "click",
-      (event) => {
-        const button = event.target.closest("button");
-        if (!button) return;
-        if (button === this.toggle) this.setPaused(!this.paused);
-        else {
-          this.setPaused(true);
-          this.step(Number(button.dataset.step));
-        }
+      () => {
+        this.paused = !this.paused;
+        this.syncPlayback();
       },
       opts,
     );
     this.track.addEventListener(
-      "pointerdown",
-      () => this.setPaused(true),
+      "dragstart",
+      (event) => event.preventDefault(),
       opts,
     );
     this.track.addEventListener(
-      "wheel",
-      (e) => {
-        if (e.deltaX || e.shiftKey) this.setPaused(true);
-      },
+      "focusin",
+      (event) => this.revealFocused(event.target),
       opts,
     );
     this.track.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-        event.preventDefault();
-        this.setPaused(true);
-        this.step(event.key === "ArrowRight" ? 1 : -1);
-      },
+      "focusout",
+      () => queueMicrotask(() => this.syncPlayback()),
       opts,
     );
-    this.resize = new ResizeObserver(() => this.measure());
+    this.motion.addEventListener("change", () => this.layout(), opts);
+    document.addEventListener(
+      "visibilitychange",
+      () => this.syncPlayback(),
+      opts,
+    );
+    this.resize = new ResizeObserver(() => this.layout());
     this.resize.observe(this.track);
-    this.timer = setInterval(() => {
-      const bounds = this.getBoundingClientRect();
-      if (
-        !this.paused &&
-        !this.controls.hidden &&
-        !document.hidden &&
-        bounds.top < innerHeight &&
-        bounds.bottom > 0 &&
-        !this.matches(":hover") &&
-        !this.track.matches(":focus-within")
-      )
-        this.step(1);
-    }, 4500);
+    this.visibility = new IntersectionObserver(([entry]) => {
+      this.inView = entry.isIntersecting;
+      this.syncPlayback();
+    });
+    this.visibility.observe(this.track);
   }
   disconnectedCallback() {
-    clearInterval(this.timer);
-    this.resize.disconnect();
     this.listeners.abort();
+    this.resize.disconnect();
+    this.visibility.disconnect();
+    this.animations.forEach((animation) => animation.cancel());
   }
-  setPaused(value) {
-    this.paused = value;
-    this.toggle.textContent = value ? "Play" : "Pause";
+  setCards(html, preview) {
+    this.querySelector(".preview-note").hidden = !preview;
+    if (html === this.cardsHTML) return;
+    this.cardsHTML = html;
+    const focused = this.track.contains(document.activeElement)
+      ? document.activeElement.hash
+      : null;
+    this.track.innerHTML = html;
+    this.layout(true);
+    if (focused)
+      [...this.track.children]
+        .find((card) => card.hash === focused)
+        ?.focus({ preventScroll: true });
+  }
+  layout(force = false) {
+    const cards = [...this.track.children];
+    const style = getComputedStyle(this.track);
+    const columns = Number(style.getPropertyValue("--market-columns"));
+    const loop =
+      !this.motion.matches &&
+      cards.length > columns &&
+      this.track.clientWidth > 0;
+    const key = [this.track.clientWidth, columns, cards.length, loop].join("/");
+    if (!force && key === this.layoutKey) return;
+    this.layoutKey = key;
+    const phase = this.animations.length
+      ? (this.animations[0].currentTime % this.duration) / this.duration
+      : 0;
+    this.animations.forEach((animation) => animation.cancel());
+    this.animations = [];
+    this.track.toggleAttribute("data-loop", loop);
+    this.controls.hidden = !loop;
+    if (!loop) return;
+    const stride =
+      cards[0].getBoundingClientRect().width + parseFloat(style.columnGap);
+    this.duration = (1000 * cards.length * stride) / pixelsPerSecond;
+    // Each card wraps just outside the viewport, so even the seam uses the original clickable card.
+    const frames = [
+      { transform: "translate3d(" + (cards.length - 1) * stride + "px, 0, 0)" },
+      { transform: "translate3d(" + -stride + "px, 0, 0)" },
+    ];
+    this.animations = cards.map((card, i) => {
+      const animation = card.animate(frames, {
+        duration: this.duration,
+        delay: (-(cards.length - 1 - i) * this.duration) / cards.length,
+        iterations: Infinity,
+        easing: "linear",
+      });
+      animation.pause();
+      animation.currentTime = phase * this.duration;
+      return animation;
+    });
+    this.syncPlayback();
+  }
+  syncPlayback() {
+    const playing =
+      this.inView &&
+      !document.hidden &&
+      !this.paused &&
+      !this.track.querySelector(":focus-visible");
+    for (const animation of this.animations) {
+      if (playing) animation.play();
+      else animation.pause();
+    }
+    this.toggle.textContent = this.paused ? "Play" : "Pause";
     this.toggle.setAttribute(
       "aria-label",
-      value ? "Play automatic scrolling" : "Pause automatic scrolling",
+      this.paused ? "Resume market scrolling" : "Pause market scrolling",
     );
   }
-  measure() {
-    this.controls.hidden = this.track.scrollWidth <= this.track.clientWidth + 2;
-    this.track.tabIndex = this.controls.hidden ? -1 : 0;
-  }
-  step(direction) {
-    const first = this.track.firstElementChild;
-    if (!first || this.controls.hidden) return;
-    const stride =
-      first.getBoundingClientRect().width +
-      parseFloat(getComputedStyle(this.track).columnGap);
-    const max = this.track.scrollWidth - this.track.clientWidth;
-    let left =
-      (Math.round(this.track.scrollLeft / stride) + direction) * stride;
-    if (direction > 0 && this.track.scrollLeft >= max - 2) left = 0;
-    if (direction < 0 && this.track.scrollLeft <= 2) left = max;
-    this.track.scrollTo({
-      left: Math.max(0, Math.min(max, left)),
-      behavior: this.motion.matches ? "instant" : "smooth",
-    });
-  }
-  setCards(pinHTML, cardsHTML, preview) {
-    this.querySelector(".preview-note").hidden = !preview;
-    if (this.pinHTML !== pinHTML) {
-      this.pinHTML = pinHTML;
-      this.pin.innerHTML = pinHTML;
+  revealFocused(card) {
+    if (!this.animations.length || !card.matches(".market-card:focus-visible"))
+      return;
+    this.syncPlayback();
+    const box = card.getBoundingClientRect();
+    const frame = this.track.getBoundingClientRect();
+    if (box.left < frame.left - 1 || box.right > frame.right + 1) {
+      const index = [...this.track.children].indexOf(card);
+      for (const animation of this.animations)
+        animation.currentTime =
+          (index * this.duration) / this.animations.length;
     }
-    if (this.cardsHTML !== cardsHTML) {
-      const focused = this.track.contains(document.activeElement)
-        ? document.activeElement.closest("a")?.hash
-        : null;
-      this.cardsHTML = cardsHTML;
-      this.track.innerHTML = cardsHTML;
-      if (focused)
-        [...this.track.children]
-          .find((a) => a.hash === focused)
-          ?.focus({ preventScroll: true });
-    }
-    this.measure();
   }
 }
 customElements.define("home-market", HomeMarket);

@@ -1404,33 +1404,23 @@ home-market {
   display: block;
   container-type: inline-size;
 }
-.home-line {
-  display: grid;
-  grid-template-columns: calc((100% - 36px) / 4) minmax(0, 1fr);
-  gap: 12px;
-  align-items: stretch;
-}
-.home-pin {
-  display: grid;
-  min-width: 0;
-}
 .home-track {
+  --market-columns: 4;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 24px) / 3);
+  grid-template-columns: repeat(var(--market-columns), minmax(0, 1fr));
   gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #d2b796 transparent;
+  overflow: clip;
 }
-.home-track .market-card {
-  scroll-snap-align: start;
+.home-track[data-loop] {
+  touch-action: pan-y pinch-zoom;
 }
-.home-track:focus-visible {
+.home-track[data-loop] > .market-card {
+  grid-area: 1 / 1;
+  will-change: transform;
+}
+.home-track .market-card:focus-visible {
   outline: 2px solid var(--orange);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .carousel-controls {
   display: flex;
@@ -1452,19 +1442,15 @@ home-market [hidden] {
 .carousel-controls button:hover {
   background: var(--duck-tint);
 }
-@container (max-width:690px) {
-  .home-line {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+@container (max-width: 690px) {
   .home-track {
-    grid-auto-columns: 100%;
+    --market-columns: 2;
     gap: 10px;
   }
 }
-@container (max-width:295px) {
-  .home-line {
-    grid-template-columns: minmax(0, 1fr);
+@container (max-width: 295px) {
+  .home-track {
+    --market-columns: 1;
   }
 }
 

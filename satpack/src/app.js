@@ -222,7 +222,7 @@ function updateHomeMarket(refreshSort = true) {
     (r) => !officialMint || r.mint !== officialMint,
   );
   const selection = [...candidates].sort(byMarketCap).slice(0, 9);
-  carousel.setCards(pinnedCard(), selection.map(cardFor).join(""), demo);
+  carousel.setCards(pinnedCard() + selection.map(cardFor).join(""), demo);
   if (!demo && refreshSort) {
     const pending = candidates.filter((r) => needsQuote(r.mint));
     if (pending.length)
