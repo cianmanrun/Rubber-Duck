@@ -1,4 +1,4 @@
-import { esc, out, rows, socialLink } from "./ui.js";
+import { avatar, esc, out, personLink, personSocials, rows, socialLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -47,14 +47,26 @@ export function personOptions(people, group, login) {
 export function roleText(p) {
   return [
     p.maintainerSource
-      ? "Core maintainer"
+      ? "Bitcoin Core maintainer"
       : p.groups.includes("core")
-        ? "Core contributor"
+        ? "Bitcoin Core contributor"
         : "",
-    p.research?.role,
+    p.research?.role || (p.groups.includes("quantum") ? "Bitcoin quantum researcher" : ""),
   ]
     .filter(Boolean)
     .join(" · ");
+}
+export function personCard(p, group) {
+  const pairingNote = p.login ? "Work GitHub listed" : "Personal GitHub unconfirmed";
+  return (
+    '<article class="person">' + avatar(p) +
+    '<div><a class="person-name" href="' + personLink(p, group) + '"><b>' +
+    esc(p.name) + "</b></a>" +
+    (p.login ? "<small>@" + esc(p.login) + "</small>" : "") +
+    '<span class="directory-role">' + esc(roleText(p)) + "</span>" +
+    (p.id ? "" : '<p class="pairing-note">' + pairingNote + " · Reward pairing unavailable</p>") +
+    personSocials(p) + "</div></article>"
+  );
 }
 export function workPanel(p) {
   const items = p.work.map(

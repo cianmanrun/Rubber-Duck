@@ -21,7 +21,7 @@ import {
   tokenMetadata,
 } from "./market.js";
 import { mountProjectBar, officialMint } from "./project-bar.js";
-import { groups, roleText, workPanel, identityPanel } from "./directory.js";
+import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
   icon,
@@ -34,7 +34,6 @@ import {
   personLink,
   vaultLink,
   avatar,
-  card,
   rows,
   empty,
   short,
@@ -294,7 +293,7 @@ function home() {
       "Meet the contributors",
       "Explore Bitcoin Core development and post-quantum research.",
       '<div class="cards">' +
-        people.slice(0, 6).map((p) => card(p)).join("") +
+        people.slice(0, 6).map((p) => personCard(p)).join("") +
         "</div>",
       more("#/contributors", "View all"),
     ) +
@@ -329,7 +328,7 @@ function directory(v) {
       v ? "Reward vaults." : "Meet the contributors.",
       v
         ? "Each recipient below has one GitHub-linked reward vault. Projects that select the same person share that destination."
-        : "Explore Bitcoin Core contributors and Bitcoin quantum researchers. Open a profile to see their work and sources.",
+        : "Reward pairing requires a verified personal GitHub account. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
     Object.entries({ all: "Everyone", ...groups })
@@ -379,7 +378,7 @@ function renderDirectory(v) {
           )
           .join("")
       : '<div class="cards">' +
-        a.map((p) => card(p, directoryGroup)).join("") +
+        a.map((p) => personCard(p, directoryGroup)).join("") +
         "</div>"
     : empty("No matches.", "Try another name or GitHub handle.");
 }
@@ -708,7 +707,7 @@ function coinPage(a) {
     ]) +
     recordControls +
     '</div><div class="panel"><h2>Reward destination</h2>' +
-    card(p) +
+    personCard(p) +
     '<div class="actions">' +
     btn(vaultLink(p), "Inspect vault") +
     "</div>" +

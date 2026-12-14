@@ -1102,6 +1102,12 @@ button:disabled {
   font: 11px var(--mono);
   margin-top: 3px;
 }
+.pairing-note {
+  margin: 5px 0 0;
+  color: var(--muted-label, #646057);
+  font-size: 12px;
+  line-height: 1.4;
+}
 .evidence {
   border-top: 1px solid var(--line);
   padding: 12px 0;

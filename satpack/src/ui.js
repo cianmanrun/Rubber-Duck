@@ -111,23 +111,6 @@ export const avatar = (p, cls = "avatar") =>
   '" alt="" width="48" height="48">' :
   '<span aria-hidden="true" class="avatar avatar-initials">' +
   esc(p.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("")) + "</span>";
-export const card = (p, group) =>
-  '<article class="person">' +
-  avatar(p) +
-  '<div><a class="person-name" href="' +
-  personLink(p, group) +
-  '"><b>' +
-  esc(p.name) +
-  "</b></a>" +
-  (p.login ? "<small>@" + esc(p.login) + "</small>" : "") +
-  (p.maintainerSource
-    ? '<span class="directory-role">Core maintainer</span>'
-    : "") +
-  (p.research
-    ? '<span class="directory-role">' + esc(p.research.role) + "</span>"
-    : "") +
-  personSocials(p) +
-  "</div></article>";
 export const rows = (items) =>
   '<dl class="rows">' +
   items
