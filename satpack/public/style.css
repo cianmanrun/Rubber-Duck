@@ -1773,7 +1773,7 @@ button:disabled {
 }
 .vaultrow {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
   align-items: center;
 }
 .vault-owner {
@@ -1802,6 +1802,11 @@ button:disabled {
   margin-top: 4px;
   font: 500 12px/1.4 var(--mono);
   overflow-wrap: anywhere;
+}
+@container page-content (max-width: 540px) {
+  .vaultrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+  .vault-owner { grid-column: 1 / -1; }
+  .vault-figure { text-align: left; }
 }
 .official-card {
   border-color: var(--warm-line, #e4ad69);

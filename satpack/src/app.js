@@ -1,9 +1,9 @@
 import people from "../public/people.json";
 import snapshot from "./launch-snapshot.json";
-import { creatorFeePercent } from "./amounts.js";
+import { creatorFeePercent, formatWBTC } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
-import { collectLaunches, refreshImpact, impactBoardFailed } from "./impact-panel.js";
+import { collectLaunches, refreshImpact, impactBoardFailed, recipientEarnedText } from "./impact-panel.js";
 import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
@@ -44,7 +44,8 @@ mountProjectBar($("#project-bar"), toast);
 const rewardRecipients = people.filter((person) => person.id);
 let records = snapshot.records,
   boardState = "loading",
-  balances = null,
+  balances = snapshot.vaultBalances ?? null,
+  balanceReadAt = balances ? snapshot.asOf : null,
   balError = false,
   wallet = null,
   token = 0,
@@ -161,7 +162,7 @@ function directory(v) {
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
-        ? "Each recipient below has one GitHub-linked reward vault. Projects that select the same person share that destination."
+        ? "Earned on BitPack totals the WBTC creator fees from each contributor’s paired launches. Vault balance shows the WBTC currently held in their GitHub-linked vault."
         : "Choose a contributor with a listed GitHub account to pair a launch with their reward vault. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
@@ -208,15 +209,16 @@ function renderDirectory(v) {
     ? v
       ? a
           .map((p) =>
-            vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(p)),
+            vaultDirectoryRow(p, vaultLink(p, directoryGroup), recipientEarnedText(p.id), balanceText(p)),
           )
           .join("")
       : contributorCards(a, directoryGroup)
     : empty("No matches.", "Try another name or GitHub handle.");
 }
 function balanceText(p) {
-  return balances
-    ? balances[p.id] + " WBTC"
+  return balances && Object.hasOwn(balances, p.id)
+    ? formatWBTC(balances[p.id]) + " WBTC" +
+      (balError || Date.now() - Date.parse(balanceReadAt) > 90000 ? " (last read)" : "")
     : balError
       ? "Balance unavailable"
       : "Reading balance…";
@@ -329,11 +331,12 @@ async function profile(p, isVault) {
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
       ["Settlement", "Solana mainnet"],
-      ["Onchain balance", fresh],
+      ["Earned on BitPack", '<span data-recipient-earned="' + esc(p.id) + '">' + esc(recipientEarnedText(p.id)) + '</span>'],
+      ["Vault balance", fresh],
       ["Identity", "GitHub #" + p.id],
       ["Creator allocation", "100% per paired coin"],
     ]) +
-    '<p class="note">This balance is the WBTC currently held by the Pump social vault. Fees still on a curve or in a pool appear after distribution. The address can also receive rewards from other Pump projects.</p></div>';
+    '<p class="note">Earned on BitPack counts creator fees recorded in finalized trades on paired community launches, including fees already claimed. The vault balance changes when fees are distributed or claimed. It can also include transfers from other Pump projects.</p></div>';
   const pubkeys =
     '<div class="panel"><h2>Onchain addresses</h2>' +
     [
@@ -642,10 +645,7 @@ async function render() {
   }
   delete content.dataset.initialPage;
   hydrateLaunchCards();
-  if (route === "home") {
-    updateHomeMarket();
-    refreshImpact(people);
-  }
+  if (route === "home") updateHomeMarket();
   if (route === "official" && officialMint) {
     const mint = officialMint;
     const record = records.find((r) => r.mint === mint);
@@ -685,6 +685,7 @@ async function render() {
     $("#sort").onchange = fn;
     fn();
   }
+  if (document.querySelector('[data-impact="launches"], [data-recipient-earned]')) refreshImpact(people);
 }
 function patch() {
   const [r] = current();
@@ -724,13 +725,11 @@ async function refresh() {
       api
         .balances(rewardRecipients)
         .then((s) => {
-          balances = Object.fromEntries(
-            Object.entries(s).map(([id, x]) => [id, api.formatWBTC(x)]),
-          );
+          balances = s;
+          balanceReadAt = new Date().toISOString();
           balError = false;
         })
         .catch(() => {
-          balances = null;
           balError = true;
         })
         .finally(patch),
@@ -810,10 +809,8 @@ window.addEventListener("hashchange", () => {
 window.addEventListener("bitpack-mint-changed", () => {
   setOfficialQuote(officialMint, officialMarket);
   const [route] = current();
-  if (route === "home") {
-    updateHomeMarket();
-    refreshImpact(people);
-  }
+  if (route === "home") updateHomeMarket();
+  refreshImpact(people);
   if (route === "official" || route === "coin") render();
   if (route === "launches" && $("#results")) showBoard();
 });
@@ -828,17 +825,18 @@ function marketNotification(mint) {
     changedMints.clear();
     if (document.hidden) return;
     hydrateLaunchCards();
-    if (current()[0] === "home") refreshImpact(people);
+    refreshImpact(people);
     if (current()[0] === "coin" && detail) coinExtras(detail, token).catch(() => {});
   }, 1000);
 }
 function syncMarketWatches() {
   const route = current()[0];
   const mints = new Map();
-  if (!document.hidden && ["home", "launches", "coin"].includes(route)) {
+  if (!document.hidden && ["home", "launches", "coin", "vaults", "vault", "contributor"].includes(route)) {
     const visible = new Set(Array.from(document.querySelectorAll("[data-quote-mint]"), el => el.dataset.quoteMint));
+    const recipients = new Set(Array.from(document.querySelectorAll("[data-recipient-earned]"), el => el.dataset.recipientEarned));
     for (const r of records) {
-      if (visible.has(r.mint) || (route === "coin" && r.mint === detail?.mint))
+      if (visible.has(r.mint) || recipients.has(String(r.id)) || (route === "coin" && r.mint === detail?.mint))
         mints.set(r.mint, Boolean(r.complete));
     }
   }
@@ -862,7 +860,7 @@ setInterval(() => {
   }
 }, 5000);
 setInterval(() => {
-  if (!document.hidden && current()[0] === "home") refreshImpact(people);
+  if (!document.hidden) refreshImpact(people);
 }, 15000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();

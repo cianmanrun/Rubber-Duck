@@ -170,7 +170,7 @@ export function identityPanel(p) {
   );
 }
 
-export function vaultDirectoryRow(person, href, balance) {
+export function vaultDirectoryRow(person, href, earned, balance) {
   return (
     '<a class="vaultrow" href="' +
     esc(href) +
@@ -181,7 +181,9 @@ export function vaultDirectoryRow(person, href, balance) {
     "</b><small>@" +
     esc(person.login) +
     "</small></span></div>" +
-    '<span class="vault-figure"><small>Onchain balance</small><b>' +
+    '<span class="vault-figure"><small>Earned on BitPack</small><b data-recipient-earned="' +
+    esc(person.id) + '">' + esc(earned) + '</b></span>' +
+    '<span class="vault-figure"><small>Vault balance</small><b>' +
     esc(balance) +
     "</b></span></a>"
   );

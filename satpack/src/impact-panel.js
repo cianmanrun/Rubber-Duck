@@ -23,21 +23,39 @@ export async function collectLaunches(people, page) {
   }
 }
 
-function paint() {
-  const count = document.querySelector('[data-impact="launches"]');
-  const reward = document.querySelector('[data-impact="rewards"]');
-  if (!count || !reward) return;
-  const eligible = projectConfigReady ? projects?.filter(r => r.mint !== officialMint)
+function eligibleProjects() {
+  return projectConfigReady ? projects?.filter(r => r.mint !== officialMint)
     : Object.hasOwn(snapshot, "officialMint") ? snapshot.records.filter(r => r.mint !== snapshot.officialMint) : null;
+}
+
+function rewardTotal(eligible) {
   const known = eligible?.filter(r => fees.has(r.mint));
   const partial = Boolean(known && known.length < eligible.length);
   const amount = known && (known.length || !eligible.length) ? known.reduce((sum, r) => sum + fees.get(r.mint), 0n) : null;
+  const value = amount === null ? null : formatWBTC(amount).replace(/\.?0+$/, "") || "0";
+  return { text: value === null ? null : (partial ? "≥ " : "") + value, partial, known };
+}
+
+export function recipientEarnedText(id, eligible = eligibleProjects()) {
+  const { text } = rewardTotal(eligible?.filter(r => String(r.id) === String(id)));
+  return text === null ? (unavailable ? "History unavailable" : "Checking…") : text + " WBTC";
+}
+
+function paint() {
+  const eligible = eligibleProjects();
+  for (const node of document.querySelectorAll("[data-recipient-earned]")) {
+    const value = recipientEarnedText(node.dataset.recipientEarned, eligible);
+    if (node.textContent !== value) node.textContent = value;
+  }
+  const count = document.querySelector('[data-impact="launches"]');
+  const reward = document.querySelector('[data-impact="rewards"]');
+  if (!count || !reward) return;
+  const { text, partial, known } = rewardTotal(eligible);
   const status = unavailable ? "Mainnet data temporarily unavailable" : "Checking mainnet records";
   count.textContent = eligible ? eligible.length.toLocaleString("en") : "—";
   count.title = eligible && !unavailable ? "Verified community launches on BitPack" : status;
-  const value = amount === null ? "—" : formatWBTC(amount).replace(/\.?0+$/, "") || "0";
-  reward.textContent = amount !== null && partial ? "≥ " + value : value;
-  reward.title = amount === null ? status : "Verified lifetime WBTC creator fees" +
+  reward.textContent = text ?? "—";
+  reward.title = text === null ? status : "Verified lifetime WBTC creator fees" +
     (updatedAt ? " · " + new Date(updatedAt).toLocaleString() : "") +
     (partial ? " · " + known.length + " of " + eligible.length + " launches verified" : "") +
     (unavailable ? " · Refresh pending" : "");
@@ -52,7 +70,7 @@ export function impactBoardFailed() {
 export async function refreshImpact(people, page = firstPage) {
   firstPage = page;
   paint();
-  if (!page || running || !document.querySelector('[data-impact="launches"]')) return;
+  if (!page || running || !document.querySelector('[data-impact="launches"], [data-recipient-earned]')) return;
   running = true;
   const selectedMint = officialMint;
   try {
