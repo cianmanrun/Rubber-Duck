@@ -1,4 +1,5 @@
 import people from "../public/people.json";
+import snapshot from "./launch-snapshot.json";
 import { creatorFeePercent } from "./amounts.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
@@ -14,6 +15,7 @@ import {
   byMarketCap,
   officialCard,
   needsQuote,
+  marketChanged,
   marketPanel,
   hydrateLaunchCards,
   tokenMetadata,
@@ -40,7 +42,7 @@ const $ = (s) => document.querySelector(s),
 mountProjectBar($("#project-bar"), toast);
 // Pump derives each reward vault from the account's stable numeric GitHub ID.
 const rewardRecipients = people.filter((person) => person.id);
-let records = [],
+let records = snapshot.records,
   boardState = "loading",
   balances = null,
   balError = false,
@@ -815,10 +817,43 @@ window.addEventListener("bitpack-mint-changed", () => {
   if (route === "official" || route === "coin") render();
   if (route === "launches" && $("#results")) showBoard();
 });
+const changedMints = new Set();
+let watchTimer;
+function marketNotification(mint) {
+  changedMints.add(mint);
+  if (watchTimer) return;
+  watchTimer = setTimeout(() => {
+    watchTimer = null;
+    for (const changed of changedMints) marketChanged(changed);
+    changedMints.clear();
+    if (document.hidden) return;
+    hydrateLaunchCards();
+    if (current()[0] === "home") refreshImpact(people);
+    if (current()[0] === "coin" && detail) coinExtras(detail, token).catch(() => {});
+  }, 1000);
+}
+function syncMarketWatches() {
+  const route = current()[0];
+  const mints = new Map();
+  if (!document.hidden && ["home", "launches", "coin"].includes(route)) {
+    const visible = new Set(Array.from(document.querySelectorAll("[data-quote-mint]"), el => el.dataset.quoteMint));
+    for (const r of records) {
+      if (visible.has(r.mint) || (route === "coin" && r.mint === detail?.mint))
+        mints.set(r.mint, Boolean(r.complete));
+    }
+  }
+  protocol().then(api => api.watchMarketAccounts(mints, marketNotification)).catch(() => {});
+}
+document.addEventListener("visibilitychange", syncMarketWatches);
 setInterval(() => {
-  if (document.hidden || !officialMint) return;
+  syncMarketWatches();
+  if (document.hidden) return;
+  const visibleQuotes = document.querySelectorAll("[data-quote-mint]");
+  if (Array.from(visibleQuotes).some(el => needsQuote(el.dataset.quoteMint))) hydrateLaunchCards();
+  if (current()[0] === "coin" && detail?.mint && needsQuote(detail.mint)) coinExtras(detail, token).catch(() => {});
+  if (!officialMint) return;
   const refreshQuote = needsQuote(officialMint);
-  if ((refreshQuote || needsLaunchInfo(officialMint)) && document.querySelector(".official-card [data-quote-mint]"))
+  if (!refreshQuote && needsLaunchInfo(officialMint) && document.querySelector(".official-card [data-quote-mint]"))
     hydrateLaunchCards();
   if (refreshQuote && current()[0] === "official" && $("#coinMedia")) {
     const record = records.find((r) => r.mint === officialMint);
@@ -826,6 +861,9 @@ setInterval(() => {
     else refreshOfficial(officialMint, token).catch(() => {});
   }
 }, 5000);
+setInterval(() => {
+  if (!document.hidden && current()[0] === "home") refreshImpact(people);
+}, 15000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();
 loadInitialMarketData();

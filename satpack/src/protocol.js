@@ -27,6 +27,7 @@ import {
   creatorVaultPda,
   feeSharingConfigPda,
   bondingCurvePda,
+  canonicalPumpPoolPdaWithQuote,
   isSharingConfigEditable,
   newBondingCurve,
   getBuyV3TokenAmountFromQuoteAmount,
@@ -59,9 +60,13 @@ const connections = endpoints.map(
         fetch(input, { ...init, signal: AbortSignal.timeout(12000) }),
     }),
 );
+const archive = new Connection("https://solana.api.pocket.network", {
+  commitment: "finalized", disableRetryOnRateLimit: true,
+  fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(8000) }),
+});
 export async function read(fn, archiveFirst = false) {
   let cause;
-  for (const c of archiveFirst ? [...connections].reverse() : connections) {
+  for (const c of archiveFirst ? [archive, ...connections] : connections) {
     try {
       return await fn(c);
     } catch (e) {
@@ -71,6 +76,24 @@ export async function read(fn, archiveFirst = false) {
   throw cause;
 }
 export const vault = (id) => socialFeePda(String(id), Platform.GitHub);
+const marketListeners = new Map();
+export function watchMarketAccounts(mints, notify) {
+  const connection = connections[0];
+  for (const [mint, sub] of marketListeners) {
+    if (mints.has(mint)) continue;
+    connection.removeAccountChangeListener(sub.id).catch(() => {});
+    marketListeners.delete(mint);
+  }
+  for (const [mint, complete] of mints) {
+    const sub = marketListeners.get(mint);
+    if (sub?.complete === complete) continue;
+    if (sub) connection.removeAccountChangeListener(sub.id).catch(() => {});
+    const key = new PublicKey(mint);
+    const address = complete ? canonicalPumpPoolPdaWithQuote(key, WBTC) : bondingCurvePda(key);
+    const id = connection.onAccountChange(address, () => notify(mint), "finalized");
+    marketListeners.set(mint, { id, complete });
+  }
+}
 export const quoteAccount = (id) =>
   getAssociatedTokenAddressSync(WBTC, vault(id), true, TOKEN_PROGRAM_ID);
 export function units(input) {
@@ -614,5 +637,6 @@ export async function pumpLaunchState(mint) {
     c.getAccountInfo(curveKey),
   );
   const curve = account?.owner.equals(PUMP_PROGRAM_ID) && PUMP_SDK.decodeBondingCurveNullable(account);
-  return curve ? { mint, curve: curveKey.toBase58(), complete: curve.complete, quoteMint: curve.quoteMint.toBase58() } : null;
+  return curve ? { mint, curve: curveKey.toBase58(), complete: curve.complete, quoteMint: curve.quoteMint.toBase58(),
+    realQuoteUnits: curve.realQuoteReserves.toString() } : null;
 }

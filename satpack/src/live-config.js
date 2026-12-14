@@ -1,5 +1,12 @@
 const origin = "https://yjgyrgnupehlofuiuzfb.supabase.co";
 const publicKey = "sb_publishable_nwYpVvIAo_6uqo9Jx3I58w_p9jhHCNC";
+export async function readProjectRow(id = "official") {
+  const response = await fetch(origin + "/rest/v1/bitpack_project?id=eq." + encodeURIComponent(id), {
+    headers: { apikey: publicKey }, cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(5500),
+  });
+  if (!response.ok) throw Error("Project configuration unavailable");
+  return (await response.json())[0];
+}
 
 export function watchProject(apply, id = "official") {
   const table = "bitpack_project";
@@ -18,13 +25,7 @@ export function watchProject(apply, id = "official") {
     reading = true;
     lastRead = Date.now();
     try {
-      const response = await fetch(origin + "/rest/v1/" + table + "?" + filter, {
-        headers: { apikey: publicKey },
-        cache: "no-store",
-        credentials: "omit",
-        signal: AbortSignal.timeout(5500),
-      });
-      if (response.ok) accept((await response.json())[0]);
+      accept(await readProjectRow(id));
     } catch {
       // Keep the last accepted revision while offline.
     } finally {

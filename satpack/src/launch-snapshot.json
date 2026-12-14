@@ -1,0 +1,206 @@
+{
+  "asOf": "2026-12-14T15:00:59.650Z",
+  "officialMint": null,
+  "records": [
+    {
+      "mint": "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R",
+      "id": "858454",
+      "name": "SATOSHI",
+      "symbol": "SATOSHI",
+      "uri": "https://ar-io.dev/9e0U9yvXgp4gEK9ZXtzxqtB_vP7vJM5OYvGG4Ey0uQU",
+      "signature": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+      "slot": 481447311,
+      "at": 1797259492,
+      "complete": false,
+      "creatorFeeBps": 100,
+      "creator": "Ew8ncHzxtNgtp64jgoDMpGsthGk8ffg9NrQaoyDGJt6x",
+      "earned": "0",
+      "market": {
+        "chainId": "solana",
+        "dexId": "pumpfun",
+        "url": "https://dexscreener.com/solana/8jpcrqwegy5vagkuixsxzifztumjgeenxkusopkbt8ai",
+        "pairAddress": "8jpCRqWegy5vAgkUiXSxzifztumjGEeNXkUSoPKbt8Ai",
+        "baseToken": {
+          "address": "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R",
+          "symbol": "SATOSHI"
+        },
+        "quoteToken": {
+          "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "symbol": "WBTC"
+        },
+        "priceNative": "0.0000",
+        "txns": {
+          "m5": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h6": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 0,
+            "sells": 0
+          }
+        },
+        "volume": {
+          "h24": 0
+        },
+        "priceChange": {},
+        "pairCreatedAt": 1797259492000,
+        "source": "mixed",
+        "marketCap": 3066.4327465106603,
+        "priceUsd": 0.00000306643274651,
+        "curveReserves": "0"
+      }
+    },
+    {
+      "mint": "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ",
+      "id": "548488",
+      "name": "Merkle Leaf",
+      "symbol": "MLEAF",
+      "uri": "https://ar-io.dev/LH_dkXy9hPBXDeI4KyFuZDiJ5KUeJJ4_l00kcBwtheA",
+      "signature": "3vfg1VcDx5px3UpHYTrbfg9TkJnKPHSrBqD3oNocECHHMtfEdbxHGcE9m4KijDfVWvoF8wmhqR5cq9tGVidfDRCp",
+      "slot": 481445607,
+      "at": 1797259123,
+      "complete": false,
+      "creatorFeeBps": 100,
+      "creator": "Ew8ncHzxtNgtp64jgoDMpGsthGk8ffg9NrQaoyDGJt6x",
+      "earned": "1235",
+      "market": {
+        "chainId": "solana",
+        "dexId": "pumpfun",
+        "url": "https://dexscreener.com/solana/bcnwsql8br7m4zmccdxcstsjfofeu41pagrikhdmit3o",
+        "pairAddress": "BcnWsqL8Br7m4zMCcdxcStSjfofeu41PagriKHDMiT3o",
+        "baseToken": {
+          "address": "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ",
+          "name": "Merkle Leaf",
+          "symbol": "MLEAF"
+        },
+        "quoteToken": {
+          "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "name": "Wrapped BTC (Wormhole)",
+          "symbol": "WBTC"
+        },
+        "priceNative": "0.00000000006547",
+        "priceUsd": "0.000003062",
+        "txns": {
+          "m5": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h1": {
+            "buys": 2,
+            "sells": 2
+          },
+          "h6": {
+            "buys": 2,
+            "sells": 2
+          },
+          "h24": {
+            "buys": 2,
+            "sells": 2
+          }
+        },
+        "volume": {
+          "h24": 57.63,
+          "h6": 57.63,
+          "h1": 57.63
+        },
+        "priceChange": {
+          "h1": -1.67,
+          "h6": -1.67,
+          "h24": -1.67
+        },
+        "fdv": 3062.06,
+        "marketCap": 3062.06,
+        "curveReserves": "3"
+      }
+    },
+    {
+      "mint": "Hth3bdMT9Rv88Cwk2724osbFuZKikvWYSeUwfBHCzZVm",
+      "id": "6041133",
+      "name": "Ratoshi",
+      "symbol": "RATOSHI",
+      "uri": "https://ar-io.dev/hG1bimdQqASeQAIwHAw5_PEKcl8yZ9EPfDA6PALNnOo",
+      "signature": "5n9c7ceUPHE5nwzQSyyFJ3cvpQptbMm1XS8R6UKdLJwnkQg7d3KN8dUmTtYhzXbQgToe8ZTUZYcuLiJ3eAnJPeq",
+      "slot": 481436431,
+      "at": 1797257150,
+      "complete": false,
+      "creatorFeeBps": 100,
+      "creator": "Ew8ncHzxtNgtp64jgoDMpGsthGk8ffg9NrQaoyDGJt6x",
+      "earned": "6146",
+      "market": {
+        "chainId": "solana",
+        "dexId": "pumpfun",
+        "url": "https://dexscreener.com/solana/bbspzrt4ryzv1sz1n4ivwykdmx3eljdlj2hzvqdfqy42",
+        "pairAddress": "BbSPZRt4ryzv1Sz1n4iVwYkdMX3ELjDLJ2HZVQdFQy42",
+        "baseToken": {
+          "address": "Hth3bdMT9Rv88Cwk2724osbFuZKikvWYSeUwfBHCzZVm",
+          "name": "Ratoshi",
+          "symbol": "RATOSHI"
+        },
+        "quoteToken": {
+          "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "name": "Wrapped BTC (Wormhole)",
+          "symbol": "WBTC"
+        },
+        "priceNative": "0.00000000006482",
+        "priceUsd": "0.000003040",
+        "txns": {
+          "m5": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h1": {
+            "buys": 6,
+            "sells": 7
+          },
+          "h6": {
+            "buys": 6,
+            "sells": 7
+          },
+          "h24": {
+            "buys": 6,
+            "sells": 7
+          }
+        },
+        "volume": {
+          "h24": 281.8,
+          "h6": 281.8,
+          "h1": 281.8
+        },
+        "priceChange": {
+          "h1": -1.72,
+          "h6": -1.72,
+          "h24": -1.72
+        },
+        "fdv": 3040.66,
+        "marketCap": 3040.66,
+        "pairCreatedAt": 1797257150000,
+        "curveReserves": "10"
+      }
+    }
+  ],
+  "markets": {
+    "8jpCRqWegy5vAgkUiXSxzifztumjGEeNXkUSoPKbt8Ai": {
+      "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+      "slot": 481447311,
+      "amount": "0"
+    },
+    "BcnWsqL8Br7m4zMCcdxcStSjfofeu41PagriKHDMiT3o": {
+      "head": "mhhvAZh6VThuv94NZQiJBK2g1DkUTNBrn51HF1zm4AdFehi3zQkFLujKod29PAviyVgAHSu1z4gV86yVbLR5Fxa",
+      "slot": 481449051,
+      "amount": "1235"
+    },
+    "BbSPZRt4ryzv1Sz1n4iVwYkdMX3ELjDLJ2HZVQdFQy42": {
+      "head": "33a4mQikNSfkbKVQ55J9Mm73iB1NSy77wgcmDHmuEy6N8gdp899zKGs7qa5CirvuyuNLjuSR3YeCm7cMhnSG1xZw",
+      "slot": 481440796,
+      "amount": "6146"
+    }
+  }
+}

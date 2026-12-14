@@ -1,11 +1,14 @@
 import { avatar, btn, esc, more, out, personLink, section } from "./ui.js";
 import { contributorCards } from "./directory.js";
 import { faq, steps } from "./guide.js";
+import snapshot from "./launch-snapshot.json" with { type: "json" };
+import { formatWBTC } from "./amounts.js";
 
 const metric = (val, cap, key) =>
   '<div class="metric"><b' + (key ? ' data-impact="' + key + '"' : '') + '>' +
   val + "</b><small>" + cap + "</small></div>";
 export function home(people, market = "") {
+  const verified = Object.hasOwn(snapshot, "officialMint") ? snapshot.records.filter(r => r.mint !== snapshot.officialMint) : null;
   // The portrait cards are layered left, right, then center.
   const fan = ["achow101", "sipa", "adam3us"]
     .map((login) => people.find((person) => person.login === login))
@@ -32,8 +35,8 @@ export function home(people, market = "") {
     fan +
     '</div></section><div class="metrics">' +
     metric(people.length, "Bitcoin Core contributors &amp; quantum researchers") +
-    metric("—", "Community tokens launched", "launches") +
-    metric("—", "Creator rewards earned (WBTC)", "rewards") +
+    metric(verified?.length ?? "—", "Community tokens launched", "launches") +
+    metric(verified ? formatWBTC(verified.reduce((sum, r) => sum + BigInt(r.earned), 0n)).replace(/\.?0+$/, "") || "0" : "—", "Creator rewards earned (WBTC)", "rewards") +
     "</div>" +
     section(
       "Launch board",

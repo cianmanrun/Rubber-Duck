@@ -3,6 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { bondingCurvePda, canonicalPumpPoolPdaWithQuote, getPumpProgram, getPumpAmmProgram } from "@pump-fun/pump-sdk";
 import bs58 from "bs58";
 import { WBTC, read } from "./protocol.js";
+import snapshot from "./launch-snapshot.json";
 
 const checkpoints = new Map();
 const programs = new WeakMap();
@@ -48,7 +49,10 @@ function checkpoint(address) {
         checkpoints.set(address, saved);
     } catch { /* Storage can be disabled. */ }
   }
-  return checkpoints.get(address);
+  const cached = checkpoints.get(address), seed = snapshot.markets[address];
+  if (!seed) return cached;
+  if (!cached || (seed.slot ?? 0) > (cached.slot ?? 0)) return seed;
+  return cached;
 }
 
 // web3.js v1 only deserializes legacy/v0 transaction envelopes. The parsed
@@ -103,9 +107,9 @@ async function marketFees(record, mint, address, isPool) {
       if (!programs.has(c)) programs.set(c, { curve: getPumpProgram(c), pool: getPumpAmmProgram(c) });
       const program = programs.get(c)[isPool ? "pool" : "curve"];
       return earnedInReceipt(tx, program, mint, isPool ? address : null);
-    })));
+    }, true)));
     total += fees.reduce((a, b) => a + b, 0n);
-    const saved = { head: rows.at(-1).signature, amount: String(total) };
+    const saved = { head: rows.at(-1).signature, slot: rows.at(-1).slot, amount: String(total) };
     checkpoints.set(key, saved);
     try { localStorage.setItem("bitpack.earned.v1." + key, JSON.stringify(saved)); } catch { /* In-memory index remains available. */ }
   }

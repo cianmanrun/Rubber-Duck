@@ -1,8 +1,10 @@
 import { formatWBTC } from "./amounts.js";
 import { officialMint, projectConfigReady } from "./project-bar.js";
+import snapshot from "./launch-snapshot.json";
 
-let firstPage, projects, running = false, unavailable = false;
-let fees = new Map();
+let firstPage, projects = snapshot.asOf ? snapshot.records : null, running = false, unavailable = false;
+const fees = new Map(snapshot.records.map(r => [r.mint, BigInt(r.earned)]));
+let updatedAt = snapshot.asOf;
 const olderPages = new Map();
 
 export async function collectLaunches(people, page) {
@@ -25,15 +27,20 @@ function paint() {
   const count = document.querySelector('[data-impact="launches"]');
   const reward = document.querySelector('[data-impact="rewards"]');
   if (!count || !reward) return;
-  const eligible = projects && (projectConfigReady || !projects.length)
-    ? projects.filter(r => r.mint !== officialMint) : null;
-  const complete = eligible?.every(r => fees.has(r.mint));
-  const amount = complete ? eligible.reduce((sum, r) => sum + fees.get(r.mint), 0n) : null;
+  const eligible = projectConfigReady ? projects?.filter(r => r.mint !== officialMint)
+    : Object.hasOwn(snapshot, "officialMint") ? snapshot.records.filter(r => r.mint !== snapshot.officialMint) : null;
+  const known = eligible?.filter(r => fees.has(r.mint));
+  const partial = Boolean(known && known.length < eligible.length);
+  const amount = known && (known.length || !eligible.length) ? known.reduce((sum, r) => sum + fees.get(r.mint), 0n) : null;
   const status = unavailable ? "Mainnet data temporarily unavailable" : "Checking mainnet records";
   count.textContent = eligible ? eligible.length.toLocaleString("en") : "—";
   count.title = eligible && !unavailable ? "Verified community launches on BitPack" : status;
-  reward.textContent = amount === null ? "—" : formatWBTC(amount).replace(/\.?0+$/, "") || "0";
-  reward.title = amount === null || unavailable ? status : "Lifetime WBTC creator fees from community launches on BitPack";
+  const value = amount === null ? "—" : formatWBTC(amount).replace(/\.?0+$/, "") || "0";
+  reward.textContent = amount !== null && partial ? "≥ " + value : value;
+  reward.title = amount === null ? status : "Verified lifetime WBTC creator fees" +
+    (updatedAt ? " · " + new Date(updatedAt).toLocaleString() : "") +
+    (partial ? " · " + known.length + " of " + eligible.length + " launches verified" : "") +
+    (unavailable ? " · Refresh pending" : "");
   reward.classList.toggle("long-value", reward.textContent.length >= 9);
 }
 
@@ -54,12 +61,15 @@ export async function refreshImpact(people, page = firstPage) {
     paint();
     if (!projectConfigReady || !projects.length) return;
     const { creatorRewards } = await import("./creator-rewards.js");
-    const latest = new Map();
-    for (const record of projects) {
-      if (record.mint === officialMint) continue;
-      latest.set(record.mint, await creatorRewards(record));
+    const pending = projects.filter(record => record.mint !== officialMint);
+    for (let i = 0; i < pending.length; i += 2) {
+      const outcomes = await Promise.allSettled(pending.slice(i, i + 2).map(async record => {
+        fees.set(record.mint, await creatorRewards(record));
+      }));
+      if (outcomes.some(r => r.status === "rejected")) unavailable = true;
+      paint();
     }
-    fees = latest;
+    if (!unavailable) updatedAt = new Date().toISOString();
   } catch {
     unavailable = true;
   } finally {

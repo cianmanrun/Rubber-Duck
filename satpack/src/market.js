@@ -1,6 +1,8 @@
 import { esc, portraitPath, rows, safeHTTP, socialLink } from "./ui.js";
 import { selectPair, quoteSymbol, curveStage } from "./market-pair.js";
-import { cachedLaunchInfo, fetchLaunchInfo } from "./pump-market.js";
+import { cachedLaunchInfo, fetchLaunchInfo, pumpData } from "./pump-market.js";
+import snapshot from "./launch-snapshot.json" with { type: "json" };
+import { formatWBTC } from "./amounts.js";
 
 const metadataCache = new Map();
 function assetURL(s) {
@@ -54,6 +56,17 @@ function artImage(url) {
 }
 
 const quotes = new Map();
+for (const r of snapshot.records) {
+  if (r.market?.baseToken?.address === r.mint) quotes.set(r.mint, { pair: r.market, until: 0 });
+}
+const recentQuotes = new Map();
+try {
+  for (const [mint, record] of JSON.parse(sessionStorage.getItem("bitpack.quotes.v1") || "[]"))
+    if (Date.now() - record.at < 120000 && record.pair?.baseToken?.address === mint) {
+      recentQuotes.set(mint, record);
+      quotes.set(mint, { pair: record.pair, until: 0 });
+    }
+} catch {}
 let featuredMint = null;
 export function setOfficialQuote(mint, market) {
   if (featuredMint !== mint) {
@@ -71,7 +84,7 @@ export function liveMarket(mint) {
   const cached = quotes.get(mint);
   if (cached && Date.now() < cached.until) return cached.result;
   const official = mint === featuredMint;
-  const entry = { until: Date.now() + 60000, result: null, pair: cached?.pair };
+  const entry = { until: Infinity, requestedAt: Date.now(), result: null, pair: cached?.pair };
   entry.result = fetch(
     "https://api.dexscreener.com/token-pairs/v1/solana/" + mint,
     { signal: AbortSignal.timeout(7000) },
@@ -81,8 +94,40 @@ export function liveMarket(mint) {
       return selectPair(await response.json(), mint, official);
     })
     .catch(() => null)
-    .then((pair) => {
-      if (official) entry.until = Date.now() + (pair ? 15000 : 5000);
+    .then(async (pair) => {
+      if (!official) {
+        const counts = pair?.txns?.h24;
+        if (pair && pair.volume?.h24 == null && counts?.buys === 0 && counts.sells === 0)
+          pair = { ...pair, volume: { ...pair.volume, h24: 0 } };
+        if (pair?.marketCap == null || !(Number(pair.priceUsd) > 0) || pair?.volume?.h24 == null) {
+          const info = await pumpData(mint).catch(() => null);
+          if (info?.quoteMint === "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" &&
+              (info.marketCap != null || info.priceUsd != null || info.volume != null)) {
+            pair = { ...pair, source: pair ? "mixed" : "pump.fun", baseToken: { address: mint, symbol: info.symbol },
+              quoteToken: { address: info.quoteMint, symbol: "WBTC" }, marketCap: pair?.marketCap ?? (info.marketCap == null ? null : Number(info.marketCap)),
+              priceUsd: Number(pair?.priceUsd) > 0 ? pair.priceUsd : info.priceUsd, volume: { ...pair?.volume, h24: pair?.volume?.h24 ?? info.volume } };
+          }
+        }
+        if (pair && pair.liquidity?.usd == null && (pair.dexId === "pumpfun" || pair.source === "pump.fun" || pair.source === "mixed")) {
+          const state = await import("./protocol.js").then(api => api.pumpLaunchState(mint)).catch(() => null);
+          if (state && !state.complete && state.quoteMint === pair.quoteToken.address)
+            pair.curveReserves = state.realQuoteUnits;
+        }
+      }
+      entry.until = Date.now() + (pair ? 12000 : 5000);
+      const previous = entry.pair;
+      if (pair && previous && pair.quoteToken?.address === previous.quoteToken?.address &&
+          (!pair.pairAddress || !previous.pairAddress || pair.pairAddress === previous.pairAddress)) {
+        pair.marketCap ??= previous.marketCap;
+        pair.priceUsd ??= previous.priceUsd;
+        pair.volume = { ...pair.volume, h24: pair.volume?.h24 ?? previous.volume?.h24 };
+      }
+      if (pair && quotes.get(mint) === entry) {
+        recentQuotes.delete(mint);
+        recentQuotes.set(mint, { at: Date.now(), pair });
+        if (recentQuotes.size > 100) recentQuotes.delete(recentQuotes.keys().next().value);
+        try { sessionStorage.setItem("bitpack.quotes.v1", JSON.stringify([...recentQuotes])); } catch {}
+      }
       entry.pair = pair || entry.pair || null;
       return entry.pair;
     });
@@ -92,12 +137,16 @@ export function liveMarket(mint) {
 
 export function needsQuote(mint) {
   const entry = quotes.get(mint);
-  return !entry || entry.pair === undefined || Date.now() >= entry.until;
+  return !entry || Date.now() >= entry.until;
 }
 function validCap(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0
     ? value
     : null;
+}
+export function marketChanged(mint) {
+  const entry = quotes.get(mint);
+  if (entry && Number.isFinite(entry.until) && Date.now() - (entry.requestedAt || 0) >= 2000) entry.until = 0;
 }
 export function marketCapFor(r) {
   return validCap(quotes.get(r.mint)?.pair?.marketCap);
@@ -200,7 +249,6 @@ export function hydrateLaunchCards() {
   }
   for (const el of document.querySelectorAll("[data-quote-mint]")) {
     const mint = el.dataset.quoteMint;
-    if (mint !== featuredMint) el.removeAttribute("data-quote-mint");
     liveMarket(mint).then((pair) => {
       if (pair && el.isConnected && pair === cachedPair(mint)) {
         el.innerHTML = quoteStats(
@@ -218,18 +266,24 @@ export function hydrateLaunchCards() {
     });
   }
   for (const el of document.querySelectorAll("[data-art-uri]")) {
+    if (el.dataset.artPending) continue;
     const uri = el.dataset.artUri;
-    el.removeAttribute("data-art-uri");
+    el.dataset.artPending = "1";
     tokenMetadata(uri).then((meta) => {
       if (el.isConnected && meta.image) {
         const image = new Image(48, 48);
         image.alt = "";
         image.referrerPolicy = "no-referrer";
         image.onload = () => {
-          if (el.isConnected) el.replaceChildren(image);
+          if (el.isConnected) {
+            el.replaceChildren(image);
+            el.removeAttribute("data-art-uri");
+          }
+          delete el.dataset.artPending;
         };
+        image.onerror = () => { delete el.dataset.artPending; };
         image.src = meta.image;
-      }
+      } else delete el.dataset.artPending;
     });
   }
 }
@@ -244,11 +298,14 @@ export function marketPanel(meta, pair) {
     ? rows([
         ["Market cap", usd(validCap(pair.marketCap))],
         ["Price", usd(pair.priceUsd)],
-        ["Pool liquidity", usd(pair.liquidity?.usd)],
+        pair.liquidity?.usd == null && pair.curveReserves != null
+          ? ["Curve reserves", formatWBTC(pair.curveReserves) + " WBTC"]
+          : ["Pool liquidity", usd(pair.liquidity?.usd)],
         ["24h volume", usd(pair.volume?.h24)],
       ]) +
       '<small class="note">' +
-      (pair.source === "pump.fun" ? "Market data from pump.fun"
+      (pair.source === "mixed" ? "Market data from pump.fun and Dexscreener · WBTC pair"
+        : pair.source === "pump.fun" ? "Market data from pump.fun"
         : "Market data from Dexscreener · " + esc(pair.quoteToken?.symbol || "WBTC") + " pair") +
       "</small>"
     : '<p class="note">Awaiting indexed market data.</p>';

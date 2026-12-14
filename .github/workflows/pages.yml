@@ -31,6 +31,7 @@ jobs:
         working-directory: satpack
         run: |
           npm ci --no-audit --no-fund
+          timeout 60s node scripts/refresh-snapshot.mjs || echo "::warning::Using the last verified mainnet snapshot"
           npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
