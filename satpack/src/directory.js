@@ -73,6 +73,12 @@ export function contributorCards(people, group) {
     people.map((person) => personCard(person, group)).join("") +
     "</div>";
 }
+function signInBadge(person) {
+  return person.reportedSignIn === true
+    ? '<span class="signin-badge">Signed in <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.3 6.8-7"/></svg></span>'
+    : "";
+}
+
 export function profileHeader(person, isVault, group) {
   const title = person.name + (isVault && person.id ? "’s vault." : ".");
   const accounts = person.login || person.x ? personSocials(person, true) : "";
@@ -87,7 +93,7 @@ export function profileHeader(person, isVault, group) {
   }
   return '<header class="intro"><div class="profile-heading">' + avatar(person) +
     '<div><h1>' + esc(title) + '</h1><p class="labels">' + esc(roleText(person)) +
-    "</p></div></div>" +
+    "</p>" + signInBadge(person) + "</div></div>" +
     (accounts || actions ? '<div class="profile-toolbar">' + accounts + actions + "</div>" : "") +
     "</header>";
 }
@@ -187,7 +193,7 @@ export function vaultDirectoryRow(person, href, balance, address, history, readA
     '<article class="vaultrow"><div class="vault-owner">' +
     avatar(person) +
     '<span><a class="vault-person" href="' + esc(href) + '"><b>' + esc(person.name) +
-    '</b><small>@' + esc(person.login) + '</small></a></span></div>' +
+    '</b><small>@' + esc(person.login) + '</small></a>' + signInBadge(person) + '</span></div>' +
     '<span class="vault-destination"><small>WBTC vault address</small><a href="https://solscan.io/account/' +
     esc(address) + '" target="_blank" rel="noopener noreferrer"><code>' + esc(address) + '</code></a> ' + copyAddress(address, person.name + ' WBTC vault address') + '</span>' +
     '<span class="vault-figure"><small>Unclaimed WBTC</small><b' +
