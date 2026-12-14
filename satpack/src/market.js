@@ -3,7 +3,6 @@ import { selectPair, quoteSymbol, curveStage } from "./market-pair.js";
 import { cachedLaunchInfo, fetchLaunchInfo } from "./pump-market.js";
 
 const metadataCache = new Map();
-export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
 function assetURL(s) {
   return typeof s === "string" && s.startsWith("ipfs://")
     ? safeHTTP("https://ipfs.io/ipfs/" + s.slice(7))
@@ -101,9 +100,7 @@ function validCap(value) {
     : null;
 }
 export function marketCapFor(r) {
-  return validCap(
-    r.slug ? r.marketCapUsd : quotes.get(r.mint)?.pair?.marketCap,
-  );
+  return validCap(quotes.get(r.mint)?.pair?.marketCap);
 }
 export function byMarketCap(a, b, ascending = false) {
   const x = marketCapFor(a),
@@ -154,15 +151,13 @@ function quoteStats(cap, price, volume, placeholder = "—") {
   );
 }
 export function launchCard(r, person, officialFooterHtml = "") {
-  const demo = Boolean(r.slug);
-  const pair = demo ? null : quotes.get(r.mint)?.pair;
-  const artwork = officialFooterHtml ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
+  const pair = quotes.get(r.mint)?.pair;
+  const artwork = officialFooterHtml ? "./brands/bitpack.png" : "";
   const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
     (officialFooterHtml ? " official-card" : "") +
-    '" href="#/' +
-    (demo ? "preview/" + r.slug : "coin/" + r.signature) +
+    '" href="#/coin/' + esc(r.signature) +
     '">' +
     '<div class="token-heading"><span class="token-mark"' +
     (!artwork && r.uri ? ' data-art-uri="' + esc(r.uri) + '"' : "") +
@@ -174,13 +169,11 @@ export function launchCard(r, person, officialFooterHtml = "") {
     esc(r.symbol) +
     "</small>" +
     "</div></div>" +
-    '<dl class="market-stats"' +
-    (demo ? "" : ' data-quote-mint="' + esc(r.mint) + '"') +
-    ">" +
+    '<dl class="market-stats" data-quote-mint="' + esc(r.mint) + '">' +
     quoteStats(
       marketCapFor(r),
-      demo ? r.priceUsd : pair?.priceUsd,
-      demo ? r.volume24h : pair?.volume?.h24,
+      pair?.priceUsd,
+      pair?.volume?.h24,
       officialFooterHtml ? "TBA" : "—",
     ) +
     "</dl>" +
@@ -246,23 +239,16 @@ const usd = (n) =>
     ? "$" + Number(n).toLocaleString("en", { maximumSignificantDigits: 5 })
     : "Unavailable";
 
-export function marketPanel(r, meta, pair) {
-  const demo = Boolean(r.slug);
-
+export function marketPanel(meta, pair) {
   const stats = pair
     ? rows([
         ["Market cap", usd(validCap(pair.marketCap))],
         ["Price", usd(pair.priceUsd)],
-        [
-          "Pool liquidity",
-          demo && !r.complete ? "On bonding curve" : usd(pair.liquidity?.usd),
-        ],
+        ["Pool liquidity", usd(pair.liquidity?.usd)],
         ["24h volume", usd(pair.volume?.h24)],
       ]) +
       '<small class="note">' +
-      (demo
-        ? "Simulated market data · WBTC pair"
-        : pair.source === "pump.fun" ? "Market data from pump.fun"
+      (pair.source === "pump.fun" ? "Market data from pump.fun"
         : "Market data from Dexscreener · " + esc(pair.quoteToken?.symbol || "WBTC") + " pair") +
       "</small>"
     : '<p class="note">Awaiting indexed market data.</p>';

@@ -1,5 +1,4 @@
-import { liveHistory, previewHistory, intervals, refreshMs } from "./price-history.js";
-import previews from "./market-preview.json";
+import { liveHistory, intervals, refreshMs } from "./price-history.js";
 import { esc } from "./ui.js";
 
 const fmt = (n, unit) =>
@@ -99,10 +98,9 @@ class PriceChart extends HTMLElement {
     );
     this.observer = new ResizeObserver(() => this.draw());
     this.observer.observe(this.plot);
-    this.demo = previews.find((r) => r.slug === this.dataset.preview);
     this.refresh();
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !this.demo) this.refresh();
+      if (!document.hidden) this.refresh();
     }, opts);
   }
   disconnectedCallback() {
@@ -114,11 +112,6 @@ class PriceChart extends HTMLElement {
   async refresh() {
     const request = ++this.request;
     clearTimeout(this.timer);
-    if (this.demo) {
-      this.series = previewHistory(this.demo, this.range);
-      this.draw();
-      return;
-    }
     if (!this.dataset.mint || document.hidden) return;
     if (!this.series) this.draw();
     try {

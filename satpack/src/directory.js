@@ -145,3 +145,20 @@ export function identityPanel(p) {
     "</section>"
   );
 }
+
+export function vaultDirectoryRow(person, href, balance) {
+  return (
+    '<a class="vaultrow" href="' +
+    esc(href) +
+    '"><div class="vault-owner">' +
+    avatar(person) +
+    "<span><b>" +
+    esc(person.name) +
+    "</b><small>@" +
+    esc(person.login) +
+    "</small></span></div>" +
+    '<span class="vault-figure"><small>Onchain balance</small><b>' +
+    esc(balance) +
+    "</b></span></a>"
+  );
+}

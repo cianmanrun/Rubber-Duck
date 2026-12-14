@@ -15,20 +15,6 @@ function closes(points, step) {
   return ordered.filter(([time]) => time >= start);
 }
 
-export function previewHistory(r, interval) {
-  const step = intervals[interval], end = r.at + 86400 - 1;
-  const seed = Array.from(r.slug).reduce((v, ch) => Math.imul(v, 31) + ch.charCodeAt(0) | 0, 7);
-  const level = t => Math.sin(t / 6800 + seed) * .18 + Math.sin(t / 839 + seed) * .08 +
-    Math.sin(t / 61 + seed) * .025 + Math.sin(t / 5 + seed) * .007 + Math.sin(t * 1.7 + seed) * .003;
-  const points = [];
-  const last = Math.floor(end / step) * step;
-  for (let t = Math.max(Math.floor(r.at / step) * step, last - 95 * step); t <= last; t += step) {
-    const closeTime = Math.min(end, t + step - 1);
-    points.push([t, r.priceUsd * Math.exp(level(closeTime) - level(end))]);
-  }
-  return { points, unit: "USD", source: "Simulated prices" };
-}
-
 async function poolCandles(mint, pool, interval) {
   const units = {s:"second", m:"minute", h:"hour", d:"day"};
   const url = new URL("https://api.geckoterminal.com/api/v2/networks/solana/pools/" +

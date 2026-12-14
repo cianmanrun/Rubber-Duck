@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { guide } from "./src/guide.js";
 import { home, marketTrack } from "./src/home.js";
 import { navigation } from "./src/navigation.js";
-import { byMarketCap, launchCard, officialCard } from "./src/market.js";
+import { officialCard } from "./src/market.js";
 import { projectLinks } from "./src/project-bar.js";
 import { build } from "esbuild";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -42,13 +42,9 @@ await build({
   inject: ["src/shim.js"],
 });
 
-const previews = JSON.parse(await readFile("src/market-preview.json", "utf8"));
-const previewCards = previews.sort(byMarketCap).slice(0, 9).map((coin) =>
-  launchCard(coin, people.find((person) => person.id === coin.id))
-);
 const view = {
   ...navigation(),
-  home: home(people, marketTrack(officialCard() + previewCards.join(""), true)),
+  home: home(people, marketTrack(officialCard())),
   guide: guide(),
   links: projectLinks(null, null),
 };

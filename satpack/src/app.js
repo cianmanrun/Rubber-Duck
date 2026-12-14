@@ -7,20 +7,12 @@ import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
 import {
-  previewLedger,
-  previewsFor,
-  rewardAmount,
-  vaultDirectoryRow,
-} from "./preview-ledger.js";
-import previews from "./market-preview.json";
-import {
   launchCard,
   liveMarket,
   cachedPair,
   setOfficialQuote,
   byMarketCap,
   officialCard,
-  previewArt,
   needsQuote,
   marketPanel,
   hydrateLaunchCards,
@@ -29,7 +21,7 @@ import {
 import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
-import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
+import { groups, personCard, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
 import {
   esc,
   personSocials,
@@ -64,7 +56,7 @@ let records = [],
 function frame(route) {
   const active = {
     contributor: "contributors", vault: "vaults", coin: "launches",
-    preview: "launches", official: "launches",
+    official: "launches",
   }[route] || route;
   const href = active === "home" ? "#/" : "#/" + active;
   for (const link of document.querySelectorAll("#sidebar nav a, #tabs a")) {
@@ -104,8 +96,6 @@ function launchCards(data, pin = "") {
     "</div></div>"
   );
 }
-const previewNote =
-  '<p class="preview-note"><b>Market preview</b> · Simulated projects and prices.</p>';
 function pinnedCard() {
   const record = officialMint
     ? records.find((r) => r.mint === officialMint)
@@ -120,13 +110,12 @@ function updateHomeMarket(refreshSort = true) {
   const carousel = $("home-market");
   if (!carousel) return;
   const rev = ++homeRevision;
-  const demo = !records.length;
-  const candidates = (demo ? previews : records).filter(
+  const candidates = records.filter(
     (r) => !officialMint || r.mint !== officialMint,
   );
   const selection = [...candidates].sort(byMarketCap).slice(0, 9);
-  carousel.setCards(pinnedCard() + selection.map(cardFor).join(""), demo);
-  if (!demo && refreshSort) {
+  carousel.setCards(pinnedCard() + selection.map(cardFor).join(""));
+  if (refreshSort) {
     const pending = candidates.filter((r) => needsQuote(r.mint));
     if (pending.length)
       Promise.all(pending.map((r) => liveMarket(r.mint))).then(() => {
@@ -243,10 +232,6 @@ function boardPage() {
       "Explore launches.",
       "Inspect a coin’s mint, WBTC market, contributor and permanent creator-fee allocation.",
     ) +
-    '<nav class="market-views" aria-label="Launch records"><a href="#/launches?view=live" data-board-view="live">Onchain launches</a>' +
-    '<a href="#/launches?view=preview" data-board-view="preview">Market preview <small>' +
-    previews.length +
-    "</small></a></nav>" +
     inputSearch("Search coin, ticker, mint or contributor", [
       ["cap-desc", "Market cap: high to low"],
       ["cap-asc", "Market cap: low to high"],
@@ -262,14 +247,7 @@ function showBoard(refreshSort = true) {
   const revision = ++boardRevision;
   const order = $("#sort").value;
   const q = ($("#search")?.value || "").trim().toLowerCase();
-  const view = new URLSearchParams(location.hash.split("?")[1]).get("view");
-  const demo = view === "preview" || (view !== "live" && !records.length);
-  for (const link of document.querySelectorAll("[data-board-view]")) {
-    if (link.dataset.boardView === (demo ? "preview" : "live"))
-      link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  }
-  const source = (demo ? previews : records).filter(
+  const source = records.filter(
     (r) => !officialMint || r.mint !== officialMint,
   );
   const sorted = source
@@ -288,19 +266,18 @@ function showBoard(refreshSort = true) {
       return b.at - a.at || a.name.localeCompare(b.name);
     });
   $("#results").innerHTML =
-    (demo ? previewNote : "") +
     launchCards(sorted, pinnedCard()) +
     (!sorted.length
       ? q
         ? empty("No matching launches.", "Try a different search.")
-        : !demo && !records.length
+        : !source.length
           ? blankBoard()
           : ""
       : "") +
-    (!demo && next
+    (next
       ? '<button class="btn lineb" data-older>Load older launches</button>'
       : "");
-  if (!demo && refreshSort && order.startsWith("cap-")) {
+  if (refreshSort && order.startsWith("cap-")) {
     const pending = sorted.filter((r) => needsQuote(r.mint));
     if (pending.length)
       Promise.all(pending.map((r) => liveMarket(r.mint))).then(() => {
@@ -356,12 +333,6 @@ async function profile(p, isVault) {
       ? btn(personLink(p, group), "Contributor profile")
       : btn(vaultLink(p, group), "View reward vault")) +
     "</div></header>";
-  const examples = previewsFor(p.id).sort(byMarketCap);
-  const simulatedLaunches = examples.length
-    ? '<section class="panel recipient-previews"><h2>Simulated launches</h2>' +
-      launchCards(examples) +
-      "</section>"
-    : "";
   const work = workPanel(p);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
@@ -399,8 +370,7 @@ async function profile(p, isVault) {
   return (
     profileHero +
     '<div class="workspace"><div>' +
-    simulatedLaunches +
-    (isVault ? previewLedger(p) + pubkeys : work) +
+    (isVault ? pubkeys : work) +
     '<div class="panel"><h2>Confirmed launches</h2><div data-person-board="' +
     p.id +
     '">' +
@@ -432,15 +402,10 @@ async function coin(sig) {
   return coinPage(a);
 }
 function tokenHeader(a, subtitle) {
-  const demo = Boolean(a.slug);
-  const image = demo ? previewArt(a) : a.official ? "./brands/bitpack.png" : "";
+  const image = a.official ? "./brands/bitpack.png" : "";
   return (
     '<header class="intro token-intro"><span class="kicker">' +
-    (demo
-      ? "Simulated launch · Market preview"
-      : a.official
-        ? "Official token"
-        : "Confirmed BitPack launch") +
+    (a.official ? "Official token" : "Confirmed BitPack launch") +
     '</span><div class="coin-title"><span class="token-mark"' +
     (!image && a.uri ? ' data-art-uri="' + esc(a.uri) + '"' : "") +
     ">" +
@@ -463,9 +428,7 @@ function tradeStrip(a, canTrade) {
         '</code><button type="button" class="textlink" data-copy-mint="' +
         esc(a.mint) +
         '" aria-label="Copy mint address">Copy</button>'
-      : "<span>" +
-        (a.slug ? "Preview only · No mainnet mint" : "TBA") +
-        "</span>") +
+      : "<span>TBA</span>") +
     "</div>" +
     (canTrade
       ? '<a class="btn duckb" href="https://pump.fun/coin/' +
@@ -476,8 +439,7 @@ function tradeStrip(a, canTrade) {
   );
 }
 function chartAndMarket(a, media) {
-  const chart = a.slug || a.mint ? '<price-chart class="panel" ' +
-    (a.slug ? 'data-preview="' + esc(a.slug) : 'data-mint="' + esc(a.mint)) +
+  const chart = a.mint ? '<price-chart class="panel" data-mint="' + esc(a.mint) +
     '"></price-chart>' :
     '<section class="panel"><h2>Price chart</h2><p class="chart-empty">Price history will appear with the first confirmed trades.</p></section>';
   return '<div class="detail-market">' + chart + media + '</div>';
@@ -536,7 +498,7 @@ function officialPage() {
   const pair = cachedPair(officialMint);
   const { a, subtitle, sections } = officialDetails(officialMint, info, pair);
   return detailPage(a, subtitle, tradeStrip(a, !!info),
-    '<div id="coinMedia" data-external-market>' + marketPanel(a, {}, pair) + '</div>', sections);
+    '<div id="coinMedia" data-external-market>' + marketPanel({}, pair) + '</div>', sections);
 }
 async function refreshOfficial(mint, generation) {
   const [info, pair] = await Promise.all([fetchLaunchInfo(mint), liveMarket(mint)]);
@@ -551,49 +513,35 @@ async function refreshOfficial(mint, generation) {
     marketCap: info.marketCap == null ? null : Number(info.marketCap), priceUsd: info.priceUsd,
     volume: { h24: info.volume }, source: "pump.fun",
   } : null;
-  $("#coinMedia").innerHTML = marketPanel(a, {}, pair || fallback);
+  $("#coinMedia").innerHTML = marketPanel({}, pair || fallback);
 }
 function coinPage(a) {
-  const demo = Boolean(a.slug);
   const p = people.find((p) => p.id === a.id);
-  const media = demo
-    ? marketPanel(a, a, {
-        marketCap: a.marketCapUsd,
-        priceUsd: a.priceUsd,
-        liquidity: { usd: a.liquidityUsd },
-        volume: { h24: a.volume24h },
-      })
-    : '<div id="coinMedia">' + marketPanel(a, {}, null) + "</div>";
-  const recordControls = demo
-    ? '<p class="note">This example has no mint or onchain transactions.</p>' +
-      btn("#/launches?view=preview", "All preview projects")
-    : '<h3>Launcher</h3><div class="code">' +
+  const media = '<div id="coinMedia">' + marketPanel({}, null) + "</div>";
+  const recordControls = '<h3>Launcher</h3><div class="code">' +
       esc(a.creator) +
       '</div><div class="actions">' +
       out("https://solscan.io/token/" + a.mint, "View mint on Solscan") +
       out("https://solscan.io/tx/" + a.signature, "Transaction receipt") +
       (safeHTTP(a.uri) ? out(safeHTTP(a.uri), "Token metadata") : "") +
       "</div>";
-  const fees = demo
-    ? rows([["Simulated vault credit", rewardAmount(a.previewRewardUnits)]]) +
-      '<p class="note">This credit appears in the recipient’s vault preview.</p>'
-    : '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute="' +
+  const fees = '<h3>Distribute accrued fees</h3><p class="note">Anyone can pay the network fee to move accrued creator rewards into this contributor’s vault. Only the linked GitHub account can claim them.</p><button class="btn lineb wide" type="button" data-distribute="' +
       esc(a.signature) +
       '">Distribute to vault</button><div id="distStatus" role="status"></div>';
   return detailPage(a.mint && a.mint === officialMint ? { ...a, official: true } : a,
-    "$" + a.symbol + " · WBTC · " + p.name, tradeStrip(a, !demo), media,
+    "$" + a.symbol + " · WBTC · " + p.name, tradeStrip(a, true), media,
     '<section class="panel"><h2>Launch record</h2>' +
     rows([
       ["Quote", "WBTC"],
       ["Market", a.complete ? "Curve completed" : "Bonding curve"],
-      ...(!demo && a.creatorFeeBps != null
+      ...(a.creatorFeeBps != null
         ? [[
             "Creator fee per trade",
             a.creatorFeeBps ? creatorFeePercent(a.creatorFeeBps) : "Pump default rate",
           ]]
         : []),
       ["Creator rewards", "100% to " + esc(p.name)],
-      [demo ? "Example launch date" : "Created", shortDate(a.at * 1000)],
+      ["Created", shortDate(a.at * 1000)],
     ]) +
     recordControls +
     '</section><section class="panel"><h2>Reward destination</h2>' +
@@ -612,10 +560,12 @@ async function coinExtras(r, generation) {
     liveMarket(r.mint),
   ]);
   if (token !== generation || !$("#coinMedia")) return;
-  $("#coinMedia").innerHTML = marketPanel(r, meta, pair);
+  $("#coinMedia").innerHTML = marketPanel(meta, pair);
 }
 let createModule;
 async function render() {
+  if (current()[0] === "preview" || location.hash === "#/launches?view=preview")
+    history.replaceState(history.state, "", "#/launches");
   const generation = ++token;
   const [route, id] = current();
   frame(route);
@@ -631,7 +581,6 @@ async function render() {
     contributor: p?.name || "Contributor",
     vault: p ? p.name + "’s vault" : "Contributor vault",
     coin: "Launch details",
-    preview: "Market preview",
     official: "Official token",
     docs: "Guide",
   };
@@ -672,17 +621,6 @@ async function render() {
       case "official":
         html = await officialPage();
         break;
-      case "preview": {
-        const example = previews.find((r) => r.slug === id);
-        html = example
-          ? coinPage(example)
-          : empty(
-              "Preview not found.",
-              "Open one of the example projects.",
-              btn("#/launches?view=preview", "Market preview"),
-            );
-        break;
-      }
       case "coin":
         html = await coin(id);
         break;
@@ -747,13 +685,7 @@ async function render() {
 function patch() {
   const [r] = current();
   if (r === "home") updateHomeMarket();
-  if (r === "launches" && $("#results")) {
-    const previewVisible = $('[data-board-view="preview"][aria-current]');
-    const explicitPreview =
-      new URLSearchParams(location.hash.split("?")[1]).get("view") ===
-      "preview";
-    if (!previewVisible || (!explicitPreview && records.length)) showBoard();
-  }
+  if (r === "launches" && $("#results")) showBoard();
   if (r === "vaults" && $("#results")) renderDirectory(true);
   if (
     r === "official" &&

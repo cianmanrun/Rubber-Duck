@@ -59,8 +59,7 @@ class HomeMarket extends HTMLElement {
     this.visibility.disconnect();
     this.animations.forEach((animation) => animation.cancel());
   }
-  setCards(html, preview) {
-    this.querySelector(".preview-note").hidden = !preview;
+  setCards(html) {
     if (html === this.cardsHTML) return;
     const focused = this.track.contains(document.activeElement)
       ? document.activeElement.hash

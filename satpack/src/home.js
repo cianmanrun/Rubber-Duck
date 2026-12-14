@@ -60,10 +60,8 @@ export function home(people, market = "") {
   );
 }
 
-export function marketTrack(cards = "", preview = false) {
+export function marketTrack(cards = "") {
   return (
-    '<p class="preview-note"' + (preview ? "" : " hidden") +
-    '><b>Market preview</b> · Simulated projects and prices.</p>' +
     '<div class="home-track" role="region" aria-label="Launch markets, official token first">' +
     cards + '</div><div class="carousel-controls" hidden>' +
     '<button type="button" data-toggle>Pause</button></div>'
