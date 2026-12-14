@@ -113,6 +113,7 @@ summary:focus-visible {
 .mark {
   width: 39px;
   height: 39px;
+  border-radius: 23%;
 }
 .side .logo {
   padding-bottom: 34px;

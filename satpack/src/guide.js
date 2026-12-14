@@ -43,8 +43,8 @@ const faq = (q, a, open = false) =>
 export function guide() {
   return (
     heading(
-      "SatPack guide",
-      "How SatPack works.",
+      "BitPack guide",
+      "How BitPack works.",
       "From a coin’s first block to the contributor’s reward vault.",
     ) +
     section("The launch path", "", steps) +
@@ -73,7 +73,7 @@ export function guide() {
     '</div><div class="panel"><h2>Contributors and vaults</h2>' +
     faq(
       "How do I claim WBTC?",
-      "Open your vault, follow the link to Pump Rewards, sign in and link your GitHub account. Pump verifies the identity and authorizes the payout. X links on SatPack help visitors find public profiles.",
+      "Open your vault, follow the link to Pump Rewards, sign in and link your GitHub account. Pump verifies the identity and authorizes the payout. X links on BitPack help visitors find public profiles.",
       true,
     ) +
     faq(
@@ -82,11 +82,11 @@ export function guide() {
     ) +
     faq(
       "How does this support quantum research?",
-      "SatPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID.",
+      "BitPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID.",
     ) +
     faq(
       "How are board entries verified?",
-      "SatPack checks the confirmed creation receipt, the WBTC bonding curve and a locked allocation of all creator rewards to the listed GitHub vault. Failed or unrelated launches do not qualify.",
+      "BitPack checks the confirmed creation receipt, the WBTC bonding curve and a locked allocation of all creator rewards to the listed GitHub vault. Failed or unrelated launches do not qualify.",
     ) +
     "</div></div>" +
     section(

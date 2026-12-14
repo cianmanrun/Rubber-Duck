@@ -36,6 +36,9 @@ export const WBTC = new PublicKey(
   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
 );
 const MEMO = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+const launchMemo = "BitPack/v1";
+// The existing index also contains receipts created before the rename.
+const receiptPrefixes = [launchMemo + "|", "SatPack/v1|"];
 export const INDEX = PublicKey.findProgramAddressSync(
   [Buffer.from("satpack-launch-board-v1")],
   MEMO,
@@ -206,7 +209,7 @@ export async function launchInstructions(
     new TransactionInstruction({
       programId: MEMO,
       keys: [],
-      data: Buffer.from(["SatPack/v1", person.id, mint.toBase58()].join("|")),
+      data: Buffer.from([launchMemo, person.id, mint.toBase58()].join("|")),
     }),
   );
   return ix;
@@ -446,7 +449,7 @@ export async function loadRecord(signature, people) {
       (i) =>
         i.programId.equals(MEMO) &&
         typeof i.parsed === "string" &&
-        i.parsed.startsWith("SatPack/v1|"),
+        receiptPrefixes.some((prefix) => i.parsed.startsWith(prefix)),
     );
     if (!memo) return null;
     const [, id, key] = memo.parsed.split("|");
@@ -532,7 +535,9 @@ export async function board(people, before) {
       "confirmed",
     ),
   );
-  const sigs = list.filter((s) => !s.err && s.memo?.includes("SatPack/v1|"));
+  const sigs = list.filter((s) =>
+    !s.err && s.memo && receiptPrefixes.some((prefix) => s.memo.includes(prefix))
+  );
   const records = [];
   for (let i = 0; i < sigs.length; i += 3) {
     records.push(

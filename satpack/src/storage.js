@@ -18,7 +18,7 @@ async function upload(wallet, data, type) {
   const item = createData(data, signer, {
     tags: [
       { name: "Content-Type", value: type },
-      { name: "App-Name", value: "SatPack" },
+      { name: "App-Name", value: "BitPack" },
     ],
   });
   await item.sign(signer);

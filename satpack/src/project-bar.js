@@ -24,7 +24,7 @@ export function mountProjectBar(bar, toast) {
     const box = officialMint
       ? '<button type="button" class="contract-box" title="' +
         esc(officialMint) +
-        '" aria-label="Copy SatPack contract address: ' +
+        '" aria-label="Copy BitPack contract address: ' +
         esc(officialMint) +
         '">' +
         label +
@@ -44,8 +44,8 @@ export function mountProjectBar(bar, toast) {
         "x",
         currentHandle ? "https://x.com/" + currentHandle : "",
         currentHandle
-          ? "SatPack on X (@" + currentHandle + ")"
-          : "SatPack on X · coming soon",
+          ? "BitPack on X (@" + currentHandle + ")"
+          : "BitPack on X · coming soon",
       );
   }
   draw();
@@ -56,7 +56,7 @@ export function mountProjectBar(bar, toast) {
       await navigator.clipboard.writeText(address);
       toast("Contract address copied.");
     } catch {
-      window.prompt("Copy the SatPack contract address:", address);
+      window.prompt("Copy the BitPack contract address:", address);
     }
   });
   async function refresh() {
@@ -84,7 +84,7 @@ export function mountProjectBar(bar, toast) {
         currentHandle = xHandle;
         draw();
         if (mintChanged)
-          window.dispatchEvent(new Event("satpack-mint-changed"));
+          window.dispatchEvent(new Event("bitpack-mint-changed"));
       }
     } catch {
       // Keep the last valid settings when the public config is unavailable.

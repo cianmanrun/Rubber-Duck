@@ -116,8 +116,8 @@ export function officialCard(mint, record, person) {
   return (
     start +
     '<div class="token-heading"><span class="token-mark">' +
-    artImage("./mark.svg") +
-    '</span><div class="boardname"><b>SatPack</b>' +
+    artImage("./brands/bitpack.png") +
+    '</span><div class="boardname"><b>BitPack</b>' +
     officialBadge +
     "</div></div>" +
     (mint
@@ -147,7 +147,8 @@ function quoteStats(cap, price, volume) {
 export function launchCard(r, person, official = false) {
   const demo = Boolean(r.slug);
   const pair = demo ? null : quotes.get(r.mint)?.pair;
-  const art = demo ? artImage(previewArt(r)) : esc(r.symbol.slice(0, 2));
+  const artwork = official ? "./brands/bitpack.png" : demo ? previewArt(r) : "";
+  const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
     (official ? " official-card" : "") +
@@ -155,7 +156,7 @@ export function launchCard(r, person, official = false) {
     (demo ? "preview/" + r.slug : "coin/" + r.signature) +
     '">' +
     '<div class="token-heading"><span class="token-mark"' +
-    (!demo && r.uri ? ' data-art-uri="' + esc(r.uri) + '"' : "") +
+    (!artwork && r.uri ? ' data-art-uri="' + esc(r.uri) + '"' : "") +
     ">" +
     art +
     '</span><div class="boardname"><b>' +

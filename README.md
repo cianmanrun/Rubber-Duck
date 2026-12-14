@@ -1,6 +1,6 @@
-# SatPack
+# BitPack
 
-SatPack is a Solana launchpad for Wormhole WBTC-quoted pump.fun coins. Every launch assigns the entire creator reward share to one Bitcoin Core contributor’s or Bitcoin quantum researcher’s Pump GitHub social-fee vault. The directory links public profiles and contributions.
+BitPack is a Solana launchpad for Wormhole WBTC-quoted pump.fun coins. Every launch assigns the entire creator reward share to one Bitcoin Core contributor’s or Bitcoin quantum researcher’s Pump GitHub social-fee vault. The directory links public profiles and contributions.
 
 ## Run the site
 

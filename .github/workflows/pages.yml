@@ -1,4 +1,4 @@
-name: Publish SatPack to Pages
+name: Publish BitPack to Pages
 on:
   push:
     branches: [main]
@@ -27,7 +27,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: satpack/package-lock.json
-      - name: Build the SatPack launchpad
+      - name: Build the BitPack launchpad
         working-directory: satpack
         run: |
           npm ci --no-audit --no-fund

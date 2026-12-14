@@ -116,9 +116,9 @@ function frame(route) {
     '</nav><div class="foot">' +
     walletBtn() +
     '<small class="sidebar-copyright"><img src="./brands/bitcoin.svg" width="16" height="16" alt="">' +
-    '<span>© ' + new Date().getFullYear() + ' SatPack · All rights reserved.</span></small></div>';
+    '<span>© ' + new Date().getFullYear() + ' BitPack · All rights reserved.</span></small></div>';
   $("#mobile").innerHTML =
-    '<a class="logo" href="#/" aria-label="SatPack home"><img class="mark" src="./mark.svg" alt=""><b>SatPack</b></a>' +
+    '<a class="logo" href="#/" aria-label="BitPack home"><img class="mark" src="./brands/bitpack.png" alt=""><b>BitPack</b></a>' +
     walletBtn();
   $("#tabs").innerHTML = list.map((x) => nav(x, true)).join("");
 }
@@ -171,7 +171,7 @@ async function connect(i) {
   const changed = () => {
     if (!w.publicKey) wallet = null;
     frame(current()[0]);
-    window.dispatchEvent(new Event("satpack-wallet"));
+    window.dispatchEvent(new Event("bitpack-wallet"));
   };
   w.on?.("accountChanged", changed);
   w.on?.("disconnect", changed);
@@ -246,7 +246,7 @@ function blankBoard() {
         )
       : empty(
           "The first pack starts here.",
-          "Confirmed SatPack launches appear here with their contributor and reward vault.",
+          "Confirmed BitPack launches appear here with their contributor and reward vault.",
           btn("#/create", "Create a coin"),
         );
 }
@@ -299,7 +299,7 @@ function home() {
     section("How it works", "", steps, more("#/docs", "Read the guide")) +
     section(
       "Why Bitcoin research?",
-      "SatPack directs creator rewards to Bitcoin Core contributors and Bitcoin quantum researchers. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
+      "BitPack directs creator rewards to Bitcoin Core contributors and Bitcoin quantum researchers. One reason is the long-term challenge of keeping signatures secure as quantum computing advances. Contributors decide how to use their rewards.",
       '<div class="links">' +
         out("https://github.com/bitcoin/bips", "Explore Bitcoin proposals") +
         "</div>",
@@ -565,7 +565,7 @@ async function profile(p, isVault) {
 }
 const personEmpty = () =>
   boardState === "ready"
-    ? '<p class="note">No confirmed SatPack launches in the loaded records.</p>'
+    ? '<p class="note">No confirmed BitPack launches in the loaded records.</p>'
     : boardState === "error"
       ? '<p class="note">Launch records are temporarily unavailable.</p>'
       : '<p class="note">Checking public launch records…</p>';
@@ -585,14 +585,14 @@ async function coin(sig) {
 }
 function tokenHeader(a, subtitle) {
   const demo = Boolean(a.slug);
-  const image = demo ? previewArt(a) : a.official ? "./mark.svg" : "";
+  const image = demo ? previewArt(a) : a.official ? "./brands/bitpack.png" : "";
   return (
     '<header class="intro token-intro"><span class="kicker">' +
     (demo
       ? "Simulated launch · Market preview"
       : a.official
         ? "Official token"
-        : "Confirmed SatPack launch") +
+        : "Confirmed BitPack launch") +
     '</span><div class="coin-title"><span class="token-mark"' +
     (!image && a.uri ? ' data-art-uri="' + esc(a.uri) + '"' : "") +
     ">" +
@@ -640,7 +640,7 @@ async function officialPage() {
   if (!officialMint)
     return (
       tokenHeader(
-        { name: "SatPack", official: true },
+        { name: "BitPack", official: true },
         "Awaiting the official Solana mint",
       ) +
       tradeStrip({ official: true }, false) +
@@ -648,7 +648,7 @@ async function officialPage() {
     );
   const record = records.find((r) => r.mint === officialMint);
   if (record) return coinPage(record);
-  const a = { name: "SatPack", official: true, mint: officialMint };
+  const a = { name: "BitPack", official: true, mint: officialMint };
   return (
     tokenHeader(a, "Official Solana token") +
     "<div data-official-trade>" +
@@ -746,7 +746,7 @@ async function render() {
       official: "Official token",
       docs: "Guide",
     }[route] || "Page";
-  document.title = label + " · SatPack";
+  document.title = label + " · BitPack";
   let html;
   try {
     switch (route) {
@@ -810,7 +810,7 @@ async function render() {
   if (generation !== token) return;
   const content = $("#content");
   const footer =
-    '<footer class="footer"><span>SatPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
+    '<footer class="footer"><span>BitPack · Independent Bitcoin contributor launchpad</span><a href="#/docs">Protocol guide</a></footer>';
   if (route === "docs" && content.hasAttribute("data-initial-guide")) {
     content.insertAdjacentHTML("beforeend", footer);
   } else {
@@ -822,7 +822,7 @@ async function render() {
   if (route === "official" && officialMint) {
     const mint = officialMint;
     const record = records.find((r) => r.mint === mint);
-    coinExtras(record || { name: "SatPack", mint }, generation).catch(() => {});
+    coinExtras(record || { name: "BitPack", mint }, generation).catch(() => {});
     if (!record)
       protocol()
         .then((api) => api.isPumpMint(mint))
@@ -946,7 +946,7 @@ document.addEventListener("click", async (e) => {
       listenerCleanup();
       $("#walletDialog").close();
       frame(current()[0]);
-      window.dispatchEvent(new Event("satpack-wallet"));
+      window.dispatchEvent(new Event("bitpack-wallet"));
     }
     if (el.hasAttribute("data-distribute")) {
       if (!wallet?.publicKey) {
@@ -1004,13 +1004,13 @@ window.addEventListener("hashchange", () => {
   render();
   loadInitialMarketData();
 });
-window.addEventListener("satpack-mint-changed", () => {
+window.addEventListener("bitpack-mint-changed", () => {
   const [route] = current();
   if (route === "home") updateHomeMarket();
   if (route === "official") render();
   if (route === "launches" && $("#results")) showBoard();
 });
-window.addEventListener("satpack-launched", () => refresh());
+window.addEventListener("bitpack-launched", () => refresh());
 await render();
 loadInitialMarketData();
 setInterval(() => {

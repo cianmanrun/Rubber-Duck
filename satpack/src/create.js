@@ -111,7 +111,7 @@ export function page(people) {
       "art",
       "Token artwork",
       '<div class="upload"><img id="preview" class="art" alt="Artwork preview"><span class="filepick"><span class="filebtn">Choose file</span><span class="filename" id="artName">No file selected</span><input type="file" id="art" aria-label="Choose token artwork file" aria-describedby="artName" accept="image/png,image/jpeg,image/webp"></span></div>',
-      "Square PNG, JPEG or WebP, up to 5 MB. SatPack prepares a web-sized image for permanent storage.",
+      "Square PNG, JPEG or WebP, up to 5 MB. BitPack prepares a web-sized image for permanent storage.",
     ) +
     '</div><div id="uriPart">' +
     field(
@@ -318,7 +318,7 @@ export function mount({ people, getWallet, connect, toast }) {
     $("#uploadPart").hidden = d.mode !== "upload";
     $("#uriPart").hidden = d.mode !== "uri";
     $("#socialPanel").hidden = d.mode === "uri";
-    $("#preview").src = artURL || "./mark.svg";
+    $("#preview").src = artURL || "./brands/bitpack.png";
     $("#artName").textContent =
       $("#art").files?.[0]?.name || blob?.displayName || "No file selected";
   };
@@ -507,7 +507,7 @@ export function mount({ people, getWallet, connect, toast }) {
                 pendingKey,
                 JSON.stringify({ sig, unresolved: false }),
               );
-              window.dispatchEvent(new Event("satpack-launched"));
+              window.dispatchEvent(new Event("bitpack-launched"));
               location.hash = "/coin/" + sig;
             } catch (err) {
               broken(err);
