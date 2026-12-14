@@ -48,6 +48,7 @@ export const INDEX = PublicKey.findProgramAddressSync(
 const endpoints = [
   "https://solana-rpc.publicnode.com",
   "https://api.mainnet-beta.solana.com",
+  "https://api.mainnet.solana.com",
 ];
 const chain = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +67,7 @@ const archive = new Connection("https://solana.api.pocket.network", {
 });
 export async function read(fn, archiveFirst = false) {
   let cause;
-  for (const c of archiveFirst ? [archive, ...connections] : connections) {
+  for (const c of archiveFirst ? [archive, ...connections] : [...connections, archive]) {
     try {
       return await fn(c);
     } catch (e) {

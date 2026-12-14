@@ -60,7 +60,7 @@ async function refreshClaims() {
 let records = snapshot.records,
   boardState = "loading",
   balances = snapshot.vaultRewards ?? null,
-  balanceReadAt = balances ? snapshot.asOf : null,
+  balanceReadAt = balances ? (snapshot.vaultRewardsAsOf ?? snapshot.asOf) : null,
   balError = false,
   wallet = null,
   token = 0,
@@ -344,6 +344,15 @@ function contributionRows(projects, requestedPage = 1) {
     esc(project.mint) + '">' + esc(projectEarnedText(project.mint)) + '</strong></a></li>'
   ).join("") + '</ul>' + nav;
 }
+function feeSourceList(ata) {
+  const sources = balances?.[ata]?.sources;
+  if (!sources?.length) return "";
+  return '<h3>Where pending WBTC is held</h3><ul class="fee-sources">' + sources.map(source =>
+    '<li><b>' + esc(source.name) + '</b> · ' + esc(formatWBTC(source.amount)) + ' WBTC' +
+    '<small>' + esc(source.label) + '</small><a class="code address" href="https://solscan.io/account/' +
+    esc(source.address) + '" target="_blank" rel="noopener noreferrer">' + esc(source.address) + '</a></li>'
+  ).join("") + '</ul>';
+}
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
   const profileHero = profileHeader(p, isVault, group);
@@ -370,7 +379,8 @@ async function profile(p, isVault) {
       ["Creator allocation", "100% per paired coin"],
       ["WBTC claim history", '<span data-claim-status="' + esc(p.id) + '">' + claimMark(claimHistory[p.id], true) + '</span>'],
     ]) +
-    '<p class="note">WBTC in the vault can be claimed through Pump Rewards. Paired projects’ outstanding fees enter the vault when distributed. The vault can also receive WBTC from other Pump projects.</p></div>';
+    '<p class="note">BitPack monitors paired projects and submits outstanding WBTC fees for distribution. Once WBTC reaches this vault, the contributor can claim it through Pump Rewards using their linked GitHub account. This vault can also receive WBTC from other Pump projects.</p>' +
+    (isVault ? '<div data-fee-sources="' + ata + '">' + feeSourceList(ata) + '</div>' : '') + '</div>';
   const pubkeys =
     '<div class="panel"><h2>Onchain addresses</h2>' +
     [
@@ -388,7 +398,7 @@ async function profile(p, isVault) {
           out("https://solscan.io/account/" + k, "Inspect account"),
       )
       .join("") +
-    '<p class="note">WBTC is held at the vault address above. Its owner is the Solana rewards account that Pump derives from this contributor’s GitHub identity.</p></div>';
+    '<p class="note">The WBTC vault address receives distributed rewards. Its balance is shown under “In WBTC vault”. Pump derives the Solana rewards account from this contributor’s GitHub identity.</p></div>';
   const claim =
     '<div class="panel"><h2>Claim creator rewards</h2><p>Sign in to pump.fun, open Rewards, and link the GitHub account <b>@' +
     esc(p.login) +
@@ -729,6 +739,11 @@ function patch() {
     render();
   for (const b of document.querySelectorAll("[data-balance]"))
     b.textContent = balanceText(b.dataset.balance, b.dataset.part);
+  const sources = $("[data-fee-sources]");
+  if (sources) {
+    const markup = feeSourceList(sources.dataset.feeSources);
+    if (sources.innerHTML !== markup) sources.innerHTML = markup;
+  }
   const related = $("[data-person-board]");
   if (related) {
     const arr = records.filter((r) => r.id === related.dataset.personBoard);

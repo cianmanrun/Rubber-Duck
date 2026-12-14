@@ -1826,6 +1826,11 @@ button:disabled {
 .claim-mark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .claim-mark.claimed { color: #fff; background: #187744; border-color: #187744; }
 .claim-detail { display: inline-flex; align-items: center; gap: 7px; }
+.fee-sources { list-style: none; padding: 0; margin: 0; }
+.fee-sources li { padding: 8px 0; }
+.fee-sources li + li { border-top: 1px solid var(--line); }
+.fee-sources small { display: block; color: var(--mute); margin: 3px 0; }
+.fee-sources a { overflow-wrap: anywhere; text-decoration: underline; }
 .contribution-rows { list-style: none; padding: 0; margin: 12px 0 0; }
 .contribution-rows li + li { border-top: 1px solid var(--line); }
 .contribution-rows a { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; }

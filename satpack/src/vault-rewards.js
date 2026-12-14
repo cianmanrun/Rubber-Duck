@@ -14,7 +14,7 @@ function amountAt(accounts, owner) {
   return token.amount;
 }
 
-export async function readVaultRewards(people, records, officialMint) {
+export async function readVaultRewards(people, records, officialMint, commitment = "finalized") {
   const owners = new Map(people.map(p => [p.id, vault(p.id)]));
   const keys = [...owners.values()].map(feeAccount);
   const launches = [];
@@ -25,7 +25,7 @@ export async function readVaultRewards(people, records, officialMint) {
     const mint = new PublicKey(r.mint), config = feeSharingConfigPda(mint);
     const curve = bondingCurvePda(mint), pool = canonicalPumpPoolPdaWithQuote(mint, WBTC);
     const pumpOwner = creatorVaultPda(config), swapOwner = coinCreatorVaultAuthorityPda(config);
-    launches.push({ id: r.id, mint, config, curve, pool, pumpOwner, swapOwner });
+    launches.push({ id: r.id, name: r.name, mint, config, curve, pool, pumpOwner, swapOwner });
     keys.push(curve, pool, feeAccount(pumpOwner), feeAccount(swapOwner));
   }
   // A distribution moves fees between these accounts atomically. Read one
@@ -33,29 +33,37 @@ export async function readVaultRewards(people, records, officialMint) {
   const accounts = await read(async c => {
     const requests = [];
     for (let i = 0; i < keys.length; i += 100)
-      requests.push(c.getMultipleAccountsInfoAndContext(keys.slice(i, i + 100), "finalized"));
+      requests.push(c.getMultipleAccountsInfoAndContext(keys.slice(i, i + 100), commitment));
     const batches = await Promise.all(requests);
     if (batches.some(r => r.context.slot !== batches[0].context.slot)) throw Error("Retry at a consistent slot");
     const values = batches.flatMap(r => r.value);
     return new Map(keys.map((key, i) => [key.toBase58(), values[i]]));
   }, true);
-  const pending = new Map();
-  for (const { id, mint, config, curve, pool, pumpOwner, swapOwner } of launches) {
+  const sourcesById = new Map();
+  for (const { id, name, mint, config, curve, pool, pumpOwner, swapOwner } of launches) {
     const curveAccount = accounts.get(curve.toBase58());
     if (!curveAccount?.owner.equals(PUMP_PROGRAM_ID)) throw Error("Curve unavailable");
     const curveState = PUMP_SDK.decodeBondingCurveNullable(curveAccount);
     if (!curveState?.quoteMint.equals(WBTC) || !curveState.creator.equals(config)) throw Error("Unexpected curve allocation");
-    let amount = BigInt(curveState.creatorFee.toString()) + amountAt(accounts, pumpOwner) + amountAt(accounts, swapOwner);
+    const sources = sourcesById.get(id) ?? [];
+    sourcesById.set(id, sources);
+    function add(label, address, amount) {
+      if (amount > 0n) sources.push({ mint: mint.toBase58(), name, label, address: address.toBase58(), amount: String(amount) });
+    }
+    add("Bonding curve", feeAccount(curve), BigInt(curveState.creatorFee.toString()));
+    add("Pump creator fee account", feeAccount(pumpOwner), amountAt(accounts, pumpOwner));
+    add("PumpSwap creator fee account", feeAccount(swapOwner), amountAt(accounts, swapOwner));
     const poolAccount = accounts.get(pool.toBase58());
     if (poolAccount) {
       if (!poolAccount.owner.equals(PUMP_AMM_PROGRAM_ID)) throw Error("Unexpected pool");
       const state = PUMP_AMM_SDK.decodePool(poolAccount);
       if (!state.quoteMint.equals(WBTC) || !state.baseMint.equals(mint)) throw Error("Unexpected pool mint");
-      if (state.coinCreator.equals(config)) amount += BigInt(state.creatorFees.toString());
+      if (state.coinCreator.equals(config)) add("PumpSwap pool", state.poolQuoteTokenAccount, BigInt(state.creatorFees.toString()));
     }
-    pending.set(id, (pending.get(id) ?? 0n) + amount);
   }
-  return Object.fromEntries(Array.from(owners, ([id, owner]) => [
-    feeAccount(owner).toBase58(), { held: String(amountAt(accounts, owner)), pending: String(pending.get(id) ?? 0n) },
-  ]));
+  return Object.fromEntries(Array.from(owners, ([id, owner]) => {
+    const sources = sourcesById.get(id) ?? [];
+    const pending = sources.reduce((sum, source) => sum + BigInt(source.amount), 0n);
+    return [feeAccount(owner).toBase58(), { held: String(amountAt(accounts, owner)), pending: String(pending), sources }];
+  }));
 }
