@@ -360,13 +360,18 @@ button.contract-box:hover,
 }
 .portraitcard {
   width: clamp(135px, 13vw, 182px);
-  border: 1px solid var(--portrait-border, #dddbd4);
+  position: absolute;
   border-radius: 15px;
+}
+/* Keep the link under the pointer while its visible face lifts. */
+.portrait-face {
+  pointer-events: none;
+  border: 1px solid var(--portrait-border, #dddbd4);
+  border-radius: inherit;
   background: var(--panel, white);
   padding: 6px;
-  position: absolute;
   box-shadow: 0 15px 32px -23px var(--portrait-shadow, #3f2d13);
-  transition: transform 0.28s;
+  transition: transform 240ms cubic-bezier(.22,.68,.25,1);
 }
 .portraitcard img {
   height: auto;
@@ -391,18 +396,34 @@ button.contract-box:hover,
   font: 11px var(--mono);
 }
 .pc0 {
+  --lift-angle: 7deg;
   transform: translate(-53%, 8%) rotate(-13deg);
 }
 .pc1 {
+  --lift-angle: -7deg;
   transform: translate(53%, 8%) rotate(13deg);
 }
 .pc2 {
+  --lift-angle: 2deg;
   transform: translateY(-6%) rotate(-2deg);
 }
-.fan .portraitcard:focus-visible,
-.fan .portraitcard:hover {
+.portraitcard:focus-visible {
   z-index: 3;
-  transform: translateY(-9%) rotate(0);
+  outline: none;
+  --portrait-lift: translateY(-8px) rotate(var(--lift-angle));
+}
+.portraitcard:focus-visible .portrait-face {
+  outline: 3px solid var(--focus, #b85b10);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portraitcard:hover {
+    z-index: 4;
+    --portrait-lift: translateY(-8px) rotate(var(--lift-angle));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-face { transform: var(--portrait-lift, none); }
 }
 .metrics {
   display: grid;
@@ -1103,6 +1124,8 @@ button:disabled {
   }
   .portraitcard {
     width: 116px;
+  }
+  .portrait-face {
     padding: 4px;
   }
   .portraitcard .cap {

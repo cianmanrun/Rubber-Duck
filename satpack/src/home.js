@@ -14,13 +14,13 @@ export function home(people, market = "") {
         i +
         '" href="' +
         personLink(p) +
-        '">' +
+        '"><div class="portrait-face">' +
         avatar(p, "portrait") +
         '<div class="cap"><strong>' +
         esc(p.name) +
         "</strong><small>@" +
         esc(p.login) +
-        "</small></div></a>",
+        "</small></div></div></a>",
     )
     .join("");
   return (
