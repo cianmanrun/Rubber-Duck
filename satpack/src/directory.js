@@ -1,4 +1,4 @@
-import { avatar, esc, out, personLink, personSocials, rows, socialLink } from "./ui.js";
+import { avatar, btn, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
 export const groups = {
   core: "Bitcoin Core Contributors",
   quantum: "Bitcoin Quantum Researchers",
@@ -72,6 +72,24 @@ export function contributorCards(people, group) {
   return '<div class="cards contributor-cards">' +
     people.map((person) => personCard(person, group)).join("") +
     "</div>";
+}
+export function profileHeader(person, isVault, group) {
+  const title = person.name + (isVault && person.id ? "’s vault." : ".");
+  const accounts = person.login || person.x ? personSocials(person, true) : "";
+  let actions = "";
+  if (person.id) {
+    const create = "#/create?contributor=" + person.login +
+      (person.groups.includes(group) ? "&group=" + group : "");
+    actions = '<div class="actions">' +
+      btn(create, "Launch for " + person.name.split(" ")[0], true) +
+      (isVault ? btn(personLink(person, group), "Contributor profile")
+        : btn(vaultLink(person, group), "View reward vault")) + "</div>";
+  }
+  return '<header class="intro"><div class="profile-heading">' + avatar(person) +
+    '<div><h1>' + esc(title) + '</h1><p class="labels">' + esc(roleText(person)) +
+    "</p></div></div>" +
+    (accounts || actions ? '<div class="profile-toolbar">' + accounts + actions + "</div>" : "") +
+    "</header>";
 }
 export function workPanel(p) {
   const items = p.work.map(

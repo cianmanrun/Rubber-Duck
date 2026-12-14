@@ -21,16 +21,13 @@ import {
 import { mountProjectBar, officialMint, officialMarket, mintPublished } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
-import { groups, contributorCards, personCard, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
+import { groups, contributorCards, personCard, profileHeader, roleText, workPanel, identityPanel, vaultDirectoryRow } from "./directory.js";
 import {
   esc,
-  personSocials,
   out,
   btn,
   heading,
-  personLink,
   vaultLink,
-  avatar,
   rows,
   empty,
   short,
@@ -291,46 +288,19 @@ function showBoard(refreshSort = true) {
 }
 async function profile(p, isVault) {
   const group = new URLSearchParams(location.hash.split("?")[1]).get("group");
+  const profileHero = profileHeader(p, isVault, group);
   if (!p.id)
     return (
-      '<header class="intro"><div class="profile-heading">' + avatar(p) + "<div><h1>" + esc(p.name) +
-      '.</h1><p class="labels">' + esc(roleText(p)) + "</p>" +
-      personSocials(p) + '</div></div></header><div class="workspace">' +
+      profileHero + '<div class="workspace">' +
       workPanel(p) + '<div>' + identityPanel(p) +
       '<article class="panel"><h2>Reward vault</h2><p>Reward pairing becomes available when a GitHub account is listed for this contributor.</p></article></div></div>'
     );
   const api = await protocol();
   const address = api.vault(p.id).toBase58(),
     ata = api.quoteAccount(p.id).toBase58();
-  const links = personSocials(p);
   const projects = records.filter((r) => r.id === p.id);
   const fresh =
     '<span data-balance="' + p.id + '">' + balanceText(p) + "</span>";
-  const profileHero =
-    '<header class="intro"><div class="profile-heading">' +
-    avatar(p) +
-    "<div><h1>" +
-    esc(p.name) +
-    (isVault ? "’s vault." : ".") +
-    '</h1><div class="links"><span class="monoSmall">@' +
-    esc(p.login) +
-    "</span>" +
-    links +
-    '</div><p class="labels">' +
-    esc(roleText(p)) +
-    "</p></div></div>" +
-    '<div class="actions">' +
-    btn(
-      "#/create?contributor=" +
-        p.login +
-        (p.groups.includes(group) ? "&group=" + group : ""),
-      "Launch for " + p.name.split(" ")[0],
-      true,
-    ) +
-    (isVault
-      ? btn(personLink(p, group), "Contributor profile")
-      : btn(vaultLink(p, group), "View reward vault")) +
-    "</div></header>";
   const work = workPanel(p);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +

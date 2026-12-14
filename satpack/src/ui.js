@@ -40,9 +40,10 @@ export const btn = (url, label, primary = false) =>
   '">' +
   esc(label) +
   "</a>";
-export function socialLink(brand, href, label) {
+export function socialLink(brand, href, label, handle = "") {
   const mark =
-    '<img src="./brands/' + brand + '.svg" width="18" height="18" alt="">';
+    '<img src="./brands/' + brand + '.svg" width="18" height="18" alt="">' +
+    (handle ? '<span>@' + esc(handle) + '</span>' : "");
   const name = ' aria-label="' + esc(label) + '" title="' + esc(label) + '"';
   if (!href)
     return (
@@ -62,16 +63,18 @@ export function socialLink(brand, href, label) {
     "</a>"
   );
 }
-export function personSocials(p) {
+export function personSocials(p, showHandles = false) {
   return (
     '<span class="person-socials">' +
     (p.login ? socialLink(
       "github",
       "https://github.com/" + p.login,
       p.name + " on GitHub (@" + p.login + ")",
+      showHandles ? p.login : "",
     ) : "") +
     (p.x
-      ? socialLink("x", "https://x.com/" + p.x, p.name + " on X (@" + p.x + ")")
+      ? socialLink("x", "https://x.com/" + p.x, p.name + " on X (@" + p.x + ")",
+          showHandles && p.x.toLowerCase() !== p.login?.toLowerCase() ? p.x : "")
       : "") +
     "</span>"
   );
