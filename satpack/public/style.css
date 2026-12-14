@@ -1497,7 +1497,7 @@ button:disabled {
   height: 19px;
   flex: none;
 }
-:is(.avatar, .portrait, .card-recipient img)[src$="/brands/bitcoin.svg"] {
+:is(.avatar, .portrait)[src$="/brands/bitcoin.svg"] {
   background-color: #f7931a;
   border: 0;
   border-radius: min(22%, 16px);
