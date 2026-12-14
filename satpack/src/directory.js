@@ -172,11 +172,14 @@ export function identityPanel(p) {
 
 export function claimMark(history, detailed = false) {
   const sig = history?.signature;
-  const label = sig ? "WBTC claim confirmed" : history ? "No WBTC claim recorded" : "Claim history unavailable";
-  const mark = '<span class="claim-mark' + (sig ? ' claimed' : '') + '" role="img" aria-label="' + label +
-    '" title="' + label + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg></span>';
-  if (!detailed) return mark;
-  return '<span class="claim-detail">' + (sig ? out("https://solscan.io/tx/" + sig, label) : label) + mark + '</span>';
+  if (sig) {
+    return '<a class="claim-detail confirmed-claim" href="https://solscan.io/tx/' + esc(sig) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="Claimed WBTC ? View Solana receipt">Claimed' +
+      '<span class="claim-mark claimed" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span></a>';
+  }
+  const label = history ? "No WBTC claim recorded" : "Claim history unavailable";
+  const mark = '<span class="claim-mark" role="img" aria-label="' + label + '" title="' + label + '"></span>';
+  return detailed ? '<span class="claim-detail">' + label + mark + '</span>' : mark;
 }
 
 export function vaultDirectoryRow(person, href, balance, address, history, readAt) {
