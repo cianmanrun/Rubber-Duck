@@ -1,5 +1,6 @@
 import { esc, portraitPath, rows, safeHTTP, out } from "./ui.js";
-import { selectPair } from "./market-pair.js";
+import { selectPair, quoteSymbol, curveStage } from "./market-pair.js";
+import { cachedLaunchInfo, fetchLaunchInfo } from "./pump-market.js";
 
 const metadataCache = new Map();
 export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
@@ -116,10 +117,16 @@ function officialFooter(testMint) {
   return '<div class="official-status"><span class="official-badge">Official token</span>' +
     (testMint ? " · Test CA" : "") + '</div>';
 }
+function marketCondition(quote, stage, mint) {
+  const target = mint ? ' data-curve-mint="' + esc(mint) + '"' : "";
+  return '<div class="market-condition"' + target + '><span class="chip">' + esc(quote) +
+    '</span><small>' + esc(stage) + '</small></div>';
+}
 export function officialCard({ mint, record, person, testMint = false } = {}) {
   const footer = officialFooter(Boolean(mint) && testMint);
   if (mint && record) return launchCard(record, person, footer);
   const quote = mint ? quotes.get(mint)?.pair : null;
+  const info = cachedLaunchInfo(mint);
   return (
     '<a class="market-card official-card" href="#/official">' +
     '<div class="token-heading"><span class="token-mark">' +
@@ -129,7 +136,8 @@ export function officialCard({ mint, record, person, testMint = false } = {}) {
     "</div></div>" +
     '<dl class="market-stats"' + (mint ? ' data-quote-mint="' + esc(mint) + '"' : '') + '>' +
     quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24, "TBA") + "</dl>" +
-    '<div class="market-condition"><span class="chip">SOL</span><small>Trading pair</small></div>' +
+    marketCondition(quoteSymbol(info, quote) || (mint ? "TBA" : "SOL"),
+      curveStage(info?.complete) || (mint ? "TBA" : "Trading pair"), mint) +
     footer +
     "</a>"
   );
@@ -176,9 +184,7 @@ export function launchCard(r, person, officialFooterHtml = "") {
       officialFooterHtml ? "TBA" : "—",
     ) +
     "</dl>" +
-    '<div class="market-condition"><span class="chip">WBTC</span><small>' +
-    (r.complete ? "Curve completed" : "Bonding curve") +
-    "</small></div>" +
+    marketCondition("WBTC", curveStage(r.complete) || "TBA", officialFooterHtml ? r.mint : null) +
     '<div class="card-recipient"><img src="./' +
     esc(portraitPath(person)) +
     '" width="20" height="20" alt="" loading="lazy">' +
@@ -189,6 +195,16 @@ export function launchCard(r, person, officialFooterHtml = "") {
 }
 
 export function hydrateLaunchCards() {
+  for (const condition of document.querySelectorAll("[data-curve-mint]")) {
+    const mint = condition.dataset.curveMint;
+    fetchLaunchInfo(mint).then(info => {
+      if (!condition.isConnected || mint !== featuredMint) return;
+      const symbol = quoteSymbol(info, cachedPair(mint));
+      const stage = curveStage(info?.complete);
+      if (symbol) condition.querySelector(".chip").textContent = symbol;
+      if (stage) condition.querySelector("small").textContent = stage;
+    });
+  }
   for (const el of document.querySelectorAll("[data-quote-mint]")) {
     const mint = el.dataset.quoteMint;
     if (mint !== featuredMint) el.removeAttribute("data-quote-mint");
@@ -202,6 +218,9 @@ export function hydrateLaunchCards() {
         );
         const symbol = el.closest(".official-card")?.querySelector("[data-official-symbol]");
         if (symbol && pair.baseToken?.symbol) symbol.textContent = "$" + pair.baseToken.symbol;
+        const chip = el.closest(".official-card")?.querySelector("[data-curve-mint] .chip");
+        const asset = chip && quoteSymbol(cachedLaunchInfo(mint), pair);
+        if (asset) chip.textContent = asset;
       }
     });
   }
