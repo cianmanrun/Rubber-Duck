@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#141513" />
     <title>BitPack</title>
     <meta
       name="description"
@@ -32,18 +32,12 @@
         const route = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
         if (route && route !== "home") document.documentElement.dataset.deepLink = route;
         const key = "satpack.theme";
-        const system = window.matchMedia("(prefers-color-scheme: dark)");
-        const valid = (value) => value === "dark" || value === "light";
         let choice;
         try {
           choice = localStorage.getItem(key);
         } catch {}
         function apply() {
-          const theme = valid(choice)
-            ? choice
-            : system.matches
-              ? "dark"
-              : "light";
+          const theme = choice === "light" ? "light" : "dark";
           const dark = theme === "dark";
           document.documentElement.dataset.theme = theme;
           document.querySelector('meta[name="theme-color"]').content = dark
@@ -70,7 +64,6 @@
             localStorage.setItem(key, choice);
           } catch {}
         });
-        system.addEventListener("change", apply);
         window.addEventListener("storage", (event) => {
           if (event.key !== key && event.key !== null) return;
           try {
@@ -106,8 +99,8 @@
               id="theme-toggle"
               type="button"
               aria-label="Dark mode"
-              aria-pressed="false"
-              title="Switch to dark mode"
+              aria-pressed="true"
+              title="Switch to light mode"
             >
               <svg
                 width="18"
