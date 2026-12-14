@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import bs58 from "bs58";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { PUMP_PROGRAM_ID, PUMP_FEE_PROGRAM_ID } from "@pump-fun/pump-sdk";
+import { createRequire } from "node:module";
+const { PUMP_PROGRAM_ID, PUMP_FEE_PROGRAM_ID } = createRequire(import.meta.url)("@pump-fun/pump-sdk");
 import { ledgerRows, official } from "../src/ledger-receipts.js";
 
 const wbtc = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh";

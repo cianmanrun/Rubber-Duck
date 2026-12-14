@@ -1,9 +1,11 @@
 import bs58 from "bs58";
-import { PUMP_PROGRAM_ID, PUMP_FEE_PROGRAM_ID } from "@pump-fun/pump-sdk";
-import { TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
 
 import { official } from "./official-token.js";
 export { official };
+const PUMP_PROGRAM_ID = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+const PUMP_FEE_PROGRAM_ID = "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ";
+const TOKEN_PROGRAM_ID = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 const wbtc = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh";
 const tag = (ix) =>
   ix.data
@@ -47,7 +49,7 @@ export function ledgerRows(tx, account, owner) {
     const info = ix.parsed?.info;
     if (account === official.account) {
       if (
-        String(ix.programId) === TOKEN_2022_PROGRAM_ID.toBase58() &&
+        String(ix.programId) === TOKEN_2022_PROGRAM_ID &&
         ["burn", "burnChecked"].includes(ix.parsed?.type) &&
         info.mint === official.mint &&
         info.authority === official.creator &&
@@ -59,12 +61,12 @@ export function ledgerRows(tx, account, owner) {
     const keys = ix.accounts?.map(String);
     if (!keys) continue;
     const distribution =
-      String(ix.programId) === PUMP_PROGRAM_ID.toBase58() &&
+      String(ix.programId) === PUMP_PROGRAM_ID &&
       tag(ix) === "ffcb134ff444089f" &&
       keys[9] === wbtc &&
-      keys[10] === TOKEN_PROGRAM_ID.toBase58();
+      keys[10] === TOKEN_PROGRAM_ID;
     const claim =
-      String(ix.programId) === PUMP_FEE_PROGRAM_ID.toBase58() &&
+      String(ix.programId) === PUMP_FEE_PROGRAM_ID &&
       tag(ix) === "114df0863abc3595" &&
       keys[1] === owner &&
       keys[2] === wbtc &&
@@ -73,7 +75,7 @@ export function ledgerRows(tx, account, owner) {
     for (const child of children) {
       const transfer = child.parsed?.info;
       if (
-        String(child.programId) !== TOKEN_PROGRAM_ID.toBase58() ||
+        String(child.programId) !== TOKEN_PROGRAM_ID ||
         !["transfer", "transferChecked"].includes(child.parsed?.type) ||
         (transfer.mint && transfer.mint !== wbtc)
       )
