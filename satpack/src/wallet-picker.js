@@ -9,13 +9,14 @@ const catalog = [
   ["okx", "OKX Wallet", "https://web3.okx.com/download", () => window.okxwallet?.solana],
   ["bitget", "Bitget Wallet", "https://web3.bitget.com/en/wallet-download", () => window.bitkeep?.solana],
   ["trust", "Trust Wallet", "https://trustwallet.com/browser-extension", () => window.trustwallet?.solana],
+  ["zerion", "Zerion", "https://zerion.io/download"],
 ];
 const keyFor = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/wallet$/, "");
 const registry = getWallets();
 
 function choices() {
   const entries = new Map(catalog.map(([id, name, url, injected]) => {
-    const w = injected();
+    const w = injected?.();
     const provider = w?.connect && w?.signTransaction ? w : null;
     return [id, { id, name, url, image: "./brands/wallets/" + id + ".png", provider }];
   }));
@@ -28,7 +29,7 @@ function choices() {
     if (entry) {
       entry.standard = w;
     } else {
-      const image = /^data:image\/(png|webp|jpeg|gif|svg\+xml);/i.test(w.icon) ? w.icon : "";
+      const image = /^data:image\/(png|webp|jpeg|gif|svg\+xml)(?:;[^,]*)?,/i.test(w.icon) ? w.icon : "";
       entries.set(id, { id, name: w.name, image, standard: w });
     }
   }
@@ -36,7 +37,7 @@ function choices() {
 }
 
 function brand(entry) {
-  return '<span class="wallet-brand">' + (entry.image
+  return '<span class="wallet-brand" data-wallet-brand="' + esc(entry.id) + '">' + (entry.image
     ? '<img src="' + esc(entry.image) + '" width="38" height="38" alt="">'
     : icon("wallet")) + '</span>';
 }
