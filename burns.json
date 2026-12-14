@@ -1,8 +1,16 @@
 {
   "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
   "account": "BjfyjZkpZ7tpDHxSGmQMge2trzHAfjJa9Lxqq4khn87S",
-  "head": "4ao4PfM5LnMQTkkW9etPZrRmjLoWNLGkvYiqKjcNLqUqcmTiz9qydYD4bAj5S2gASN1y129NyAcQF4xPxxXscH1s",
+  "head": "gmfj13MnrpQgCBvbPGk7oQNLXTAEU55HKvpVy9cYKXiRPpsABWFJqoCUD2hTP7LWzC3LSCbRWeo8ydc8MWmFCyv",
   "rows": [
+    {
+      "signature": "gmfj13MnrpQgCBvbPGk7oQNLXTAEU55HKvpVy9cYKXiRPpsABWFJqoCUD2hTP7LWzC3LSCbRWeo8ydc8MWmFCyv",
+      "slot": 481521060,
+      "time": 1797275526,
+      "kind": "burn",
+      "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
+      "raw": "10310393644574"
+    },
     {
       "signature": "4ao4PfM5LnMQTkkW9etPZrRmjLoWNLGkvYiqKjcNLqUqcmTiz9qydYD4bAj5S2gASN1y129NyAcQF4xPxxXscH1s",
       "slot": 481514914,
