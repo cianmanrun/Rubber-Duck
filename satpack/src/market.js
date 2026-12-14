@@ -5,6 +5,13 @@ import snapshot from "./launch-snapshot.json" with { type: "json" };
 import { formatWBTC } from "./amounts.js";
 
 const metadataCache = new Map();
+// Public launch artwork mirrored under the immutable metadata URI.
+const launchArt = new Map([
+  ["https://ar-io.dev/hG1bimdQqASeQAIwHAw5_PEKcl8yZ9EPfDA6PALNnOo", "./launch-art/ratoshi.webp"],
+  ["https://ar-io.dev/LH_dkXy9hPBXDeI4KyFuZDiJ5KUeJJ4_l00kcBwtheA", "./launch-art/mleaf.png"],
+  ["https://ar-io.dev/9e0U9yvXgp4gEK9ZXtzxqtB_vP7vJM5OYvGG4Ey0uQU", "./launch-art/satoshi.jpg"],
+  ["https://ar-io.dev/8J9UHL927uY2xQoCdIBHjdMvj8OmqpEy5gyWdiWx2t4", "./launch-art/bitcat.webp"],
+]);
 function assetURL(s) {
   return typeof s === "string" && s.startsWith("ipfs://")
     ? safeHTTP("https://ipfs.io/ipfs/" + s.slice(7))
@@ -53,6 +60,13 @@ function artImage(url) {
     esc(url) +
     '" width="48" height="48" alt="" loading="lazy" referrerpolicy="no-referrer">'
   );
+}
+
+export function tokenMark(record, official = false) {
+  const image = official ? "./brands/bitpack.png" : launchArt.get(record.uri);
+  const source = !image && record.uri ? ' data-art-uri="' + esc(record.uri) + '"' : '';
+  return '<span class="token-mark"' + source + '>' +
+    (image ? artImage(image) : esc((record.symbol || record.name || "").slice(0, 2))) + '</span>';
 }
 
 const quotes = new Map();
@@ -201,18 +215,12 @@ function quoteStats(cap, price, volume, placeholder = "—") {
 }
 export function launchCard(r, person, officialFooterHtml = "") {
   const pair = quotes.get(r.mint)?.pair;
-  const artwork = officialFooterHtml ? "./brands/bitpack.png" : "";
-  const art = artwork ? artImage(artwork) : esc(r.symbol.slice(0, 2));
   return (
     '<a class="market-card' +
     (officialFooterHtml ? " official-card" : "") +
     '" href="#/coin/' + esc(r.signature) +
     '">' +
-    '<div class="token-heading"><span class="token-mark"' +
-    (!artwork && r.uri ? ' data-art-uri="' + esc(r.uri) + '"' : "") +
-    ">" +
-    art +
-    '</span><div class="boardname"><b>' +
+    '<div class="token-heading">' + tokenMark(r, Boolean(officialFooterHtml)) + '<div class="boardname"><b>' +
     esc(r.name) +
     "</b><small>$" +
     esc(r.symbol) +

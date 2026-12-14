@@ -18,6 +18,7 @@ import {
   marketChanged,
   marketPanel,
   hydrateLaunchCards,
+  tokenMark,
   tokenMetadata,
 } from "./market.js";
 import { mountProjectBar, officialMint, officialMarket, mintPublished, projectConfigReady } from "./project-bar.js";
@@ -58,7 +59,7 @@ async function refreshClaims() {
 }
 let records = snapshot.records,
   boardState = "loading",
-  balances = snapshot.vaultBalances ?? null,
+  balances = snapshot.vaultRewards ?? null,
   balanceReadAt = balances ? snapshot.asOf : null,
   balError = false,
   wallet = null,
@@ -176,7 +177,7 @@ function directory(v) {
       v ? "Reward ledger" : "Contributor directory",
       v ? "Reward vaults." : "Meet the contributors.",
       v
-        ? "Open a vault address to check its WBTC balance on Solscan. A green check marks a confirmed WBTC claim."
+        ? "Unclaimed WBTC includes funds in the vault and creator fees awaiting distribution from paired BitPack projects. A green check marks a confirmed WBTC claim."
         : "Choose a contributor with a listed GitHub account to pair a launch with their reward vault. X links open contributors’ public profiles.",
     ) +
     '<div class="people-filters" aria-label="Support direction">' +
@@ -222,19 +223,19 @@ function renderDirectory(v) {
   $("#results").innerHTML = a.length
     ? v
       ? a
-          .map((p) =>
-            vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(p), directoryAddresses.get(p.id), claimHistory[p.id], balances && Object.hasOwn(balances, p.id) ? balanceReadAt : null),
-          )
+          .map((p) => {
+            const address = directoryAddresses.get(p.id);
+            return vaultDirectoryRow(p, vaultLink(p, directoryGroup), balanceText(address), address, claimHistory[p.id], balances && Object.hasOwn(balances, address) ? balanceReadAt : null);
+          })
           .join("")
       : contributorCards(a, directoryGroup)
     : empty("No matches.", "Try another name or GitHub handle.");
 }
-function balanceText(p) {
-  return balances && Object.hasOwn(balances, p.id)
-    ? formatWBTC(balances[p.id]) + " WBTC"
-    : balError
-      ? "Balance unavailable"
-      : "Reading balance…";
+function balanceText(address, part = "total") {
+  const reward = balances?.[address];
+  if (!reward) return balError ? "Rewards unavailable" : "Checking…";
+  const units = part === "total" ? BigInt(reward.held) + BigInt(reward.pending) : reward[part];
+  return formatWBTC(units) + " WBTC";
 }
 function boardPage() {
   return (
@@ -338,8 +339,7 @@ function contributionRows(projects, requestedPage = 1) {
     navButton("Previous", page - 1) + '<span tabindex="-1" aria-live="polite">Page ' + page + ' of ' + pages +
     '</span>' + navButton("Next", page + 1) + '</nav>' : '';
   return '<ul class="contribution-rows" data-page="' + page + '">' + community.slice(start, start + 10).map(project =>
-    '<li><a href="#/coin/' + esc(project.signature) + '"><span class="token-mark" data-art-uri="' +
-    esc(project.uri) + '">' + esc(project.symbol.slice(0, 2)) + '</span><span class="contribution-name"><b>' +
+    '<li><a href="#/coin/' + esc(project.signature) + '">' + tokenMark(project) + '<span class="contribution-name"><b>' +
     esc(project.name) + '</b><small>$' + esc(project.symbol) + '</small></span><strong data-project-earned="' +
     esc(project.mint) + '">' + esc(projectEarnedText(project.mint)) + '</strong></a></li>'
   ).join("") + '</ul>' + nav;
@@ -357,19 +357,20 @@ async function profile(p, isVault) {
   const address = api.vault(p.id).toBase58(),
     ata = api.quoteAccount(p.id).toBase58();
   const projects = records.filter((r) => r.id === p.id);
-  const fresh =
-    '<span data-balance="' + p.id + '">' + balanceText(p) + "</span>";
+  const amount = part => '<span data-balance="' + ata + '" data-part="' + part + '">' + balanceText(ata, part) + '</span>';
   const work = workPanel(p);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
-      ["Vault balance", fresh],
+      ["Unclaimed WBTC", amount("total")],
+      ["In WBTC vault", amount("held")],
+      ["Awaiting distribution", amount("pending")],
       ["Settlement", "Solana mainnet"],
       ["Identity", "GitHub #" + p.id],
       ["Creator allocation", "100% per paired coin"],
       ["WBTC claim history", '<span data-claim-status="' + esc(p.id) + '">' + claimMark(claimHistory[p.id], true) + '</span>'],
     ]) +
-    '<p class="note">This balance updates when WBTC enters or leaves the vault. It can include rewards from other Pump projects.</p></div>';
+    '<p class="note">WBTC in the vault can be claimed through Pump Rewards. Paired projects’ outstanding fees enter the vault when distributed. The vault can also receive WBTC from other Pump projects.</p></div>';
   const pubkeys =
     '<div class="panel"><h2>Onchain addresses</h2>' +
     [
@@ -426,17 +427,10 @@ async function coin(sig) {
   return coinPage(a);
 }
 function tokenHeader(a, subtitle) {
-  const image = a.official ? "./brands/bitpack.png" : "";
   return (
     '<header class="intro token-intro"><span class="kicker">' +
     (a.official ? "Official token" : "Confirmed BitPack launch") +
-    '</span><div class="coin-title"><span class="token-mark"' +
-    (!image && a.uri ? ' data-art-uri="' + esc(a.uri) + '"' : "") +
-    ">" +
-    (image
-      ? '<img src="' + esc(image) + '" alt="">'
-      : esc((a.symbol || a.name).slice(0, 2))) +
-    "</span><div><h1>" +
+    '</span><div class="coin-title">' + tokenMark(a, a.official) + '<div><h1>' +
     esc(a.name) +
     "</h1><p>" +
     esc(subtitle) +
@@ -733,9 +727,8 @@ function patch() {
     records.some((item) => item.mint === officialMint)
   )
     render();
-  const b = $("[data-balance]");
-  if (b)
-    b.textContent = balanceText(people.find((p) => p.id === b.dataset.balance));
+  for (const b of document.querySelectorAll("[data-balance]"))
+    b.textContent = balanceText(b.dataset.balance, b.dataset.part);
   const related = $("[data-person-board]");
   if (related) {
     const arr = records.filter((r) => r.id === related.dataset.personBoard);
@@ -747,30 +740,33 @@ async function refresh() {
   if (refreshJob) return refreshJob;
   refreshJob = (async () => {
     const api = await protocol();
-    await Promise.allSettled([
-      api
-        .board(people)
+    await api.board(people)
         .then(async (s) => {
-          records = await collectLaunches(people, s);
+          const updated = await collectLaunches(people, s);
+          const mints = new Set(updated.map(r => r.mint));
+          if (records.some(r => !mints.has(r.mint))) throw Error("Incomplete launch history");
+          records = updated;
           boardState = "ready";
           refreshImpact(people, { records, next: null });
         })
         .catch(() => { boardState = "error"; impactBoardFailed(); })
-        .finally(patch),
-      api
-        .balances(rewardRecipients)
-        .then((s) => {
-          balances = s;
-          balanceReadAt = new Date().toISOString();
-          balError = false;
-        })
-        .catch(() => {
-          balError = true;
-        })
-        .finally(patch),
-    ]);
+        .finally(patch);
+    await refreshVaultRewards();
   })().finally(() => (refreshJob = null));
   return refreshJob;
+}
+let vaultRead;
+function refreshVaultRewards() {
+  if (vaultRead) return vaultRead;
+  const source = records, mint = projectConfigReady ? officialMint : snapshot.officialMint;
+  vaultRead = import("./vault-rewards.js").then(api => api.readVaultRewards(rewardRecipients, source, mint))
+    .then(result => {
+      if (records !== source || mint !== (projectConfigReady ? officialMint : snapshot.officialMint)) return;
+      balances = result;
+      balanceReadAt = new Date().toISOString();
+      balError = false;
+    }).catch(() => { balError = true; }).finally(() => { vaultRead = null; patch(); });
+  return vaultRead;
 }
 document.addEventListener("click", async (e) => {
   try {
@@ -904,6 +900,7 @@ setInterval(() => {
 }, 5000);
 setInterval(() => {
   if (!document.hidden) refreshImpact(people);
+  if (!document.hidden && ["vaults", "vault", "contributor"].includes(current()[0])) refreshVaultRewards();
 }, 15000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();
