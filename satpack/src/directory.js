@@ -1,8 +1,6 @@
 import { avatar, btn, copyAddress, esc, out, personLink, personSocials, rows, socialLink, vaultLink } from "./ui.js";
-export const groups = {
-  core: "Bitcoin Core Contributors",
-  quantum: "Bitcoin Quantum Researchers",
-};
+import { groups } from "./directions.js";
+export { groups };
 export function groupOptions(selected, allLabel) {
   return (
     '<option value="">' +
@@ -44,7 +42,8 @@ export function personOptions(people, group, login) {
       .join("")
   );
 }
-export function roleText(p) {
+export function roleText(p, group) {
+  if (p.researchByGroup?.[group]) return p.researchByGroup[group].role;
   return [
     p.maintainerSource
       ? "Bitcoin Core maintainer"
@@ -64,7 +63,7 @@ export function personCard(p, group) {
     (p.login
       ? "<small>@" + esc(p.login) + "</small>"
       : '<small class="pairing-note" title="No GitHub account listed · Reward pairing unavailable">GitHub unlisted · No pairing</small>') +
-    '<span class="directory-role">' + esc(roleText(p)) + "</span>" +
+    '<span class="directory-role">' + esc(roleText(p, group)) + "</span>" +
     personSocials(p) + "</div></article>"
   );
 }
@@ -92,12 +91,12 @@ export function profileHeader(person, isVault, group) {
         : btn(vaultLink(person, group), "View reward vault")) + "</div>";
   }
   return '<header class="intro"><div class="profile-heading">' + avatar(person) +
-    '<div><h1>' + esc(title) + '</h1><p class="labels">' + esc(roleText(person)) +
+    '<div><h1>' + esc(title) + '</h1><p class="labels">' + esc(roleText(person, group)) +
     "</p>" + signInBadge(person) + "</div></div>" +
     (accounts || actions ? '<div class="profile-toolbar">' + accounts + actions + "</div>" : "") +
     "</header>";
 }
-export function workPanel(p) {
+export function workPanel(p, group) {
   const items = p.work.map(
     (w) =>
       '<div class="evidence"><small>' +
@@ -112,16 +111,13 @@ export function workPanel(p) {
         out(p.commit, p.title) +
         "</div>",
     );
-  if (p.research)
-    items.unshift(
-      '<div class="evidence"><small>' +
-        esc(p.research.role) +
-        " · research record</small>" +
-        out(p.research.url, p.research.title) +
-        "<p>" +
-        esc(p.research.detail) +
-        "</p></div>",
-    );
+  const active = p.researchByGroup?.[group] || p.research;
+  const research = [...new Set([active, p.research, ...Object.values(p.researchByGroup || {})])].filter(Boolean);
+  items.unshift(...research.map((r) =>
+    '<div class="evidence"><small>' + esc(r.role) + ' &middot; ' +
+    esc(r.stage || "Research record") + '</small>' + out(r.url, r.title) +
+    '<p>' + esc(r.detail) + '</p></div>'
+  ));
   if (p.maintainerSource)
     items.push(
       '<div class="evidence"><small>Core maintainer · public signing-key record</small>' +

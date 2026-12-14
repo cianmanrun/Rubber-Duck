@@ -1,7 +1,7 @@
 import people from "../public/people.json";
 import snapshot from "./launch-snapshot.json";
 import { creatorFeePercent, formatWBTC } from "./amounts.js";
-import { royaltyPanel, weeklyPanel, weeklyLabel, weeklyOrder, weeklyAsOf, refreshRewardIndex } from "./reward-index-view.js";
+import { royaltyPanel, weeklyPanel, weeklyLabel, weeklyOrder, directionWeeklyLabel, weeklyAsOf, refreshRewardIndex } from "./reward-index-view.js";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
 import { collectLaunches, refreshImpact, impactBoardFailed, projectEarnedText } from "./impact-panel.js";
@@ -205,6 +205,7 @@ function directory(v) {
       })
       .join("") +
     "</div>" +
+    (v ? "" : '<div data-direction-summary></div>') +
     inputSearch("Search name or GitHub handle", [
       ["featured", "Featured first"],
       ["name", "Name A–Z"],
@@ -217,13 +218,21 @@ function renderDirectory(v) {
     a = (v ? rewardRecipients : people).filter(
       (p) =>
         (directoryGroup === "all" || p.groups.includes(directoryGroup)) &&
-        [p.name, p.login && "@" + p.login, roleText(p), ...p.groups.map((k) => groups[k])]
+        [p.name, p.login && "@" + p.login, roleText(p, directoryGroup), ...p.groups.map((k) => groups[k])]
           .join(" ")
           .toLowerCase()
           .includes(q),
     );
   if ($("#sort")?.value === "name")
     a.sort((a, b) => a.name.localeCompare(b.name));
+  const summary = $("[data-direction-summary]");
+  if (summary) {
+    const tracked = ["solana", "ethereum"].includes(directoryGroup);
+    summary.hidden = !tracked;
+    summary.innerHTML = tracked ? '<section class="panel direction-summary"><div><b>' +
+      esc(directionWeeklyLabel(directoryGroup)) + '</b><p>Delivered to vaults from launches in this direction over the last 7 days.</p><small>Index as of ' +
+      esc(weeklyAsOf()) + '</small></div>' + btn("#/create?group=" + directoryGroup, "Launch for this research") + '</section>' : "";
+  }
   $("#results").innerHTML = a.length
     ? v
       ? a
@@ -380,7 +389,7 @@ async function profile(p, isVault) {
   if (!p.id)
     return (
       profileHero + '<div class="workspace">' +
-      workPanel(p) + '<div>' + identityPanel(p) +
+      workPanel(p, group) + '<div>' + identityPanel(p) +
       '<article class="panel"><h2>Reward vault</h2><p>Reward pairing becomes available when a GitHub account is listed for this contributor.</p></article></div></div>'
     );
   const api = await protocol();
@@ -388,7 +397,7 @@ async function profile(p, isVault) {
     ata = api.quoteAccount(p.id).toBase58();
   const projects = records.filter((r) => r.id === p.id);
   const amount = part => '<span data-balance="' + ata + '" data-part="' + part + '">' + balanceText(ata, part) + '</span>';
-  const work = workPanel(p);
+  const work = workPanel(p, group);
   const vaultPanel =
     '<div class="panel"><h2>WBTC reward vault</h2>' +
     rows([
@@ -627,7 +636,8 @@ async function checkLaunchAllocation(record, generation) {
     const a=checked.allocation, person=people.find(p=>p.id===checked.id);
     body = '<p class="note">Verified on Solana · '+out("https://solscan.io/block/"+a.slot,"Block "+a.slot)+'</p>' +
       rows([["Trading pair",out("https://solscan.io/token/"+a.quote,checked.symbol+" / WBTC")],
-        ["Recipient",btn(vaultLink(person),person.name)],["WBTC vault",assetLink(a.tokenAccount)+" "+copyAddress(a.tokenAccount,person.name+" WBTC vault")],
+        ...(checked.direction ? [["Support direction",btn("#/contributors?group="+checked.direction,groups[checked.direction])]] : []),
+        ["Recipient",btn(vaultLink(person,checked.direction),person.name)],["WBTC vault",assetLink(a.tokenAccount)+" "+copyAddress(a.tokenAccount,person.name+" WBTC vault")],
         ["Creator fee allocation",(a.shareBps/100)+"% · Locked"]])+
       '<div class="actions">'+out("https://solscan.io/account/"+a.config,"Fee configuration")+out("https://solscan.io/tx/"+record.signature,"Launch receipt")+'</div>';
   } catch {
@@ -755,7 +765,7 @@ async function render() {
       if(node) requestAnimationFrame(()=>{if(node.isConnected) node.scrollIntoView({block:"start"});});
     }
   }
-  if (route==="official" || route==="launches" || route==="coin") refreshRewardIndex();
+  if (route==="official" || route==="launches" || route==="coin" || route==="contributors") refreshRewardIndex();
   if (route === "create")
     createModule.mount({
       people: rewardRecipients,
@@ -1009,11 +1019,12 @@ setInterval(() => {
 }, 15000);
 window.addEventListener("bitpack-reward-index",()=>{
   const royalty=$("[data-royalties]"), weekly=$("[data-weekly-project]");
+  if(current()[0]==="contributors" && $("#results")) renderDirectory(false);
   if(royalty) royalty.outerHTML=royaltyPanel();
   if(weekly) weekly.outerHTML=weeklyPanel(weekly.dataset.weeklyProject);
   if(current()[0]==="launches" && $("#sort")?.value==="wbtc-7d") showBoard(false);
 });
-setInterval(()=>{if(!document.hidden && ["official","launches","coin"].includes(current()[0])) refreshRewardIndex();},60000);
+setInterval(()=>{if(!document.hidden && ["official","launches","coin","contributors"].includes(current()[0])) refreshRewardIndex();},60000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();
 loadInitialMarketData();

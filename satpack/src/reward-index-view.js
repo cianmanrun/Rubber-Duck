@@ -93,6 +93,11 @@ export function weeklyLabel(mint) {
   const n = weeklyAmount(mint);
   return n === null ? "Awaiting index" : formatWBTC(n) + " WBTC";
 }
+export function directionWeeklyLabel(group) {
+  if (!data.weekly.time) return "Awaiting index";
+  const projects = Object.values(data.weekly.projects).filter((p) => p.launch?.direction === group);
+  return formatWBTC(projects.reduce((total, p) => total + sum(p.events), 0n)) + " WBTC";
+}
 export function weeklyAsOf() {
   return data.weekly.time ? stamp(data.weekly.time) : "Awaiting first index";
 }

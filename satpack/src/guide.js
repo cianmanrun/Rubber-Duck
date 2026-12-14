@@ -7,7 +7,7 @@ export const steps =
     [
       "create",
       "Create a coin",
-      "Add the name, ticker and artwork. Choose a Bitcoin Core contributor or a Bitcoin quantum researcher.",
+      "Add the name, ticker and artwork. Choose a Bitcoin Core contributor or a post-quantum researcher working on Bitcoin, Solana or Ethereum.",
     ],
     [
       "market",
@@ -83,7 +83,7 @@ export function guide() {
     ) +
     faq(
       "How does this support quantum research?",
-      "BitPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. People listed in both categories share a single reward vault based on their GitHub numeric ID.",
+      "BitPack aims to support the people who can help Bitcoin adapt to long-term risks, including quantum computing. Contributors retain discretion over claimed rewards. The directory links code, published research and public identity sources. The directory also covers Solana and Ethereum signature proposals, implementations and benchmarks. Each profile links the credited work and identifies its stage. A listing records authorship and implies no endorsement. People listed in multiple directions share one reward vault based on their GitHub numeric ID. Each new launch records its chosen direction for weekly reward totals.",
     ) +
     faq(
       "How are board entries verified?",
@@ -95,6 +95,8 @@ export function guide() {
       "",
       '<div class="guide-sources">' +
         out("https://bitcoincore.org/en/about/", "Bitcoin Core") +
+        out("https://github.com/solana-foundation/solana-improvement-documents/pull/759", "Solana typed transaction signers") +
+        out("https://eips.ethereum.org/EIPS/eip-8450", "Ethereum post-quantum key registry") +
         out(
           "https://github.com/pump-fun/pump-public-docs",
           "Pump program documentation",

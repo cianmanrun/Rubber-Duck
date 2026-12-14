@@ -1,5 +1,5 @@
 import { avatar, btn, esc, more, out, personLink, section } from "./ui.js";
-import { contributorCards } from "./directory.js";
+import { groups, contributorCards } from "./directory.js";
 import { faq, steps } from "./guide.js";
 import snapshot from "./launch-snapshot.json" with { type: "json" };
 import { formatWBTC } from "./amounts.js";
@@ -29,13 +29,13 @@ export function home(people, market = "") {
     )
     .join("");
   return (
-    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Pair your pump.fun launch with a Bitcoin Core contributor or a Bitcoin quantum researcher. Their vault receives 100% of creator rewards in WBTC. Our aim is to fund research toward a quantum-resistant Bitcoin.</p><div class="actions">' +
+    '<section class="hero"><div><span class="kicker">Bitcoin contributor launchpad</span><h1>Launch a coin.<br><span class="hl">Fund a Bitcoin Core dev.</span></h1><p>Send 100% of your pump.fun creator rewards in WBTC to a Bitcoin Core contributor or a researcher working on post-quantum security for Bitcoin, Solana or Ethereum.</p><div class="actions">' +
     btn("#/create", "Create a coin", true) +
     btn("#/contributors", "Meet the contributors") +
     '</div></div><div class="fan">' +
     fan +
     '</div></section><div class="metrics">' +
-    metric(people.length, "Bitcoin Core contributors &amp; quantum researchers") +
+    metric(people.filter((p) => p.groups.includes("core") || p.groups.includes("quantum")).length, "Bitcoin Core contributors &amp; quantum researchers") +
     metric(verified?.length ?? "—", "Community tokens launched", "launches") +
     metric(verified ? formatWBTC(verified.reduce((sum, r) => sum + BigInt(r.earned), 0n)).replace(/\.?0+$/, "") || "0" : "—", "Creator rewards earned (WBTC)", "rewards") +
     "</div>" +
@@ -51,6 +51,11 @@ export function home(people, market = "") {
       contributorCards(people.slice(0, 6)),
       more("#/contributors", "View all"),
     ) +
+    section("Post-quantum research", "Explore the people designing and testing quantum-resistant signatures across networks.",
+      '<div class="research-directions">' + ["solana", "ethereum"].map((key) =>
+        '<a class="panel" href="#/contributors?group=' + key + '"><b>' + groups[key] + '</b><p>' +
+        people.filter((p) => p.groups.includes(key)).length + ' contributor profiles</p></a>'
+      ).join("") + '</div>') +
     section("How it works", "", steps, more("#/docs", "Read the guide")) +
     section(
       "FAQ",

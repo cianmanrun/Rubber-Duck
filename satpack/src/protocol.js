@@ -38,6 +38,7 @@ export const WBTC = new PublicKey(
   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
 );
 const MEMO = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+import { directionTag, recordedDirection } from "./directions.js";
 const launchMemo = "BitPack/v1";
 // The existing index also contains receipts created before the rename.
 const receiptPrefixes = [launchMemo + "|", "SatPack/v1|"];
@@ -247,7 +248,7 @@ export async function launchInstructions(
     new TransactionInstruction({
       programId: MEMO,
       keys: [],
-      data: Buffer.from([launchMemo, person.id, mint.toBase58()].join("|")),
+      data: Buffer.from([launchMemo, person.id, mint.toBase58()].join("|") + directionTag(person, terms.group)),
     }),
   );
   return ix;
@@ -494,7 +495,7 @@ export async function loadRecord(signature, people, commitment = "confirmed") {
         receiptPrefixes.some((prefix) => i.parsed.startsWith(prefix)),
     );
     if (!memo) return null;
-    const [, id, key] = memo.parsed.split("|");
+    const [, id, key, tag] = memo.parsed.split("|");
     const person = people.find((p) => p.id === id);
     if (!person) return null;
     const mint = new PublicKey(key);
@@ -555,6 +556,7 @@ export async function loadRecord(signature, people, commitment = "confirmed") {
       return null;
     return {
       mint: key,
+      direction: recordedDirection(person, tag),
       id,
       name,
       symbol,

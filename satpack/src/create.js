@@ -58,15 +58,16 @@ function input(id, value, attrs = "") {
 export function page(people) {
   const params = new URLSearchParams(location.hash.split("?")[1] || "");
   const chosen = params.get("contributor");
-  const selected =
-    people.find((p) => p.login === chosen) ||
-    people.find((p) => p.login === initial.person);
-  if (selected) {
+  const group = params.get("group");
+  const explicit = people.find((p) => p.login === chosen);
+  const selected = explicit || people.find((p) => p.login === initial.person);
+  if (Object.hasOwn(groups, group) && (!explicit || explicit.groups.includes(group))) {
+    initial.group = group;
+    initial.person = selected?.groups.includes(group) ? selected.login : "";
+  } else if (selected) {
     initial.person = selected.login;
-    if (selected.groups.includes(params.get("group")))
-      initial.group = params.get("group");
-    else if (!selected.groups.includes(initial.group))
-      initial.group = selected.research ? "quantum" : selected.groups[0];
+    if (!selected.groups.includes(initial.group))
+      initial.group = selected.groups.includes("quantum") && selected.research ? "quantum" : selected.groups[0];
   }
   const d = initial;
   return (
@@ -310,7 +311,7 @@ export function mount({ people, getWallet, connect, toast }) {
         '<br><small class="monoSmall">GitHub #' +
         esc(p.id) +
         "</small><br><small>" +
-        esc(roleText(p)) +
+        esc(roleText(p, d.group)) +
         "</small></span></div>" +
         (vaultAPI
           ? '<h3>WBTC vault address</h3><a class="textlink code" href="#/vault/' +

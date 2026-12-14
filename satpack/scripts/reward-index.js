@@ -103,7 +103,7 @@ async function main() {
             slot,
           );
           projects[r.mint] = {
-            launch: { id: r.id, signature: r.signature, slot: r.slot },
+            launch: { id: r.id, signature: r.signature, slot: r.slot, ...(r.direction ? { direction: r.direction } : {}) },
             head,
             events: [...events.values()].sort((a, b) => b.time - a.time),
           };

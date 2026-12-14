@@ -1166,7 +1166,8 @@
     "name": "Mikhail Kudinov",
     "work": [],
     "groups": [
-      "quantum"
+      "quantum",
+      "ethereum"
     ],
     "login": "error0024",
     "id": "46673418",
@@ -1182,6 +1183,15 @@
       "label": "GitHub profile image",
       "url": "https://github.com/error0024",
       "asset": "https://avatars.githubusercontent.com/u/46673418?s=240"
+    },
+    "researchByGroup": {
+      "ethereum": {
+        "role": "Hash-based consensus signatures",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "stage": "Research paper",
+        "detail": "Co-authored a family of hash-based signatures designed as post-quantum alternatives for Ethereum validator attestations.",
+        "url": "https://eprint.iacr.org/2025/055"
+      }
     }
   },
   {
@@ -1450,6 +1460,609 @@
       "label": "Portrait on personal website",
       "url": "https://stevevaile.com/",
       "asset": "https://stevevaile.com/images/steven-vaile-headshot.jpg"
+    }
+  },
+  {
+    "name": "Dean Little",
+    "groups": [
+      "solana"
+    ],
+    "login": "deanmlittle",
+    "id": "10921578",
+    "identitySource": "https://github.com/solana-foundation/solana-improvement-documents/pull/759",
+    "research": {
+      "role": "Post-quantum transaction design",
+      "title": "Typed Transaction Signers",
+      "stage": "Protocol proposal",
+      "detail": "Co-authored SIMD-0759, proposing a transaction format that lets Solana signers and fee payers use additional signature schemes.",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/759/files"
+    },
+    "work": [
+      {
+        "label": "Open-source vault implementation",
+        "title": "Solana Winternitz Vault",
+        "url": "https://github.com/blueshift-gg/solana-winternitz-vault"
+      }
+    ],
+    "image": "portraits/deanmlittle.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/deanmlittle",
+      "asset": "https://avatars.githubusercontent.com/u/10921578?s=240"
+    }
+  },
+  {
+    "name": "Quentin Kniep",
+    "groups": [
+      "solana"
+    ],
+    "login": "qkniep",
+    "id": "2348350",
+    "identitySource": "https://github.com/anza-xyz/agave/commit/ea84ae3ab8e96b74870cd85792a9b06d33039bdb",
+    "research": {
+      "role": "Quantumglow co-author",
+      "title": "Quantumglow: post-quantum Solana consensus",
+      "stage": "Research design",
+      "detail": "Co-authored the Quantumglow design, which adapts Alpenglow voting and block propagation to hash-based signatures.",
+      "url": "https://www.anza.xyz/blog/quantumglow-will-solana%E2%80%99s-performance-survive-quantum-computing"
+    },
+    "work": [],
+    "x": "qkniep",
+    "xSource": "https://github.com/qkniep",
+    "image": "portraits/qkniep.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/qkniep",
+      "asset": "https://avatars.githubusercontent.com/u/2348350?s=240"
+    }
+  },
+  {
+    "name": "Roger Wattenhofer",
+    "groups": [
+      "solana"
+    ],
+    "login": "rogerANZA",
+    "id": "196808849",
+    "identitySource": "https://github.com/solana-foundation/solana-improvement-documents/pull/326",
+    "research": {
+      "role": "Quantumglow co-author",
+      "title": "Quantumglow: post-quantum Solana consensus",
+      "stage": "Research design",
+      "detail": "Co-authored the Quantumglow design, which adapts Alpenglow voting and block propagation to hash-based signatures.",
+      "url": "https://www.anza.xyz/blog/quantumglow-will-solana%E2%80%99s-performance-survive-quantum-computing"
+    },
+    "work": [],
+    "githubContext": "Anza account used to submit the Alpenglow consensus proposal.",
+    "image": "portraits/rogeranza.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/rogerANZA",
+      "asset": "https://avatars.githubusercontent.com/u/196808849?s=240"
+    }
+  },
+  {
+    "name": "Kobi Sliwinski",
+    "groups": [
+      "solana"
+    ],
+    "slug": "kobi-sliwinski",
+    "identitySource": "https://www.anza.xyz/authors/kobi-sliwinski",
+    "research": {
+      "role": "Quantumglow co-author",
+      "title": "Quantumglow: post-quantum Solana consensus",
+      "stage": "Research design",
+      "detail": "Co-authored the Quantumglow design, which adapts Alpenglow voting and block propagation to hash-based signatures.",
+      "url": "https://www.anza.xyz/blog/quantumglow-will-solana%E2%80%99s-performance-survive-quantum-computing"
+    },
+    "work": []
+  },
+  {
+    "name": "Andrew Fitzgerald",
+    "groups": [
+      "solana"
+    ],
+    "login": "apfitzge",
+    "id": "13732359",
+    "identitySource": "https://github.com/anza-xyz/agave/commit/b9b4256b25ef1e4ffc03ec9bc92a465718663394",
+    "research": {
+      "role": "Post-quantum transaction design",
+      "title": "Typed Transaction Signers",
+      "stage": "Protocol proposal",
+      "detail": "Co-authored the proposed typed-signer format for Solana transactions, including support for post-quantum fee payers.",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/759/files"
+    },
+    "work": [],
+    "image": "portraits/apfitzge.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/apfitzge",
+      "asset": "https://avatars.githubusercontent.com/u/13732359?s=240"
+    }
+  },
+  {
+    "name": "Sam Kim",
+    "groups": [
+      "solana"
+    ],
+    "login": "samkim-crypto",
+    "id": "16846544",
+    "identitySource": "https://github.com/anza-xyz/cryptography/releases",
+    "research": {
+      "role": "Cryptography & migration",
+      "title": "Securing Solana Against a Powerful Quantum Adversary",
+      "stage": "Technical analysis",
+      "detail": "Co-authored Anza’s analysis of vulnerable signature dependencies, post-quantum alternatives and migration paths for existing Solana accounts.",
+      "url": "https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary"
+    },
+    "work": [],
+    "image": "portraits/samkim-crypto.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/samkim-crypto",
+      "asset": "https://avatars.githubusercontent.com/u/16846544?s=240"
+    }
+  },
+  {
+    "name": "Max Resnick",
+    "groups": [
+      "solana"
+    ],
+    "login": "MaxResnick",
+    "id": "59893359",
+    "identitySource": "https://github.com/anza-xyz/agave/commit/16c4dddd77925945381f359fa7e2baf3697a7eea",
+    "research": {
+      "role": "Protocol migration research",
+      "title": "Securing Solana Against a Powerful Quantum Adversary",
+      "stage": "Technical analysis",
+      "detail": "Co-authored Anza’s analysis of vulnerable signature dependencies, post-quantum alternatives and migration paths for existing Solana accounts.",
+      "url": "https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary"
+    },
+    "work": [],
+    "x": "MaxResnick1",
+    "xSource": "https://github.com/MaxResnick",
+    "image": "portraits/maxresnick.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/MaxResnick",
+      "asset": "https://avatars.githubusercontent.com/u/59893359?s=240"
+    }
+  },
+  {
+    "name": "ZZ",
+    "groups": [
+      "solana"
+    ],
+    "login": "zz-sol",
+    "id": "244094979",
+    "identitySource": "https://github.com/anza-xyz/cryptography/pull/10",
+    "research": {
+      "role": "Account migration proofs",
+      "title": "Proof of knowledge of seed for Ed25519",
+      "stage": "Research prototype",
+      "detail": "Submitted the Ed25519-PoKoS implementation for proving knowledge of a seed, a building block for account migration.",
+      "url": "https://github.com/anza-xyz/cryptography/pull/10"
+    },
+    "work": [
+      {
+        "label": "Protocol proposal · closed",
+        "title": "Falcon-512 signature syscall",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/461"
+      }
+    ],
+    "image": "portraits/zz-sol.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/zz-sol",
+      "asset": "https://avatars.githubusercontent.com/u/244094979?s=240"
+    }
+  },
+  {
+    "name": "David Rubin",
+    "groups": [
+      "solana"
+    ],
+    "login": "drubin-fd",
+    "id": "262695613",
+    "identitySource": "https://github.com/firedancer-io/firedancer/pull/9446",
+    "research": {
+      "role": "Validator cryptography",
+      "title": "Falcon verification in Firedancer",
+      "stage": "Closed prototype PR",
+      "detail": "Submitted a Falcon signature verification implementation to Firedancer. The pull request was closed without merging.",
+      "url": "https://github.com/firedancer-io/firedancer/pull/9446"
+    },
+    "work": [],
+    "image": "portraits/drubin-fd.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/drubin-fd",
+      "asset": "https://avatars.githubusercontent.com/u/262695613?s=240"
+    }
+  },
+  {
+    "name": "Jotaro Yano",
+    "groups": [
+      "solana"
+    ],
+    "login": "jotaro-yano",
+    "id": "230697753",
+    "identitySource": "https://github.com/openjournals/joss-reviews/issues/9923",
+    "research": {
+      "role": "Onchain signature verification",
+      "title": "Full on-chain verification of STARKs and post-quantum signatures",
+      "stage": "Published software paper",
+      "detail": "Published a reference implementation that verifies STARK proofs and SLH-DSA signatures on Solana.",
+      "url": "https://joss.theoj.org/papers/10.21105/joss.09923"
+    },
+    "work": [],
+    "x": "PQZKLabs",
+    "xSource": "https://github.com/jotaro-yano",
+    "image": "portraits/jotaro-yano.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/jotaro-yano",
+      "asset": "https://avatars.githubusercontent.com/u/230697753?s=240"
+    }
+  },
+  {
+    "name": "Vitalik Buterin",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "vbuterin",
+    "id": "2230894",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-7702",
+    "research": {
+      "role": "Quantum-emergency account recovery",
+      "title": "A recovery fork for a quantum emergency",
+      "stage": "Research proposal",
+      "detail": "Proposed an emergency fork and a recovery mechanism for Ethereum users who can prove knowledge of their wallet seed.",
+      "url": "https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901"
+    },
+    "work": [],
+    "image": "portraits/vbuterin.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/vbuterin",
+      "asset": "https://avatars.githubusercontent.com/u/2230894?s=240"
+    }
+  },
+  {
+    "name": "Justin Drake",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "JustinDrake",
+    "id": "731743",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8450",
+    "research": {
+      "role": "Hash-based consensus signatures",
+      "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+      "stage": "Research paper",
+      "detail": "Co-authored a family of hash-based signatures designed as post-quantum alternatives for Ethereum validator attestations.",
+      "url": "https://eprint.iacr.org/2025/055"
+    },
+    "work": [
+      {
+        "label": "Draft EIP",
+        "title": "Post-Quantum Consensus Key Registry",
+        "url": "https://eips.ethereum.org/EIPS/eip-8450"
+      }
+    ],
+    "image": "portraits/justindrake.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/JustinDrake",
+      "asset": "https://avatars.githubusercontent.com/u/731743?s=240"
+    }
+  },
+  {
+    "name": "Dmitry Khovratovich",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "khovratovich",
+    "id": "4190130",
+    "identitySource": "https://crypto.ethereum.org/posts-research",
+    "research": {
+      "role": "Hash-based consensus signatures",
+      "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+      "stage": "Research paper",
+      "detail": "Co-authored a family of hash-based signatures designed as post-quantum alternatives for Ethereum validator attestations.",
+      "url": "https://eprint.iacr.org/2025/055"
+    },
+    "work": [],
+    "image": "portraits/khovratovich.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/khovratovich",
+      "asset": "https://avatars.githubusercontent.com/u/4190130?s=240"
+    }
+  },
+  {
+    "name": "Benedikt Wagner",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "b-wagn",
+    "id": "113296072",
+    "identitySource": "https://github.com/leanEthereum/leanSig/commit/380301efb364f9bef420eda56b7fb23cd8a57207",
+    "research": {
+      "role": "Hash-based consensus signatures",
+      "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+      "stage": "Research paper",
+      "detail": "Co-authored a family of hash-based signatures designed as post-quantum alternatives for Ethereum validator attestations.",
+      "url": "https://eprint.iacr.org/2025/055"
+    },
+    "work": [],
+    "image": "portraits/b-wagn.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/b-wagn",
+      "asset": "https://avatars.githubusercontent.com/u/113296072?s=240"
+    }
+  },
+  {
+    "name": "Thomas Coratger",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "tcoratger",
+    "id": "60488569",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8450",
+    "research": {
+      "role": "Validator key migration",
+      "title": "Post-Quantum Consensus Key Registry",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8450, which proposes registering hash-based consensus keys before validators switch signature schemes.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8450"
+    },
+    "work": [],
+    "x": "tcoratger",
+    "xSource": "https://github.com/tcoratger",
+    "image": "portraits/tcoratger.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/tcoratger",
+      "asset": "https://avatars.githubusercontent.com/u/60488569?s=240"
+    }
+  },
+  {
+    "name": "Kevaundray Wedderburn",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "kevaundray",
+    "id": "37423678",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8450",
+    "research": {
+      "role": "Validator key migration",
+      "title": "Post-Quantum Consensus Key Registry",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8450, which proposes registering hash-based consensus keys before validators switch signature schemes.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8450"
+    },
+    "work": [],
+    "image": "portraits/kevaundray.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/kevaundray",
+      "asset": "https://avatars.githubusercontent.com/u/37423678?s=240"
+    }
+  },
+  {
+    "name": "Tom Wambsgans",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "TomWambsgans",
+    "id": "101908066",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8450",
+    "research": {
+      "role": "Validator key migration",
+      "title": "Post-Quantum Consensus Key Registry",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8450, which proposes registering hash-based consensus keys before validators switch signature schemes.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8450"
+    },
+    "work": [],
+    "image": "portraits/tomwambsgans.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/TomWambsgans",
+      "asset": "https://avatars.githubusercontent.com/u/101908066?s=240"
+    }
+  },
+  {
+    "name": "Antonio Sanso",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "asanso",
+    "id": "494825",
+    "identitySource": "https://crypto.ethereum.org/posts-research",
+    "research": {
+      "role": "Post-quantum transaction signatures",
+      "title": "Post-quantum Ethereum transaction signatures",
+      "stage": "Technical analysis",
+      "detail": "Published an analysis of post-quantum signature options and engineering tradeoffs for Ethereum transactions.",
+      "url": "https://ethresear.ch/t/so-you-wanna-post-quantum-ethereum-transaction-signature/21291"
+    },
+    "work": [],
+    "image": "portraits/asanso.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/asanso",
+      "asset": "https://avatars.githubusercontent.com/u/494825?s=240"
+    }
+  },
+  {
+    "name": "Guillaume Ballet",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "gballet",
+    "id": "3272758",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "image": "portraits/gballet.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/gballet",
+      "asset": "https://avatars.githubusercontent.com/u/3272758?s=240"
+    }
+  },
+  {
+    "name": "Anshal Shukla",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "anshalshukla",
+    "id": "53994948",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "image": "portraits/anshalshukla.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/anshalshukla",
+      "asset": "https://avatars.githubusercontent.com/u/53994948?s=240"
+    }
+  },
+  {
+    "name": "Gajinder Singh",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "g11tech",
+    "id": "76567250",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "x": "g11tech",
+    "xSource": "https://github.com/g11tech",
+    "image": "portraits/g11tech.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/g11tech",
+      "asset": "https://avatars.githubusercontent.com/u/76567250?s=240"
+    }
+  },
+  {
+    "name": "Parthasarathy Ramanujam",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "ch4r10t33r",
+    "id": "1627026",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "x": "ch4r10t33r",
+    "xSource": "https://github.com/ch4r10t33r",
+    "image": "portraits/ch4r10t33r.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/ch4r10t33r",
+      "asset": "https://avatars.githubusercontent.com/u/1627026?s=240"
+    }
+  },
+  {
+    "name": "Shariq Naiyer",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "shariqnaiyer",
+    "id": "22573854",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "x": "shariqnaiyer",
+    "xSource": "https://github.com/shariqnaiyer",
+    "image": "portraits/shariqnaiyer.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/shariqnaiyer",
+      "asset": "https://avatars.githubusercontent.com/u/22573854?s=240"
+    }
+  },
+  {
+    "name": "Kolby Moroz Liebl",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "KolbyML",
+    "id": "31669092",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "x": "Kolby_ML",
+    "xSource": "https://github.com/KolbyML",
+    "image": "portraits/kolbyml.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/KolbyML",
+      "asset": "https://avatars.githubusercontent.com/u/31669092?s=240"
+    }
+  },
+  {
+    "name": "Unnawut Leepaisalsuwanna",
+    "groups": [
+      "ethereum"
+    ],
+    "login": "unnawut",
+    "id": "921194",
+    "identitySource": "https://eips.ethereum.org/EIPS/eip-8292",
+    "research": {
+      "role": "Post-quantum attestation aggregation",
+      "title": "Post-Quantum Attestation Aggregators",
+      "stage": "Draft EIP",
+      "detail": "Co-authored EIP-8292, specifying the role that combines many validator attestations into one compact proof.",
+      "url": "https://eips.ethereum.org/EIPS/eip-8292"
+    },
+    "work": [],
+    "image": "portraits/unnawut.webp",
+    "portraitSource": {
+      "label": "GitHub profile image",
+      "url": "https://github.com/unnawut",
+      "asset": "https://avatars.githubusercontent.com/u/921194?s=240"
     }
   }
 ]
