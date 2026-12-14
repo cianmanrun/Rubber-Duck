@@ -21,7 +21,6 @@ const paths = {
   shield: "m12 2 8 4v5c0 6-5 10-8 11-3-1-8-5-8-11V6z M8 12l3 3 5-6",
   search: "M14 14l7 7 M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0",
   copy: "M8 8h12v13H8z M4 16V3h12",
-  btc: "M8 5v15 M6 6h8a3 3 0 0 1 0 6H8 M13 12h2a3 3 0 0 1 0 6H6 M10 3v3 M13 3v3 M10 18v3 M13 18v3",
 };
 export const icon = (k) =>
   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +

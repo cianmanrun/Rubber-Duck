@@ -123,8 +123,19 @@ summary:focus-visible {
 .side .foot {
   padding: 14px 4px 0;
 }
-.side .xl {
-  font-size: 13px;
+.sidebar-copyright {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--ink-2);
+  font: 12px/1.4 var(--mono);
+}
+.sidebar-copyright small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-label, #69665f);
+  font-size: 11px;
 }
 .btn.wallet {
   background: #f7931a;
