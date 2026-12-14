@@ -7,6 +7,7 @@ import { formatWBTC } from "./amounts.js";
 const metadataCache = new Map();
 // Public launch artwork mirrored under the immutable metadata URI.
 const launchArt = new Map([
+  ["https://ar-io.dev/UP2TYcphJJyMLC4yV_LIrvf5pxblSCrKnXlhGqgY9HI", "./launch-art/shiba.webp"],
   ["https://ar-io.dev/hG1bimdQqASeQAIwHAw5_PEKcl8yZ9EPfDA6PALNnOo", "./launch-art/ratoshi.webp"],
   ["https://ar-io.dev/LH_dkXy9hPBXDeI4KyFuZDiJ5KUeJJ4_l00kcBwtheA", "./launch-art/mleaf.png"],
   ["https://ar-io.dev/9e0U9yvXgp4gEK9ZXtzxqtB_vP7vJM5OYvGG4Ey0uQU", "./launch-art/satoshi.jpg"],

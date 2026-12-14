@@ -1,7 +1,36 @@
 {
-  "asOf": "2026-12-14T16:09:06.642Z",
+  "asOf": "2026-12-14T16:40:24.301Z",
   "officialMint": null,
   "records": [
+    {
+      "mint": "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU",
+      "id": "288011",
+      "name": "SHIBA",
+      "symbol": "SHIBA",
+      "uri": "https://ar-io.dev/UP2TYcphJJyMLC4yV_LIrvf5pxblSCrKnXlhGqgY9HI",
+      "signature": "4aLTLAqSet4z6ovQnPjph4QTXU28ULYd4mXpNjxzHRhb2zXtrufVderSJBeH8CdYbhNK4LxCubVTFyrMjrVo9dPV",
+      "slot": 481478988,
+      "at": 1797266392,
+      "complete": false,
+      "creatorFeeBps": 100,
+      "creator": "Ew8ncHzxtNgtp64jgoDMpGsthGk8ffg9NrQaoyDGJt6x",
+      "earned": "0",
+      "market": {
+        "source": "pump.fun",
+        "baseToken": {
+          "address": "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU",
+          "symbol": "SHIBA"
+        },
+        "quoteToken": {
+          "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "symbol": "WBTC"
+        },
+        "marketCap": 3072.89982321541,
+        "priceUsd": 0.000003072899823215,
+        "volume": {},
+        "curveReserves": "0"
+      }
+    },
     {
       "mint": "FkUwkwjJCHaPRDT9pQu8qxiXraMWZTrsytQnbKPWdUFh",
       "id": "649246",
@@ -25,8 +54,8 @@
           "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
           "symbol": "WBTC"
         },
-        "marketCap": 3072.8994439934536,
-        "priceUsd": 0.000003072899443993,
+        "marketCap": 3078.3059921717863,
+        "priceUsd": 0.000003078305992171,
         "volume": {
           "h24": 0.564421962631391
         },
@@ -233,6 +262,11 @@
       "head": "2NVqcktr3BDvFcS7sEVocXfQgvadtStw1Pa6ybVPiRuUffBAzJh5ZLCxvXUAu7BQ8CL4ar374RbSi9ZfJf5K9o3y",
       "slot": 481454159,
       "amount": "13"
+    },
+    "AS3QSjJjzd2f4ssog3Q4yHsUHf6Y7HLBnbVzsqyczf8M": {
+      "head": "4aLTLAqSet4z6ovQnPjph4QTXU28ULYd4mXpNjxzHRhb2zXtrufVderSJBeH8CdYbhNK4LxCubVTFyrMjrVo9dPV",
+      "slot": 481478988,
+      "amount": "0"
     }
   },
   "vaultRewards": {
