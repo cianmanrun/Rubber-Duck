@@ -1,6 +1,7 @@
 import people from "../public/people.json";
 import { guide } from "./guide.js";
 import { home } from "./home.js";
+import { mountWalletPicker } from "./wallet-picker.js";
 import "./home-carousel.js";
 import "./price-chart.js";
 import {
@@ -75,60 +76,11 @@ export function toast(t) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => $("#toast").classList.remove("on"), 4000);
 }
-function providers() {
-  return [
-    [
-      "Phantom",
-      window.phantom?.solana || (window.solana?.isPhantom && window.solana),
-      "https://phantom.com/download",
-    ],
-    ["Solflare", window.solflare, "https://solflare.com/download"],
-  ];
-}
-function walletDialog() {
-  const d = $("#walletDialog");
-  $("#walletBody").innerHTML = wallet?.publicKey
-    ? '<h2>Connected wallet</h2><p class="walletid">' +
-      esc(wallet.publicKey.toString()) +
-      '</p><button class="btn lineb" data-disconnect>Disconnect</button>'
-    : "<h2>Connect a wallet</h2><p>Use a Solana wallet to review and sign your launch.</p>" +
-      providers()
-        .map(([n, p, href], i) =>
-          p
-            ? '<button class="btn lineb" data-provider="' +
-              i +
-              '">' +
-              n +
-              "</button>"
-            : '<a class="btn lineb" target="_blank" rel="noopener noreferrer" href="' +
-              href +
-              '">Get ' +
-              n +
-              "</a>",
-        )
-        .join("");
-  if (!d.open) d.showModal();
-}
-let listenerCleanup = () => {};
-async function connect(i) {
-  const [, w] = providers()[i];
-  await w.connect();
-  listenerCleanup();
-  wallet = w;
-  const changed = () => {
-    if (!w.publicKey) wallet = null;
-    frame(current()[0]);
-    window.dispatchEvent(new Event("bitpack-wallet"));
-  };
-  w.on?.("accountChanged", changed);
-  w.on?.("disconnect", changed);
-  listenerCleanup = () => {
-    w.removeListener?.("accountChanged", changed);
-    w.removeListener?.("disconnect", changed);
-  };
-  $("#walletDialog").close();
-  changed();
-}
+const walletDialog = mountWalletPicker((provider) => {
+  wallet = provider;
+  frame(current()[0]);
+  window.dispatchEvent(new Event("bitpack-wallet"));
+});
 function current() {
   let path = location.hash.replace(/^#\/?/, "").split("?")[0];
   return (path || "home").split("/");
@@ -825,15 +777,6 @@ document.addEventListener("click", async (e) => {
       return;
     }
     if (el.matches(".wallet")) walletDialog();
-    if (el.hasAttribute("data-provider")) await connect(+el.dataset.provider);
-    if (el.hasAttribute("data-disconnect")) {
-      await wallet?.disconnect();
-      wallet = null;
-      listenerCleanup();
-      $("#walletDialog").close();
-      frame(current()[0]);
-      window.dispatchEvent(new Event("bitpack-wallet"));
-    }
     if (el.hasAttribute("data-distribute")) {
       if (!wallet?.publicKey) {
         walletDialog();

@@ -11,7 +11,8 @@ async function upload(wallet, data, type) {
         Buffer.from(Buffer.from(bytes).toString("hex")),
         "utf8",
       );
-      return result.signature || result;
+      const signed = Array.isArray(result) ? result[0] : result;
+      return signed.signature || signed;
     },
   };
   const { createData } = globalThis.arbundles;

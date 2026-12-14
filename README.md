@@ -15,6 +15,10 @@ python -m http.server 8080 --directory dist
 
 Open http://localhost:8080. Pages publishes the same directory when changes are pushed to main. Hash routes support direct links on GitHub Pages. The previous source snapshot under `site` supplies the shared dashboard design and fonts.
 
+## Wallet picker
+
+BitPack discovers Solana mainnet wallets through Wallet Standard and supports injected browser providers. The bundled icons come from the publishers’ Chrome Web Store listings. [Phantom](https://chromewebstore.google.com/detail/phantom/bfnaelmomeimhlpmgjnjophhpkkoljpa) · [Solflare](https://chromewebstore.google.com/detail/solflare-solana-crypto-wa/bhhhlbepdkbapadjdnnojkbgioiodbic) · [Backpack](https://chromewebstore.google.com/detail/backpack/aflkmfhebedbjioipglgcbcmnbpgliof) · [OKX Wallet](https://chromewebstore.google.com/detail/okx-wallet/mcohilncbfahbmgdjkbpemcciiolgcge) · [Bitget Wallet](https://chromewebstore.google.com/detail/bitget-wallet-crypto-web3/jiidiaalihmmhddjgbnbgdfflelocpak) · [Trust Wallet](https://chromewebstore.google.com/detail/trust-wallet/egjidjbpglichdcondbcbdnbeeppgdph)
+
 ## Protocol integration
 
 The launch transaction creates a Token-2022 mint, starts the WBTC bonding curve, installs fee sharing, locks all 10,000 basis points to the selected GitHub user ID, and optionally converts SOL to WBTC through an Orca Whirlpool and spends the minimum WBTC output on a first buy, atomically. A zero-lamport index reference and memo identify launch receipts. The board independently verifies the mint, quote asset and locked fee split. Clients prepare lookup tables and any missing user token accounts separately when needed, display their rent and network fees, and simulate each transaction before requesting a wallet signature.

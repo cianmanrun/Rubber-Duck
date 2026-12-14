@@ -357,7 +357,10 @@ async function send(c, provider, payer, ixs, tables, signers, submitted) {
         JSON.stringify(sim.value.err),
     );
   const reviewedBytes = Buffer.from(tx.message.serialize());
-  const signed = await provider.signTransaction(tx);
+  const result = await provider.signTransaction(tx);
+  const signed = Array.isArray(result)
+    ? VersionedTransaction.deserialize(result[0].signedTransaction)
+    : result;
   if (!reviewedBytes.equals(Buffer.from(signed.message.serialize())))
     throw Error("Wallet returned a different transaction.");
   const raw = signed.serialize();
