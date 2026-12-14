@@ -1,4 +1,4 @@
-import { esc, portraitPath, rows, safeHTTP, out } from "./ui.js";
+import { esc, portraitPath, rows, safeHTTP, socialLink } from "./ui.js";
 import { selectPair, quoteSymbol, curveStage } from "./market-pair.js";
 import { cachedLaunchInfo, fetchLaunchInfo } from "./pump-market.js";
 
@@ -260,7 +260,7 @@ export function marketPanel(meta, pair) {
       : "") +
     (meta.links?.length
       ? '<div class="links">' +
-        meta.links.map(([label, url]) => out(url, label)).join("") +
+        meta.links.map(([label, url]) => socialLink(label.toLowerCase(), url, label)).join("") +
         "</div>"
       : "") +
     "</aside>"

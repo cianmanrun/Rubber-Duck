@@ -491,6 +491,7 @@ function officialPage() {
 }
 async function refreshOfficial(mint, generation) {
   const [info, pair] = await Promise.all([fetchLaunchInfo(mint), liveMarket(mint)]);
+  const meta = info?.uri ? await tokenMetadata(info.uri) : {};
   if (generation !== token || officialMint !== mint || !$("#coinMedia[data-external-market]")) return;
   const { a, subtitle, sections } = officialDetails(mint, info, pair);
   const head = $("[data-token-header]"), trade = $("[data-token-trade]");
@@ -502,7 +503,7 @@ async function refreshOfficial(mint, generation) {
     marketCap: info.marketCap == null ? null : Number(info.marketCap), priceUsd: info.priceUsd,
     volume: { h24: info.volume }, source: "pump.fun",
   } : null;
-  $("#coinMedia").innerHTML = marketPanel({}, pair || fallback);
+  $("#coinMedia").innerHTML = marketPanel(meta, pair || fallback);
 }
 function coinPage(a) {
   const p = people.find((p) => p.id === a.id);
