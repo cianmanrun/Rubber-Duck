@@ -1336,6 +1336,11 @@ button:disabled {
   height: 19px;
   flex: none;
 }
+:is(.avatar, .portrait, .card-recipient img)[src$="/brands/bitcoin.svg"] {
+  background-color: #f7931a;
+  border: 0;
+  border-radius: 0;
+}
 .card-recipient span {
   overflow-wrap: anywhere;
 }
