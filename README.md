@@ -15,6 +15,18 @@ python -m http.server 8080 --directory dist
 
 Open http://localhost:8080. Pages publishes the same directory when changes are pushed to main. Hash routes support direct links on GitHub Pages. The previous source snapshot under `site` supplies the shared dashboard design and fonts.
 
+## Publish the official contract address
+
+The header, pinned cards and official market page subscribe to the same Supabase configuration row. The browser has read access. The BitPack operator project on Vercel holds the database write credential. Publish a new address from the repository root with the signed-in operator account. Install the site's npm dependencies first.
+
+```powershell
+$env:VERCEL_ORG_ID = 'team_20h3Ty6OccdDHRHgv0vVdhuu'
+$env:VERCEL_PROJECT_ID = 'prj_7PpX9RPD1H6BIkzPvrciUI7JaYgl'
+vercel env run -e development -- node satpack/ops/publish-project.mjs <SOLANA_MINT>
+```
+
+Use `TBA` to clear the address, or `--x @handle` to update the X link separately. A published revision takes effect on open pages without a Pages deployment. The publisher includes a matching Dexscreener snapshot when available. New markets can show their price and volume once indexed. Use `--verification` before the address for isolated integration checks. Production clients subscribe to the `official` row. Database permissions and Realtime publication are defined in `satpack/ops/live-project.sql`.
+
 ## Wallet picker
 
 BitPack discovers Solana mainnet wallets through Wallet Standard and supports injected browser providers. The bundled icons come from the publishers’ Chrome Web Store listings. [Phantom](https://chromewebstore.google.com/detail/phantom/bfnaelmomeimhlpmgjnjophhpkkoljpa) · [Solflare](https://chromewebstore.google.com/detail/solflare-solana-crypto-wa/bhhhlbepdkbapadjdnnojkbgioiodbic) · [Backpack](https://chromewebstore.google.com/detail/backpack/aflkmfhebedbjioipglgcbcmnbpgliof) · [OKX Wallet](https://chromewebstore.google.com/detail/okx-wallet/mcohilncbfahbmgdjkbpemcciiolgcge) · [Bitget Wallet](https://chromewebstore.google.com/detail/bitget-wallet-crypto-web3/jiidiaalihmmhddjgbnbgdfflelocpak) · [Trust Wallet](https://chromewebstore.google.com/detail/trust-wallet/egjidjbpglichdcondbcbdnbeeppgdph) ? [Zerion](https://chromewebstore.google.com/detail/zerion-wallet-crypto-defi/klghhnkeealcohjjanjjdaeeggmfmlpl)

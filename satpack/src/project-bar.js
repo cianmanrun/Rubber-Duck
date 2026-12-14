@@ -1,9 +1,6 @@
 import bs58 from "bs58";
 import { esc, icon, socialLink } from "./ui.js";
-
-const officialConfig =
-  "https://raw.githubusercontent.com/cianmanrun/Rubber-Duck/main/satpack/public/project.json";
-const interval = 5000;
+import { watchProject } from "./live-config.js";
 
 function validMint(mint) {
   return (
@@ -14,6 +11,7 @@ function validMint(mint) {
 }
 
 export let officialMint = null;
+export let officialMarket = null;
 
 export function projectLinks(mint, handle) {
   const label = '<span class="label">CA</span>';
@@ -45,8 +43,7 @@ export function projectLinks(mint, handle) {
 }
 
 export function mountProjectBar(bar, toast) {
-  let currentHandle = null,
-    loading = false;
+  let currentHandle = null;
 
   bar.addEventListener("click", async (event) => {
     if (!event.target.closest("button.contract-box") || !officialMint) return;
@@ -58,41 +55,18 @@ export function mountProjectBar(bar, toast) {
       window.prompt("Copy the BitPack contract address:", address);
     }
   });
-  async function refresh() {
-    if (loading || document.hidden) return;
-    loading = true;
-    try {
-      const url = new URL(officialConfig);
-      url.searchParams.set("v", Math.floor(Date.now() / interval));
-      const response = await fetch(url, {
-        cache: "no-store",
-        credentials: "omit",
-        signal: AbortSignal.timeout(6500),
-      });
-      if (!response.ok) return;
-      const { mint, xHandle } = await response.json();
-      if (mint !== null && !validMint(mint)) return;
-      if (
-        xHandle !== null &&
-        !(typeof xHandle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(xHandle))
-      )
-        return;
-      if (mint !== officialMint || xHandle !== currentHandle) {
-        const mintChanged = mint !== officialMint;
-        officialMint = mint;
-        currentHandle = xHandle;
-        bar.innerHTML = projectLinks(officialMint, currentHandle);
-        if (mintChanged)
-          window.dispatchEvent(new Event("bitpack-mint-changed"));
-      }
-    } catch {
-      // Keep the last valid settings when the public config is unavailable.
-    } finally {
-      loading = false;
-    }
-  }
-  refresh();
-  document.addEventListener("visibilitychange", refresh);
-  window.addEventListener("online", refresh);
-  setInterval(refresh, interval);
+  watchProject(({ mint, x_handle: handle, market }) => {
+    if (mint !== null && !validMint(mint)) return false;
+    if (handle !== null && !(typeof handle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(handle))) return false;
+    if (market && (!mint || market.baseToken?.address !== mint)) return false;
+    const cardsChanged = mint !== officialMint ||
+      JSON.stringify(market) !== JSON.stringify(officialMarket);
+    if (mint !== officialMint || handle !== currentHandle)
+      bar.innerHTML = projectLinks(mint, handle);
+    officialMint = mint;
+    officialMarket = market;
+    currentHandle = handle;
+    if (cardsChanged) window.dispatchEvent(new Event("bitpack-mint-changed"));
+    return true;
+  });
 }

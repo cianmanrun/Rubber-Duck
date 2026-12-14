@@ -15,6 +15,8 @@ import previews from "./market-preview.json";
 import {
   launchCard,
   liveMarket,
+  cachedPair,
+  setOfficialQuote,
   byMarketCap,
   officialCard,
   previewArt,
@@ -23,7 +25,7 @@ import {
   hydrateLaunchCards,
   tokenMetadata,
 } from "./market.js";
-import { mountProjectBar, officialMint } from "./project-bar.js";
+import { mountProjectBar, officialMint, officialMarket } from "./project-bar.js";
 import { groups, personCard, roleText, workPanel, identityPanel } from "./directory.js";
 import {
   esc,
@@ -500,7 +502,7 @@ async function officialPage() {
     "</div>" +
     chartAndMarket(
       a,
-      '<div id="coinMedia">' + marketPanel(a, {}, null) + "</div>",
+      '<div id="coinMedia">' + marketPanel(a, {}, cachedPair(officialMint)) + "</div>",
     ) +
     '<div class="actions">' +
     out("https://solscan.io/token/" + a.mint, "View token on Solscan") +
@@ -841,11 +843,20 @@ window.addEventListener("hashchange", () => {
   loadInitialMarketData();
 });
 window.addEventListener("bitpack-mint-changed", () => {
+  setOfficialQuote(officialMint, officialMarket);
   const [route] = current();
   if (route === "home") updateHomeMarket();
-  if (route === "official") render();
+  if (route === "official" || route === "coin") render();
   if (route === "launches" && $("#results")) showBoard();
 });
+setInterval(() => {
+  if (document.hidden || !officialMint || !needsQuote(officialMint)) return;
+  if (document.querySelector(".official-card [data-quote-mint]")) hydrateLaunchCards();
+  if (current()[0] === "official" && $("#coinMedia")) {
+    const record = records.find((r) => r.mint === officialMint);
+    coinExtras(record || { name: "BitPack", mint: officialMint }, token).catch(() => {});
+  }
+}, 5000);
 window.addEventListener("bitpack-launched", () => refresh());
 await render();
 loadInitialMarketData();

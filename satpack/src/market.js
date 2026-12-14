@@ -1,4 +1,5 @@
 import { esc, portraitPath, rows, safeHTTP, out } from "./ui.js";
+import { selectPair } from "./market-pair.js";
 
 const metadataCache = new Map();
 export const previewArt = (coin) => "./preview-art/" + coin.slug + ".png";
@@ -53,34 +54,37 @@ function artImage(url) {
 }
 
 const quotes = new Map();
+let featuredMint = null;
+export function setOfficialQuote(mint, market) {
+  if (featuredMint !== mint) {
+    quotes.delete(featuredMint);
+    quotes.delete(mint);
+  }
+  featuredMint = mint;
+  if (market?.baseToken?.address !== mint || !market) return;
+  const until = Number(market.observedAt) + 15000;
+  if (Date.now() < until)
+    quotes.set(mint, { until, result: Promise.resolve(market), pair: market });
+}
+export const cachedPair = (mint) => quotes.get(mint)?.pair;
 export function liveMarket(mint) {
   const cached = quotes.get(mint);
   if (cached && Date.now() < cached.until) return cached.result;
-  const entry = { until: Date.now() + 60000, result: null, pair: undefined };
+  const official = mint === featuredMint;
+  const entry = { until: Date.now() + 60000, result: null, pair: cached?.pair };
   entry.result = fetch(
     "https://api.dexscreener.com/token-pairs/v1/solana/" + mint,
     { signal: AbortSignal.timeout(7000) },
   )
     .then(async (response) => {
       if (!response.ok) return null;
-      const pairs = await response.json();
-      if (!Array.isArray(pairs)) return null;
-      const eligible = pairs.filter(
-        (p) =>
-          p.baseToken?.address === mint &&
-          p.quoteToken?.address ===
-            "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
-      );
-      return (
-        eligible.sort(
-          (a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0),
-        )[0] || null
-      );
+      return selectPair(await response.json(), mint, official);
     })
     .catch(() => null)
     .then((pair) => {
-      entry.pair = pair;
-      return pair;
+      if (official) entry.until = Date.now() + (pair ? 15000 : 5000);
+      entry.pair = pair || entry.pair || null;
+      return entry.pair;
     });
   quotes.set(mint, entry);
   return entry.result;
@@ -109,15 +113,17 @@ export function byMarketCap(a, b, ascending = false) {
   return b.at - a.at || a.name.localeCompare(b.name);
 }
 const officialBadge = '<span class="official-badge">Official token</span>';
+const cardAddress = (mint) => '<div class="official-status" title="' + esc(mint) +
+  '">CA <code>' + esc(mint.slice(0, 6) + "…" + mint.slice(-6)) + '</code></div>';
 export function officialCard(mint, record, person) {
   if (record) return launchCard(record, person, true);
-  const start = '<a class="market-card official-card" href="#/official">';
   const quote = mint ? quotes.get(mint)?.pair : null;
   return (
-    start +
+    '<a class="market-card official-card" href="#/official">' +
     '<div class="token-heading"><span class="token-mark">' +
     artImage("./brands/bitpack.png") +
     '</span><div class="boardname"><b>BitPack</b>' +
+    (mint ? '<small data-official-symbol>' + (quote?.baseToken?.symbol ? "$" + esc(quote.baseToken.symbol) : "") + "</small>" : "") +
     officialBadge +
     "</div></div>" +
     (mint
@@ -127,9 +133,7 @@ export function officialCard(mint, record, person) {
         quoteStats(quote?.marketCap, quote?.priceUsd, quote?.volume?.h24) +
         "</dl>"
       : '<dl class="market-stats"><div class="cap-stat"><dt>Contract address</dt><dd class="row-cap">TBA</dd></div></dl>') +
-    '<div class="official-status">' +
-    (mint ? "View token market" : "Awaiting the official contract address.") +
-    "</div>" +
+    (mint ? cardAddress(mint) : '<div class="official-status">Awaiting the official contract address.</div>') +
     "</a>"
   );
 }
@@ -183,21 +187,24 @@ export function launchCard(r, person, official = false) {
     '" width="20" height="20" alt="" loading="lazy">' +
     "<span>" +
     esc(person.name) +
-    "</span></div></a>"
+    "</span></div>" + (official ? cardAddress(r.mint) : "") + "</a>"
   );
 }
 
 export function hydrateLaunchCards() {
   for (const el of document.querySelectorAll("[data-quote-mint]")) {
     const mint = el.dataset.quoteMint;
-    el.removeAttribute("data-quote-mint");
+    if (mint !== featuredMint) el.removeAttribute("data-quote-mint");
     liveMarket(mint).then((pair) => {
-      if (pair && el.isConnected)
+      if (pair && el.isConnected && pair === cachedPair(mint)) {
         el.innerHTML = quoteStats(
           pair.marketCap,
           pair.priceUsd,
           pair.volume?.h24,
         );
+        const symbol = el.closest(".official-card")?.querySelector("[data-official-symbol]");
+        if (symbol && pair.baseToken?.symbol) symbol.textContent = "$" + pair.baseToken.symbol;
+      }
     });
   }
   for (const el of document.querySelectorAll("[data-art-uri]")) {
@@ -238,9 +245,9 @@ export function marketPanel(r, meta, pair) {
       '<small class="note">' +
       (demo
         ? "Simulated market data · WBTC pair"
-        : "Market data from Dexscreener · WBTC pair") +
+        : "Market data from Dexscreener · " + esc(pair.quoteToken?.symbol || "WBTC") + " pair") +
       "</small>"
-    : '<p class="note">Awaiting indexed WBTC market data.</p>';
+    : '<p class="note">Awaiting indexed market data.</p>';
   return (
     '<aside class="panel coin-market"><h2>Market overview</h2>' +
     stats +
