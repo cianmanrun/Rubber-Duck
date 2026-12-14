@@ -4,6 +4,7 @@ const list = [
   ["home", "Home"],
   ["launches", "Launch board"],
   ["create", "Create a coin"],
+  ["official", "Official token", "market"],
   ["contributors", "Contributors", "people"],
   ["vaults", "Reward vaults"],
   ["docs", "Guide", "docs"],
@@ -24,6 +25,7 @@ export function navigation() {
           home: "Home",
           launches: "Board",
           create: "Create",
+          official: "Token",
           contributors: "People",
           vaults: "Vaults",
           docs: "Guide",
@@ -34,12 +36,12 @@ export function navigation() {
     logo +
     '<div class="navgroup">Launchpad</div><nav>' +
     list
-      .slice(0, 3)
+      .slice(0, 4)
       .map((x) => nav(x))
       .join("") +
     '</nav><div class="navgroup">Directory</div><nav>' +
     list
-      .slice(3)
+      .slice(4)
       .map((x) => nav(x))
       .join("") +
     '</nav><div class="foot">' +

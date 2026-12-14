@@ -2246,3 +2246,14 @@ price-chart {
 .copy-address { position: relative; display: inline-grid; place-items: center; vertical-align: middle; min-width: 32px; min-height: 32px; border-radius: 6px; }
 .copy-address .ic { width: 16px; height: 16px; }
 .copy-address:hover, .copy-address:focus-visible { background: var(--duck-tint); }
+
+receipt-ledger.ledger-panel { display: block; min-width: 0; margin-block: 20px; }
+.ledger-stats { display: flex; flex-wrap: wrap; gap: 18px 32px; margin: 18px 0; }
+.ledger-stats small, .ledger-rows small { display: block; color: var(--mute); font-size: .8rem; }
+.ledger-stats strong { display: block; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.ledger-rows { list-style: none; padding: 0; margin: 16px 0; }
+.ledger-rows li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.ledger-rows small { margin-top: 4px; }
+.ledger-value { display: grid; justify-items: end; gap: 3px; font-variant-numeric: tabular-nums; }
+.ledger-status { margin-bottom: 0; }
+@media (max-width: 540px) { .ledger-rows li { align-items: flex-start; } .ledger-value { justify-items: start; } }

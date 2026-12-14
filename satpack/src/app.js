@@ -21,6 +21,7 @@ import {
   tokenMark,
   tokenMetadata,
 } from "./market.js";
+import { official as trackedToken } from "./official-token.js";
 import { mountProjectBar, officialMint, officialMarket, mintPublished, projectConfigReady } from "./project-bar.js";
 import { cachedLaunchInfo, fetchLaunchInfo, needsLaunchInfo } from "./pump-market.js";
 import { quoteSymbol, curveStage } from "./market-pair.js";
@@ -71,7 +72,7 @@ let records = snapshot.records,
 function frame(route) {
   const active = {
     contributor: "contributors", vault: "vaults", coin: "launches",
-    official: "launches",
+    official: "official",
   }[route] || route;
   const href = active === "home" ? "#/" : "#/" + active;
   for (const link of document.querySelectorAll("#sidebar nav a, #tabs a")) {
@@ -424,7 +425,7 @@ async function profile(p, isVault) {
   return (
     profileHero +
     '<div class="workspace"><div>' +
-    (isVault ? vaultPanel : work) +
+    (isVault ? vaultPanel + ledgerPanel("rewards", p.id) : work) +
     '<section class="panel"><h2>Confirmed launches</h2><p class="note">Lifetime WBTC creator fees earned by each paired project, including fees awaiting distribution.</p><div data-person-board="' +
     esc(p.id) + '">' + contributionRows(projects) + '</div></section>' +
     '</div><div>' +
@@ -488,9 +489,21 @@ function chartAndMarket(a, media) {
     '<section class="panel"><h2>Price chart</h2><p class="chart-empty">Price history will appear with the first confirmed trades.</p></section>';
   return '<div class="detail-market">' + chart + media + '</div>';
 }
+function ledgerPanel(kind, person = "", mint = "") {
+  return '<receipt-ledger class="panel ledger-panel" data-ledger="' + esc(kind) + '" data-person="' +
+    esc(person) + '" data-mint="' + esc(mint) + '"><p class="note">Loading receipts…</p></receipt-ledger>';
+}
+function mountLedger() {
+  const el = $("receipt-ledger");
+  if (!el) return;
+  import("./receipt-ledger.js").then(() => {
+    if (el.isConnected) el.setProjects(detail ? [...records, detail] : records);
+  }).catch(() => { if (el.isConnected) el.textContent = "Receipt history is temporarily unavailable."; });
+}
 function detailPage(a, subtitle, trade, media, sections) {
   return '<article class="token-detail"><div class="detail-head"><div data-token-header>' +
     tokenHeader(a, subtitle) + '</div><div data-token-trade>' + trade + "</div></div>" +
+    (a.official && a.mint === trackedToken.mint ? ledgerPanel("burn") : "") +
     chartAndMarket(a, media) + '<div class="detail-records">' + sections + "</div></article>";
 }
 
@@ -596,7 +609,7 @@ function coinPage(a) {
     "</div>" +
     fees +
     "</section>"
-  );
+  ) + (a.mint === officialMint ? "" : ledgerPanel("rewards", a.id, a.mint));
 }
 
 async function coinExtras(r, generation) {
@@ -698,6 +711,7 @@ async function render() {
     boardResize.observe(grid);
   }
   delete content.dataset.initialPage;
+  mountLedger();
   hydrateLaunchCards();
   if (route === "home") updateHomeMarket();
   if (route === "official" && officialMint) {
@@ -751,6 +765,7 @@ async function render() {
 }
 function patch() {
   const [r] = current();
+  mountLedger();
   if (r === "home") updateHomeMarket();
   if (r === "launches" && $("#results")) showBoard();
   if (r === "vaults" && directoryAddresses.size && $("#results")) renderDirectory(true);
