@@ -6,6 +6,7 @@ import { guide } from "./guide.js";
 import { home } from "./home.js";
 import { collectLaunches, refreshImpact, impactBoardFailed, projectEarnedText } from "./impact-panel.js";
 import { mountWalletPicker } from "./wallet-picker.js";
+import { payoutPanel, mountPayout } from "./reward-delivery-ui.js";
 import "./home-carousel.js";
 import "./price-chart.js";
 import {
@@ -429,12 +430,7 @@ async function profile(p, isVault) {
       )
       .join("") +
     '<p class="note">The WBTC vault address receives distributed rewards. Its balance is shown under “In WBTC vault”. Pump derives the Solana rewards account from this contributor’s GitHub identity.</p></div>';
-  const claim =
-    '<div class="panel"><h2>Claim creator rewards</h2><p>Sign in to pump.fun, open Rewards, and link the GitHub account <b>@' +
-    esc(p.login) +
-    '</b> under Manage accounts. Review the eligible balance and receiving wallet in Pump before confirming.</p><div class="actions">' +
-    out("https://pump.fun/rewards", "Open Pump Rewards") +
-    "</div></div>";
+  const claim = isVault ? payoutPanel(p) : "";
   return (
     profileHero +
     '<div class="workspace"><div>' +
@@ -657,7 +653,9 @@ async function coinExtras(r, generation) {
   $("#coinMedia").innerHTML = marketPanel(meta, pair);
 }
 let createModule;
+let payoutSession;
 async function render() {
+  payoutSession?.abort();
   if (current()[0] === "preview" || location.hash === "#/launches?view=preview")
     history.replaceState(history.state, "", "#/launches");
   const generation = ++token;
@@ -748,6 +746,10 @@ async function render() {
   }
   delete content.dataset.initialPage;
   mountLedger();
+  if (route === "vault" && p?.id && content.querySelector(".payout")) {
+    payoutSession = new AbortController();
+    mountPayout(content.querySelector(".payout"), p, () => wallet, walletDialog, payoutSession.signal);
+  }
   hydrateLaunchCards();
   if (route === "home") updateHomeMarket();
   if (route === "official" && officialMint) {

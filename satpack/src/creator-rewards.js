@@ -3,7 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { bondingCurvePda, canonicalPumpPoolPdaWithQuote, getPumpProgram, getPumpAmmProgram } from "@pump-fun/pump-sdk";
 import bs58 from "bs58";
 import { WBTC, read } from "./protocol.js";
-import snapshot from "./launch-snapshot.json";
+import snapshot from "./launch-snapshot.json" with { type: "json" };
 
 const checkpoints = new Map();
 const programs = new WeakMap();

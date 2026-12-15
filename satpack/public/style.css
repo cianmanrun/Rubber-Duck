@@ -2281,3 +2281,13 @@ receipt-ledger.ledger-panel { display: block; min-width: 0; margin-block: 20px; 
 .research-directions a:hover, .research-directions a:focus-visible { border-color:var(--accent,currentColor); }
 .research-directions p, .direction-summary p { margin:6px 0; }
 .direction-summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:16px 0; }
+.payout { min-width:0; }
+.payout-options { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0; }
+.payout-options button { background:transparent; border:1px solid currentColor; border-radius:10px; color:inherit; font:inherit; font-weight:600; padding:9px 13px; cursor:pointer; }
+.payout-options button[aria-pressed="true"] { color:#17120a; background:#ffa13a; border-color:#ffa13a; }
+.payout-form { display:grid; gap:14px; margin:18px 0; }
+.payout-form label { display:grid; gap:6px; font-size:.9rem; }
+.payout-form input { width:100%; min-width:0; box-sizing:border-box; }
+.payout .code { overflow-wrap:anywhere; }
+.payout [data-payout-message]:empty { display:none; }
+.payout-receipt { padding:14px 0; border-top:1px solid currentColor; }

@@ -77,6 +77,22 @@ export async function read(fn, archiveFirst = false) {
   }
   throw cause;
 }
+// Require agreement from two different RPC operators before releasing a locally
+// reserved claim amount after an ambiguous transaction submission.
+export async function expiredWithoutReceipt(record) {
+  if (!Number.isSafeInteger(record.slot) || !Number.isSafeInteger(record.height)) return false;
+  const checks = await Promise.all(connections.slice(0, 2).map(async connection => {
+    const [first, epoch, validity, receipt] = await Promise.all([
+      connection.getFirstAvailableBlock(),
+      connection.getEpochInfo("finalized"),
+      connection.isBlockhashValid(record.blockhash, { commitment: "finalized" }),
+      connection.getSignatureStatuses([record.sig], { searchTransactionHistory: true }),
+    ]);
+    return first <= record.slot && epoch.blockHeight > record.height + 200 &&
+      !validity.value && receipt.context.slot >= epoch.absoluteSlot - 32 && !receipt.value[0];
+  }));
+  return checks.every(Boolean);
+}
 export const vault = (id) => socialFeePda(String(id), Platform.GitHub);
 const marketListeners = new Map();
 export function watchMarketAccounts(mints, notify) {

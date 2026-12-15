@@ -76,7 +76,7 @@ export function home(people, market = "") {
       ) +
       faq(
         "How does a contributor claim their WBTC?",
-        "Sign in to Pump Rewards and link the GitHub account listed on your BitPack profile. Review your claimable balance and receiving wallet, then confirm the claim.",
+        "Sign in to Pump Rewards and link the GitHub account listed on your BitPack profile. Review your receiving wallet and confirm the claim. You can keep the WBTC or open your BitPack vault for an optional conversion to native BTC delivered to your Bitcoin address.",
       ) +
       faq(
         "Can I change the contributor after launch?",

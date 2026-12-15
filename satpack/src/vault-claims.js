@@ -7,33 +7,39 @@ import { tradeReceipt } from "./creator-rewards.js";
 // Pump Fees IDL: claim_social_fee_pda_v2.
 const claimTag = "114df0863abc3595";
 
-export function paidClaim(tx, owner, ata) {
-  if (!tx?.meta || tx.meta.err) return false;
+export function claimTransfers(tx, owner, ata) {
+  if (!tx?.meta || tx.meta.err) return [];
+  const payouts = [];
   const groups = tx.meta.innerInstructions ?? [];
   function matches(ix, children) {
     if (String(ix?.programId) !== PUMP_FEE_PROGRAM_ID.toBase58() || !ix.data) return false;
     const accounts = ix.accounts?.map(String) ?? [];
     if (accounts[1] !== owner || accounts[2] !== WBTC.toBase58() || accounts[3] !== ata ||
         Buffer.from(bs58.decode(ix.data)).subarray(0, 8).toString("hex") !== claimTag) return false;
-    return children.some(transfer => {
+    for (const transfer of children) {
       if (String(transfer.programId) !== TOKEN_PROGRAM_ID.toBase58() ||
-          !["transfer", "transferChecked"].includes(transfer.parsed?.type)) return false;
+          !["transfer", "transferChecked"].includes(transfer.parsed?.type)) continue;
       const info = transfer.parsed.info;
-      return info.source === ata && info.destination === accounts[4] && info.authority === owner &&
-        BigInt(info.amount ?? info.tokenAmount?.amount ?? 0) > 0n;
-    });
+      const raw = BigInt(info.amount ?? info.tokenAmount?.amount ?? 0);
+      if (info.source === ata && info.destination === accounts[4] && info.authority === owner && raw > 0n)
+        payouts.push({ destination: info.destination, raw });
+    }
   }
   for (const { index, instructions } of groups) {
-    if (matches(tx.transaction.message.instructions[index], instructions)) return true;
+    matches(tx.transaction.message.instructions[index], instructions);
     for (let i = 0; i < instructions.length; i++) {
       const ix = instructions[i];
       if (!ix.stackHeight || String(ix.programId) !== PUMP_FEE_PROGRAM_ID.toBase58()) continue;
       let end = i + 1;
       while (end < instructions.length && instructions[end].stackHeight > ix.stackHeight) end++;
-      if (matches(ix, instructions.slice(i + 1, end))) return true;
+      matches(ix, instructions.slice(i + 1, end));
     }
   }
-  return false;
+  return payouts;
+}
+
+export function paidClaim(tx, owner, ata) {
+  return claimTransfers(tx, owner, ata).length > 0;
 }
 
 async function findClaim(id) {

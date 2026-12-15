@@ -78,6 +78,14 @@ export function guide() {
       true,
     ) +
     faq(
+      "How can I receive native BTC?",
+      "Claim WBTC in Pump Rewards first. On your BitPack vault page, choose Native BTC and connect the Solana wallet that received your claim. Enter your Bitcoin mainnet address and WBTC amount to see a LI.FI quote via Relay. Add the Pump claim signature to verify eligibility and simulate spending. Review the fees and minimum sats before approving in your own wallet. Your wallet needs SOL for network fees and any account setup. An unavailable route or an amount below the provider minimum cannot be submitted.",
+    ) +
+    faq(
+      "Where can I track Bitcoin delivery?",
+      "The vault keeps approved transfer references in this browser for the connected wallet. Save the Solana signature to follow the transfer on LI.FI Scan from another device. Bitcoin delivery is confirmed when the linked Bitcoin transaction includes the intended address and sufficient sats in a mined block. Refunds follow the provider's route and may use a different asset. A pending status can take time to update.",
+    ) +
+    faq(
       "Is the vault a Bitcoin address?",
       "Settlement uses Wormhole-wrapped WBTC on Solana. Pending fees stay in project accounts until distribution sends them to the contributor’s WBTC vault. Pump derives the vault owner from the contributor’s GitHub identity. A green check records a confirmed WBTC payout from this shared vault, including rewards from other Pump projects.",
     ) +
