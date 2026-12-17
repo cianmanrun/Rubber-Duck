@@ -2,10 +2,10 @@
   "version": 1,
   "official": {
     "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
-    "slot": 482299903,
-    "time": 1797444791,
+    "slot": 482401299,
+    "time": 1797466719,
     "head": "iTvkWTTXg5VKTdSNzSRCedKAP5HjfYWmH4P6wgjQDDhQX7wEr2f4F8rJQ1o91jvzMzWKioAEYkMGuXTyMtZd1sp",
-    "pending": "15690581",
+    "pending": "17902191",
     "rows": [
       {
         "signature": "iTvkWTTXg5VKTdSNzSRCedKAP5HjfYWmH4P6wgjQDDhQX7wEr2f4F8rJQ1o91jvzMzWKioAEYkMGuXTyMtZd1sp",
@@ -87,8 +87,8 @@
     ]
   },
   "weekly": {
-    "slot": 482299909,
-    "time": 1797444792,
+    "slot": 482401303,
+    "time": 1797466719,
     "projects": {
       "FkUwkwjJCHaPRDT9pQu8qxiXraMWZTrsytQnbKPWdUFh": {
         "launch": {
