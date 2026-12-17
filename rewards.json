@@ -2,11 +2,18 @@
   "version": 1,
   "official": {
     "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
-    "slot": 482501510,
-    "time": 1797488195,
-    "head": "iTvkWTTXg5VKTdSNzSRCedKAP5HjfYWmH4P6wgjQDDhQX7wEr2f4F8rJQ1o91jvzMzWKioAEYkMGuXTyMtZd1sp",
-    "pending": "20125171",
+    "slot": 482624252,
+    "time": 1797514506,
+    "head": "32truCk4gf6Q8vL2xCkDJw4TmsLrpJPNCDX75ciVTbiE7k1KgzEpGUCLnTN2sbKDHT3A6uRGCA8CN2SGgyTnsDXj",
+    "pending": "0",
     "rows": [
+      {
+        "signature": "32truCk4gf6Q8vL2xCkDJw4TmsLrpJPNCDX75ciVTbiE7k1KgzEpGUCLnTN2sbKDHT3A6uRGCA8CN2SGgyTnsDXj",
+        "slot": 482592008,
+        "time": 1797507589,
+        "raw": "20125580",
+        "kind": "distribution"
+      },
       {
         "signature": "iTvkWTTXg5VKTdSNzSRCedKAP5HjfYWmH4P6wgjQDDhQX7wEr2f4F8rJQ1o91jvzMzWKioAEYkMGuXTyMtZd1sp",
         "slot": 481947787,
@@ -87,8 +94,8 @@
     ]
   },
   "weekly": {
-    "slot": 482501517,
-    "time": 1797488196,
+    "slot": 482624259,
+    "time": 1797514508,
     "projects": {
       "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU": {
         "launch": {
@@ -159,6 +166,15 @@
           }
         ]
       },
+      "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R": {
+        "launch": {
+          "id": "858454",
+          "signature": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+          "slot": 481447311
+        },
+        "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+        "events": []
+      },
       "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ": {
         "launch": {
           "id": "548488",
@@ -173,15 +189,6 @@
             "raw": "1235"
           }
         ]
-      },
-      "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R": {
-        "launch": {
-          "id": "858454",
-          "signature": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
-          "slot": 481447311
-        },
-        "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
-        "events": []
       },
       "Hth3bdMT9Rv88Cwk2724osbFuZKikvWYSeUwfBHCzZVm": {
         "launch": {
