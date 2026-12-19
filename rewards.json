@@ -2,8 +2,8 @@
   "version": 1,
   "official": {
     "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
-    "slot": 483224667,
-    "time": 1797644820,
+    "slot": 483313866,
+    "time": 1797664226,
     "head": "32truCk4gf6Q8vL2xCkDJw4TmsLrpJPNCDX75ciVTbiE7k1KgzEpGUCLnTN2sbKDHT3A6uRGCA8CN2SGgyTnsDXj",
     "pending": "7387",
     "rows": [
@@ -94,8 +94,8 @@
     ]
   },
   "weekly": {
-    "slot": 483224671,
-    "time": 1797644820,
+    "slot": 483313871,
+    "time": 1797664227,
     "projects": {
       "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU": {
         "launch": {
@@ -166,15 +166,6 @@
           }
         ]
       },
-      "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R": {
-        "launch": {
-          "id": "858454",
-          "signature": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
-          "slot": 481447311
-        },
-        "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
-        "events": []
-      },
       "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ": {
         "launch": {
           "id": "548488",
@@ -189,6 +180,15 @@
             "raw": "1235"
           }
         ]
+      },
+      "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R": {
+        "launch": {
+          "id": "858454",
+          "signature": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+          "slot": 481447311
+        },
+        "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
+        "events": []
       },
       "Hth3bdMT9Rv88Cwk2724osbFuZKikvWYSeUwfBHCzZVm": {
         "launch": {
