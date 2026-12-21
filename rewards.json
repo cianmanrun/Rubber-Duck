@@ -2,8 +2,8 @@
   "version": 1,
   "official": {
     "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
-    "slot": 484283350,
-    "time": 1797873964,
+    "slot": 484388982,
+    "time": 1797896848,
     "head": "32truCk4gf6Q8vL2xCkDJw4TmsLrpJPNCDX75ciVTbiE7k1KgzEpGUCLnTN2sbKDHT3A6uRGCA8CN2SGgyTnsDXj",
     "pending": "329384",
     "rows": [
@@ -94,8 +94,8 @@
     ]
   },
   "weekly": {
-    "slot": 484283353,
-    "time": 1797873964,
+    "slot": 484388989,
+    "time": 1797896849,
     "projects": {
       "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU": {
         "launch": {
@@ -113,61 +113,6 @@
           "slot": 481454159
         },
         "head": "2ns5n29h5xWzgEhG7TPZEQgnk3AMDy3YzrauhTw8pJdWiT3RykBGVayHUmAKFkXZHTmwdubYz5RyuAQsqyWzLbjS",
-        "events": [
-          {
-            "signature": "2ns5n29h5xWzgEhG7TPZEQgnk3AMDy3YzrauhTw8pJdWiT3RykBGVayHUmAKFkXZHTmwdubYz5RyuAQsqyWzLbjS",
-            "time": 1797283360,
-            "raw": "93"
-          },
-          {
-            "signature": "4wVU4Rpr6TQE1A3ZebgrnALHr3JSWZPmeuAXNt6cgcJFfbhagBGtjgvj6dHpihhYLZA3djni2tozmKZFNssj8TsK",
-            "time": 1797281518,
-            "raw": "93"
-          },
-          {
-            "signature": "2eadWNgmpUdG592Rowh94uHDFKNSHQDzWeg2dkuYmgM1waA18F7ebDBYaS8HVRTNz1Yk6uAEaYtPFaQK65kYdzJu",
-            "time": 1797273343,
-            "raw": "1149"
-          },
-          {
-            "signature": "2GqCHGMTb3rWpTMk321ohSVT5v3wigxjDRE3uqEyRoHRBpFnSnuftmT4JUkLRNYo7hyUojH4WAgkDR5uk62Mzp4p",
-            "time": 1797271764,
-            "raw": "414"
-          },
-          {
-            "signature": "2ocRdMjuwtVbt6p3t9cRvf6bkdb87Zt7vZWsccg9HcyKEJScmULntTBwLrV8NS27gBMBZhk2Y8Fv9ooZfyLWWAen",
-            "time": 1797271730,
-            "raw": "359"
-          },
-          {
-            "signature": "21QCoNHvgc8t7S9NDf5jeodXFA6uG3hDSMpfsjcXghLcdaKDsc5CEfNTXgK6d63CMUXcCf41njpsX2WdLonJCf8u",
-            "time": 1797271723,
-            "raw": "591"
-          },
-          {
-            "signature": "5cgvCWwqP2YoB3CJ6bLfMxSbCryDjDKtHJcHfwhBinef8s3h9eLRQyB1TGS7nxYLEoYFr7pCpyvDKENAJbxig9XS",
-            "time": 1797271695,
-            "raw": "1364"
-          },
-          {
-            "signature": "5UKMWduEsrL3nt3YhfEy4YPVBiU6aMbHRt4kTdCZ9hQXFdLaWoReAZehfKXbYHXePgYMzTSPPJVQbSWmkwj99jmd",
-            "time": 1797271539,
-            "raw": "604"
-          },
-          {
-            "signature": "2GbhQVJMRhNHxAcoWQeVGMhN83BiL8UxuosUKnujH97rYLGib67U9LivUeSLiuhLkyXYav5p7amQGeBKZnScnbF1",
-            "time": 1797271471,
-            "raw": "1752"
-          }
-        ]
-      },
-      "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ": {
-        "launch": {
-          "id": "548488",
-          "signature": "3vfg1VcDx5px3UpHYTrbfg9TkJnKPHSrBqD3oNocECHHMtfEdbxHGcE9m4KijDfVWvoF8wmhqR5cq9tGVidfDRCp",
-          "slot": 481445607
-        },
-        "head": "4YfBbv5ZdM1Qru4BynsM18jnPQ76hzVMfzKxGeg3Umch1kcrGzbjouUZ5SQ7ko7jVCqeCHAdxgnvCR4gcSN3xEtA",
         "events": []
       },
       "5SoJkgQSmfThPddPuoEs2u65bmAqJKTVtWtUbAjecE4R": {
@@ -179,6 +124,15 @@
         "head": "2myL6gYT7aJwa2o7MAxU1Mh87mweEqXfYgVtE84TgaL5yCcMLzz1qUkByCm55i29r7uhZ2uyf8ydz1QHZfCMcKLS",
         "events": []
       },
+      "ASXu1mm6nYE48grvZzReZRPwTTrp4aBXTHExixZ3dduJ": {
+        "launch": {
+          "id": "548488",
+          "signature": "3vfg1VcDx5px3UpHYTrbfg9TkJnKPHSrBqD3oNocECHHMtfEdbxHGcE9m4KijDfVWvoF8wmhqR5cq9tGVidfDRCp",
+          "slot": 481445607
+        },
+        "head": "4YfBbv5ZdM1Qru4BynsM18jnPQ76hzVMfzKxGeg3Umch1kcrGzbjouUZ5SQ7ko7jVCqeCHAdxgnvCR4gcSN3xEtA",
+        "events": []
+      },
       "Hth3bdMT9Rv88Cwk2724osbFuZKikvWYSeUwfBHCzZVm": {
         "launch": {
           "id": "6041133",
@@ -186,18 +140,7 @@
           "slot": 481436431
         },
         "head": "3MNpQzVVM8wEm8wAuKVaUeAZGkMhPbDK4YXGJ8GTFVs9BK2afm4z2gvonfwzQs69yNms6PZqFKDCpkPnWjqBUnq4",
-        "events": [
-          {
-            "signature": "3MNpQzVVM8wEm8wAuKVaUeAZGkMhPbDK4YXGJ8GTFVs9BK2afm4z2gvonfwzQs69yNms6PZqFKDCpkPnWjqBUnq4",
-            "time": 1797271888,
-            "raw": "3505"
-          },
-          {
-            "signature": "hmzMNjdxFKCSeTsNpTRUjkqG6DEp79C1H59Pgqde7JL8QhuE8ko5E5HoRZS5xjQNBrpok7cnNdjZjEUPKvwQF37",
-            "time": 1797271619,
-            "raw": "3506"
-          }
-        ]
+        "events": []
       },
       "3KRkwMRCEBAd16j9Tx4sh6hBkVzPe36CpaKseXfcNo7G": {
         "launch": {
