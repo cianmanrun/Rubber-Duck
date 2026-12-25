@@ -2,8 +2,8 @@
   "version": 1,
   "official": {
     "mint": "GvBHN5HGvGCircwrMAAinJddHp3JhmVo15G16pxBpump",
-    "slot": 485643845,
-    "time": 1798168546,
+    "slot": 485771187,
+    "time": 1798196087,
     "head": "32truCk4gf6Q8vL2xCkDJw4TmsLrpJPNCDX75ciVTbiE7k1KgzEpGUCLnTN2sbKDHT3A6uRGCA8CN2SGgyTnsDXj",
     "pending": "764714",
     "rows": [
@@ -94,8 +94,8 @@
     ]
   },
   "weekly": {
-    "slot": 485643856,
-    "time": 1798168549,
+    "slot": 485771196,
+    "time": 1798196089,
     "projects": {
       "DMsk8xAsv9KbdHhdASTfcL7BhTYngXwtLKQtMknnCnvU": {
         "launch": {
